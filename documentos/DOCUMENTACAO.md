@@ -26,6 +26,27 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 03 — segurança da importação web (12/12/2026)
+
+Base: `3d37264ff0451f23df47a9163f9affe3fa66b5de`. Objetivo: proteger o servidor local e as imagens de trabalho sem modificar os motores de restauração.
+
+| ID | Melhoria | Estado da verificação |
+| --- | --- | --- |
+| S01 | Restringir importação remota a HTTP/HTTPS e portas padrão, sem credenciais na URL | APROVADO em teste isolado |
+| S02 | Verificar endereços DNS públicos, incluindo IPv4/IPv6, e rejeitar destinos privados, locais, reservados, multicast, endereços de transição e respostas mistas | APROVADO nos casos simulados |
+| S03 | Conectar ao IP validado preservando o hostname HTTP/TLS, sem proxy implícito | APROVADO com transporte simulado; TLS real pendente |
+| S04 | Validar cada redirecionamento antes de nova conexão e limitar a cinco redirecionamentos | Bloqueio de redirect privado APROVADO; cadeia real pendente |
+| S05 | Aceitar resposta HTTP 200 com tipo de imagem, octet-stream ou sem tipo declarado; rejeitar HTML declarado e entradas vazias | APROVADO nos casos simulados |
+| S06 | Limitar a 40 MiB pelo cabeçalho e pelos bytes efetivamente recebidos | APROVADO nos casos simulados |
+| S07 | Limitar corpo HTTP das rotas /api/marca/ a 56 MiB antes da leitura; rejeitar comprimento inválido e Transfer-Encoding | APROVADO em teste isolado do tratador |
+| S08 | Adicionar servidor.py aos gatilhos de regressão da restauração | Alteração publicada |
+
+Decisão de segurança: links de rede interna, localhost, portas alternativas e URLs com credenciais não são aceitos na importação remota; para imagens próprias nesses ambientes, utilizar a importação por arquivo local. Algumas origens públicas podem declarar MIME incorreto ou depender de autenticação; não há promessa de compatibilidade com todas as páginas. Sem cookies nem autenticação automática. A política não tenta contornar restrições de acesso nem substitui a autorização de uso da imagem. O prazo de download é verificado entre etapas e leituras, com timeout de socket; não constitui garantia absoluta de 30 segundos, especialmente durante DNS e operações bloqueantes. Limite de pixels antes da decodificação, timeout do corpo recebido, concorrência e TLS real ainda precisam de validação.
+
+Commits: `548b609faa48f5eb23a76cffc1bceaf6f336bc07` (importação), `03ee3cd6cb06b6769bc0870fbdf19602028e300b` (HTTP), `fa727791695e60393779ba6aa530744e6f96028f` (regressões), `774fb3b8c24fdedf93a573cf2998a86d82cd5baf` (gatilhos CI).
+
+**Evidência confirmada:** execução https://github.com/douglascorreacavasso/CIS/actions/runs/49019173735, job 150776419151. 20 métodos de regressão aprovados, zero reprovados (0,368 s); seis métodos novos com subcasos de DNS, URL, download, redirect, tamanho e tipo da resposta, e envelope HTTP. O benchmark sintético anterior de 24 execuções também concluiu e o artefato foi publicado. A rede, DNS, transporte e tratador foram simulados nos novos testes; não houve teste contra sites de terceiros, TLS real, Windows ou GPU. Nenhum motor ou dado de aprendizagem foi removido. Homologação integral: NÃO TESTADO.
+
 ### Rodada 02 — integridade e persistência (12/12/2026)
 
 Base: `0fd692df84417e58eb06f20fa595efbe0d38840a`. A primeira prioridade é evitar perda de dados, antes de ajustar a qualidade visual.
