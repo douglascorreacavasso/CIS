@@ -419,27 +419,41 @@ def _grupos(img, M, ctx, patch=4, busca=40, k=6):
     return np.clip(I, 0, 255).astype(np.uint8), tipo
 
 
+# Limite dos elementos da pilha por bloco. Não é limite de RAM do processo.
+_CONSENSO_ELEMENTOS = 1_000_000
+
+
 def consenso(cands, notas, pesos_extra=None):
-    """Versão de consenso: mediana pesada, pixel a pixel, de todos os resultados. Peso = nota prevista de cada motor
-    (softmax) × o quanto a pessoa aprovou esse motor antes (👍 1, sem marcar 0.5, 👎 0.1)."""
-    ks = [k for k in cands if notas.get(k, -1) > -1 and k != "consenso"]
+    """Mediana pesada por pixel, com a mesma ordenação do motor original.
+    Processa blocos de linhas para limitar as alocações temporárias de ordenação.
+    """
+    ks = [k for k in cands if notas.get(k, -1) > -1 and np.isfinite(notas[k]) and k != "consenso"]
     if len(ks) < 3:
         return None
     v = np.array([notas[k] for k in ks], np.float32)
     w = np.exp((v - v.max()) / 2.0)
     if pesos_extra:
         w *= np.array([pesos_extra.get(k, 0.5) for k in ks], np.float32)
+    if not np.isfinite(w).all() or (w < 0).any() or w.sum() <= 0:
+        return None
     w /= w.sum()
-    S = np.stack([cands[k][0].astype(np.float32) for k in ks])          # n,H,W,3
-    o = np.argsort(S, 0)
-    Ss = np.take_along_axis(S, o, 0)
-    Ws = w[o]
-    cum = np.cumsum(Ws, 0)
-    i = (cum < 0.5).sum(0, keepdims=True)
-    med = np.take_along_axis(Ss, np.minimum(i, len(ks) - 1), 0)[0]
-    T = np.stack([cands[k][1] for k in ks])
-    tipo = T.max(0).astype(np.uint8)
-    return np.clip(med, 0, 255).astype(np.uint8), tipo
+    h, largura, canais = cands[ks[0]][0].shape
+    med = np.empty((h, largura, canais), np.uint8)
+    tipo = np.zeros((h, largura), np.uint8)
+    linhas = max(1, _CONSENSO_ELEMENTOS // max(1, len(ks)*largura*canais))
+    for y in range(0, h, linhas):
+        sl = slice(y, min(h, y + linhas))
+        S = np.stack([cands[k][0][sl].astype(np.float32) for k in ks])
+        o = np.argsort(S, 0)
+        Ss = np.take_along_axis(S, o, 0)
+        Ws = w[o]
+        cum = np.cumsum(Ws, 0)
+        i = (cum < 0.5).sum(0, keepdims=True)
+        bloco = np.take_along_axis(Ss, np.minimum(i, len(ks)-1), 0)[0]
+        med[sl] = np.clip(bloco, 0, 255).astype(np.uint8)
+        for k in ks:
+            np.maximum(tipo[sl], cands[k][1][sl], out=tipo[sl])
+    return med, tipo
 
 FUNCS = dict(varias_fotos=_varias_fotos, camada=_camada, frequencias=_frequencias, particulas=_particulas, telea=_telea, ns=_ns,
              clonagem=_clonagem, lama=_lama, tons=_tons, grupos=_grupos)
@@ -629,7 +643,11 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
     if not cands:
         return img.copy(), dict(escolhido=None, motivo="nenhum motor conseguiu"), {}
     if "consenso" in (motores or MOTORES):
-        r = consenso(cands, notas, pesos_pessoa())
+        try:
+            r = consenso(cands, notas, pesos_pessoa())
+        except MemoryError:
+            print("consenso: memória insuficiente; candidatos individuais preservados")
+            r = None
         if r is not None:
             J, tipo = r
             J = np.where(autorizado[..., None], J, img)
