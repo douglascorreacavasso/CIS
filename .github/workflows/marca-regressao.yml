@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - marca_api.py
+      - servidor.py
       - marca_dagua.py
       - restaurador.py
       - carimbo.py
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - marca_api.py
+      - servidor.py
       - marca_dagua.py
       - restaurador.py
       - carimbo.py
