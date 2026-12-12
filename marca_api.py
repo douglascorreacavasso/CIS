@@ -28,6 +28,7 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(SAIDAS, "_marca")
 # Uma instância do servidor: serializa a alocação dos originais.
 _ENVIO_TRAVA = threading.Lock()
+_OPERACAO_TRAVA = threading.Lock()
 _LIMITE_ENVIO = 40 * 1024 * 1024
 
 
@@ -287,6 +288,22 @@ def lista(p):
 
 
 _AQUECIDO = False
+
+
+def tratar_serializado(rota, d):
+    """Uma operação mutável de cada vez na API de restauração.
+    Consultas de estado continuam acessíveis durante a operação.
+    Não abrange outros processos nem a oficina de aprendizagem em segundo plano.
+    """
+    acao = rota.rsplit("/", 1)[-1]
+    if acao == "aprendizado" or (acao == "oficina" and "ligar" not in d):
+        return tratar(rota, d)
+    if not _OPERACAO_TRAVA.acquire(blocking=False):
+        raise ValueError("A restauração já está processando outra operação. Tente novamente quando ela terminar.")
+    try:
+        return tratar(rota, d)
+    finally:
+        _OPERACAO_TRAVA.release()
 
 
 def tratar(rota, d):
