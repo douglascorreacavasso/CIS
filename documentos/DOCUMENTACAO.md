@@ -49,12 +49,12 @@ Motores cadastrados no restaurador: camada, frequências, partículas, Telea, Na
 
 | ID | Achado e efeito | Tratamento | Estado |
 | --- | --- | --- | --- |
-| M01 | Listagem aceitando somente dois dígitos: o índice 100 era ignorado e podia ser reutilizado | Reconhecer nomes canônicos de originais com mais dígitos; ignorar derivados e diretórios | Alteração publicada; regressão pendente |
+| M01 | Listagem aceitando somente dois dígitos: o índice 100 era ignorado e podia ser reutilizado | Reconhecer nomes canônicos de originais com mais dígitos; ignorar derivados e diretórios | APROVADO no teste unitário; fluxo de upload pendente |
 | M02 | Retoque expande a máscara e podia atingir áreas protegidas | Reaplicar proteção ao resultado final; rejeitar máscara totalmente protegida | Alteração publicada; regressão pendente |
 | M03 | Resultado anterior ilegível ou variante inexistente não recebia tratamento explícito | Validar antes de chamar o motor | Alteração publicada; regressão pendente |
 | M04 | Galeria assumia sucesso mesmo quando nenhum motor produzia resultado | Informar ausência de resultado e motivo, sem sobrescrever o resultado anterior | Alteração publicada; regressão pendente |
 | M05 | Carimbo declarava 100% recuperado apesar de haver estimativas e áreas opacas | Classificar conservadoramente como estimado; registrar contagem de opacos já fornecida pelo motor, excluir áreas protegidas da máscara e corrigir contagem vazia | Alteração publicada; classificação granular pendente |
-| M06 | Variantes aplicavam dilatação sem reaplicar proteção ao candidato e mapa | Limitar ambos à área autorizada | Alteração publicada; regressão pendente |
+| M06 | Variantes aplicavam dilatação sem reaplicar proteção ao candidato e mapa | Limitar ambos à área autorizada | APROVADO no teste isolado com candidato simulado; UI pendente |
 | M07 | Configuração temporária podia permanecer alterada após exceção fora do motor | Usar gerenciador de contexto no ciclo dos motores | Alteração publicada; concorrência ainda não resolvida |
 | M08 | Consenso não aplicava explicitamente o limite ao mapa de tipos | Aplicar a mesma máscara de autorização ao mapa | Alteração publicada; regressão pendente |
 
@@ -119,7 +119,7 @@ Benchmark de referência: `testes/benchmark_marca_sintetico.py`, executado em Py
 
 MAE por fundo, Telea / NS: gradiente 0,935 / 0,264; textura 20,546 / 21,205; grade 40,484 / 44,868; interface 19,094 / 20,824. As médias das diferentes métricas podem ordenar os motores de forma diferente. O teste indica que não há vencedor universal e que a estrutura da cena precisa de atenção. O tempo é de referência, não representa a máquina do usuário nem imagens grandes.
 
-Regressões adicionadas em `testes/test_regressao_marca.py`: cinco métodos de teste (sintaxe, índices canônicos, máscara vazia/protegida, motores clássicos com proteção e variantes protegidas). Ainda não executados contra o repositório integral neste ambiente. Comandos de desenvolvedor a partir da raiz:
+Regressões adicionadas em `testes/test_regressao_marca.py`: cinco métodos de teste (sintaxe, índices canônicos, máscara vazia/protegida, motores clássicos com proteção e variantes protegidas). Executados no GitHub Actions, Ubuntu/Python 3.11, com checkout do repositório: 5 aprovados, 0 reprovados (0,091 s). Os testes usam mocks para isolar seletor, receitas, rostos e candidato de variante; não constituem homologação de todos os motores. O workflow `.github/workflows/marca-regressao.yml` também executou novamente o benchmark de 24 casos com sucesso e publicou o JSON. Evidência: https://github.com/douglascorreacavasso/CIS/actions/runs/49018097798 (job 150772916746; artefato benchmark-marca-cpu, ID 16636020046). Total nesta rodada: 24 execuções sintéticas locais + 24 no CI, além dos cinco métodos de regressão. Comandos de desenvolvedor a partir da raiz:
 
 ```text
 python testes/benchmark_marca_sintetico.py
@@ -135,14 +135,15 @@ Matriz futura: fundos uniformes, gradientes, padrões repetidos, texto pequeno, 
 | Acesso ao GitHub e identificação da base | APROVADO |
 | Benchmark isolado OpenCV: integridade dos 24 casos | APROVADO |
 | Qualidade perceptual dos motores do CIS | NÃO TESTADO |
-| Regressões adicionadas no repositório | NÃO TESTADO |
+| Regressões adicionadas no repositório (5 métodos; cobertura limitada) | APROVADO |
+| GitHub Actions: benchmark e publicação do artefato | APROVADO |
 | Rotas de galeria e retoque em servidor real | NÃO TESTADO |
 | LaMa, CUDA, CPU fallback e pesos | NÃO TESTADO |
 | Segurança, concorrência, arquivos grandes e recuperação | NÃO TESTADO |
 | UI, capturas reais e distribuição multiplataforma | NÃO TESTADO |
 | Homologação integral | NÃO TESTADO |
 
-O ambiente de execução não conseguiu clonar o GitHub (DNS indisponível); a leitura e escrita ocorreram pelo conector GitHub. A pasta Windows local não foi acessada. Nenhum teste completo em Windows, instalador ou GPU foi realizado. Os commits desta rodada são revisáveis e reversíveis; não representam uma versão final. Não foram alterados arquivos de aprendizagem nem removidos motores. Não criar outro documento de desenvolvimento por versão: acrescentar evidências, correções e resultados nesta seção, mantendo o histórico consolidado em ordem decrescente.
+O ambiente de execução não conseguiu clonar o GitHub (DNS indisponível); a leitura e escrita ocorreram pelo conector GitHub. O GitHub Actions compensou parcialmente a restrição de clonagem local e concluiu o conjunto automatizado de CPU. A pasta Windows local não foi acessada. Nenhum teste completo em Windows, instalador ou GPU foi realizado. Os commits desta rodada são revisáveis e reversíveis; não representam uma versão final. Não foram alterados arquivos de aprendizagem nem removidos motores. Não criar outro documento de desenvolvimento por versão: acrescentar evidências, correções e resultados nesta seção, mantendo o histórico consolidado em ordem decrescente.
 
 ## Histórico da consolidação
 
