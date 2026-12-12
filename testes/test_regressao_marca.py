@@ -225,6 +225,79 @@ class TestLimiteHTTP(unittest.TestCase):
             fake._corpo.assert_not_called()
 
 
+class TestConcorrencia(unittest.TestCase):
+    def test_operacao_concorrente_e_consulta(self):
+        entrou, sair = threading.Event(), threading.Event()
+        def tratar(rota, d):
+            if rota.endswith("/remover"):
+                entrou.set()
+                if not sair.wait(5):
+                    raise TimeoutError("teste")
+            return {"ok": True}
+        lock = threading.Lock()
+        env = api_isolada("tratar_serializado", tratar=tratar, _OPERACAO_TRAVA=lock)
+        fn = env["tratar_serializado"]
+        resultado = []
+        thread = threading.Thread(target=lambda: resultado.append(fn("/api/marca/remover", {})))
+        thread.start()
+        try:
+            self.assertTrue(entrou.wait(2))
+            with self.assertRaisesRegex(ValueError, "outra operação"):
+                fn("/api/marca/retocar", {})
+            self.assertEqual(fn("/api/marca/oficina", {}), {"ok": True})
+            self.assertEqual(fn("/api/marca/aprendizado", {}), {"ok": True})
+            with self.assertRaises(ValueError):
+                fn("/api/marca/oficina", {"ligar": False})
+        finally:
+            sair.set()
+            thread.join(5)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(resultado, [{"ok": True}])
+        self.assertEqual(fn("/api/marca/enviar", {}), {"ok": True})
+
+    def test_trava_liberada_em_excecao(self):
+        lock = threading.Lock()
+        def tratar(rota, d):
+            raise OSError("falha")
+        env = api_isolada("tratar_serializado", tratar=tratar, _OPERACAO_TRAVA=lock)
+        with self.assertRaises(OSError):
+            env["tratar_serializado"]("/api/marca/remover", {})
+        self.assertFalse(lock.locked())
+
+
+class TestConsensoMemoria(unittest.TestCase):
+    def test_blocos_equivalentes_ao_algoritmo_anterior(self):
+        import restaurador as rs
+        rng = np.random.default_rng(125)
+        for h, w, n in ((1, 11, 3), (19, 31, 4), (45, 21, 7)):
+            cands = {str(k): (rng.integers(0, 256, (h,w,3), dtype=np.uint8),
+                              rng.integers(0, 4, (h,w), dtype=np.uint8)) for k in range(n)}
+            notas = {k: float(i)/2 for i,k in enumerate(cands)}
+            pesos = {k: 0.1+0.1*i for i,k in enumerate(cands)}
+            ks = list(cands)
+            v = np.array([notas[k] for k in ks], np.float32)
+            weights = np.exp((v-v.max())/2)
+            weights *= np.array([pesos[k] for k in ks], np.float32)
+            weights /= weights.sum()
+            s = np.stack([cands[k][0].astype(np.float32) for k in ks])
+            o = np.argsort(s, 0)
+            ss = np.take_along_axis(s,o,0)
+            i = (np.cumsum(weights[o],0)<0.5).sum(0,keepdims=True)
+            expected = np.take_along_axis(ss,np.minimum(i,n-1),0)[0].astype(np.uint8)
+            tipo = np.stack([cands[k][1] for k in ks]).max(0)
+            for limite in (1, 300, 1_000_000):
+                with self.subTest(h=h,w=w,n=n,limite=limite), patch.object(rs,"_CONSENSO_ELEMENTOS",limite):
+                    out, t = rs.consenso(cands,notas,pesos)
+                    self.assertTrue(np.array_equal(out,expected))
+                    self.assertTrue(np.array_equal(t,tipo))
+
+    def test_notas_e_pesos_invalidos(self):
+        import restaurador as rs
+        cands = {str(i): (np.zeros((2,2,3),np.uint8), np.zeros((2,2),np.uint8)) for i in range(3)}
+        self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":float("inf")}))
+        self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":3},{k:0 for k in cands}))
+        self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":3},{"0":-1}))
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
