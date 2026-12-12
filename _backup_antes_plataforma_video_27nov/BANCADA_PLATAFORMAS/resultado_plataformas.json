@@ -1,0 +1,3690 @@
+[
+ {
+  "i": 0,
+  "plataforma": "mercado_livre",
+  "pagina": "inicio",
+  "url": "https://www.mercadolivre.com.br/",
+  "final": "https://www.mercadolivre.com.br/",
+  "estado": "aberta",
+  "print": "00.jpg",
+  "clicaveis_lidos": 191,
+  "icones_sem_texto": 12,
+  "reconheceu": "mercado_livre",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "mercado_livre",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 29,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 3,
+    "icone": true
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 9,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 7,
+    "icone": false
+   },
+   {
+    "nome": "ofertas",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   },
+   {
+    "nome": "CEP/endereço",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 1,
+  "plataforma": "mercado_livre",
+  "pagina": "lista",
+  "url": "https://lista.mercadolivre.com.br/fone-bluetooth",
+  "final": "https://www.mercadolivre.com.br/gz/account-verification?go=https%3A%2F%2Flista.mercadolivre.com.br%2Ffone-bluetooth&tid=f333a407-c410-43e1-ab72-c3dffc934b98",
+  "estado": "bloqueada (verificação anti-robô)",
+  "print": "01.jpg",
+  "clicaveis_lidos": 5,
+  "icones_sem_texto": 0,
+  "reconheceu": "mercado_livre",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "mercado_livre",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 2,
+  "plataforma": "mercado_livre",
+  "pagina": "produto",
+  "url": null,
+  "final": null,
+  "estado": "não abriu (não achei o link para seguir)",
+  "print": null,
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": null,
+  "pagina_reconhecida": null,
+  "plataforma_ok": false,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "comprar agora",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "adicionar ao carrinho",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "quantidade",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "galeria/miniaturas",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "perguntar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 3,
+  "plataforma": "amazon",
+  "pagina": "inicio",
+  "url": "https://www.amazon.com.br/",
+  "final": "https://www.amazon.com.br/",
+  "estado": "aberta",
+  "print": "03.jpg",
+  "clicaveis_lidos": 190,
+  "icones_sem_texto": 2,
+  "reconheceu": "amazon",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "amazon",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 4,
+    "icone": true
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 7,
+    "icone": false
+   },
+   {
+    "nome": "menu Todos (hambúrguer)",
+    "achou": true,
+    "quantos": 4,
+    "icone": true
+   },
+   {
+    "nome": "ofertas",
+    "achou": true,
+    "quantos": 13,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 4,
+  "plataforma": "amazon",
+  "pagina": "lista",
+  "url": "https://www.amazon.com.br/s?k=fone+bluetooth",
+  "final": "https://www.amazon.com.br/s?k=fone+bluetooth",
+  "estado": "aberta",
+  "print": "04.jpg",
+  "clicaveis_lidos": 543,
+  "icones_sem_texto": 41,
+  "reconheceu": "amazon",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "amazon",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 5,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": true,
+    "quantos": 135,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": true,
+    "quantos": 37,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 16,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 5,
+  "plataforma": "amazon",
+  "pagina": "produto",
+  "url": "https://www.amazon.com.br/PHILIPS-TAT1109BK-00-Bluetooth-Microfone/dp/B0DVMQVVDY/ref=sr_1_5?dib=eyJ2IjoiMSJ9.OIgGmGDmD_3PXaLiIzpBWOuhT_NXwpoXGHLr3zOAhlDAKLFVT46aJQikfZfSreVEhe8i6mwtf0MkG1LeWtVSlO7ClCC0UXfwymiD5KHFosAaB3i7dpaPmB8sMu1Ca7ydb1UPbldv-Xw5UTFnv1LPvxA7m8yO1a0unKr18jkV5ZAqyCWyDN8UctK9i7avW0bAR74nneGKsj_v_ecHfmYq31B2mQ7j9eZIM37gV0YEGYfEM2x5STRpXKo9knVql7hINvMlt0QqhTGS8Ad7pA7LTd52EoC_iWfPbSnefyNyGk8.hkVocNoFp1-pXGqbOB4HSrmJFan0J7cthig_-GdP4L4&dib_tag=se&keywords=fone+bluetooth&qid=1795809457&sr=8-5",
+  "final": "https://www.amazon.com.br/PHILIPS-TAT1109BK-00-Bluetooth-Microfone/dp/B0DVMQVVDY/ref=sr_1_5?dib=eyJ2IjoiMSJ9.OIgGmGDmD_3PXaLiIzpBWOuhT_NXwpoXGHLr3zOAhlDAKLFVT46aJQikfZfSreVEhe8i6mwtf0MkG1LeWtVSlO7ClCC0UXfwymiD5KHFosAaB3i7dpaPmB8sMu1Ca7ydb1UPbldv-Xw5UTFnv1LPvxA7m8yO1a0unKr18jkV5ZAqyCWyDN8UctK9i7avW0bAR74nneGKsj_v_ecHfmYq31B2mQ7j9eZIM37gV0YEGYfEM2x5STRpXKo9knVql7hINvMlt0QqhTGS8Ad7pA7LTd52EoC_iWfPbSnefyNyGk8.hkVocNoFp1-pXGqbOB4HSrmJFan0J7cthig_-GdP4L4&dib_tag=se&keywords=fone%2Bbluetooth&qid=1795809457&sr=8-5&th=1",
+  "estado": "aberta",
+  "print": "05.jpg",
+  "clicaveis_lidos": 242,
+  "icones_sem_texto": 22,
+  "reconheceu": "amazon",
+  "pagina_reconhecida": "produto",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "amazon",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "adicionar ao carrinho",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "comprar agora",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "quantidade",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "miniaturas",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 6,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 6,
+  "plataforma": "amazon",
+  "pagina": "carrinho",
+  "url": "https://www.amazon.com.br/gp/cart/view.html",
+  "final": "https://www.amazon.com.br/gp/cart/view.html",
+  "estado": "aberta",
+  "print": "06.jpg",
+  "clicaveis_lidos": 180,
+  "icones_sem_texto": 15,
+  "reconheceu": "amazon",
+  "pagina_reconhecida": "carrinho",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "amazon",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "fechar pedido",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "excluir",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 7,
+  "plataforma": "magalu",
+  "pagina": "inicio",
+  "url": "https://www.magazineluiza.com.br/",
+  "final": "https://www.magazineluiza.com.br/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "07.jpg",
+  "clicaveis_lidos": 1,
+  "icones_sem_texto": 0,
+  "reconheceu": "magalu",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "magalu",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 8,
+  "plataforma": "magalu",
+  "pagina": "lista",
+  "url": "https://www.magazineluiza.com.br/busca/fone+bluetooth/",
+  "final": "https://www.magazineluiza.com.br/busca/fone+bluetooth/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "08.jpg",
+  "clicaveis_lidos": 1,
+  "icones_sem_texto": 0,
+  "reconheceu": "magalu",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "magalu",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 9,
+  "plataforma": "magalu",
+  "pagina": "produto",
+  "url": null,
+  "final": null,
+  "estado": "não abriu (não achei o link para seguir)",
+  "print": null,
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": null,
+  "pagina_reconhecida": null,
+  "plataforma_ok": false,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "adicionar à sacola",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "calcular frete/CEP",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "miniaturas",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 10,
+  "plataforma": "aliexpress",
+  "pagina": "inicio",
+  "url": "https://pt.aliexpress.com/",
+  "final": "https://pt.aliexpress.com/",
+  "estado": "aberta",
+  "print": "10.jpg",
+  "clicaveis_lidos": 185,
+  "icones_sem_texto": 6,
+  "reconheceu": "aliexpress",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "aliexpress",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 5,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 9,
+    "icone": true
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 5,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "ofertas",
+    "achou": true,
+    "quantos": 46,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 11,
+  "plataforma": "aliexpress",
+  "pagina": "lista",
+  "url": "https://pt.aliexpress.com/w/wholesale-fone-bluetooth.html",
+  "final": "https://pt.aliexpress.com/w/wholesale-fone-bluetooth.html",
+  "estado": "aberta",
+  "print": "11.jpg",
+  "clicaveis_lidos": 242,
+  "icones_sem_texto": 2,
+  "reconheceu": "aliexpress",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "aliexpress",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": true,
+    "quantos": 17,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 12,
+  "plataforma": "aliexpress",
+  "pagina": "produto",
+  "url": "https://pt.aliexpress.com/item/1005007955100020.html?algo_pvid=4d5e7ce6-b12c-4824-ab59-621c2eed0d5b&algo_exp_id=4d5e7ce6-b12c-4824-ab59-621c2eed0d5b-0&pdp_ext_f=%7B%22order%22%3A%2216571%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21122.22%2123.86%21%21%21122.22%2123.86%21%402101ef5e17958095374393205e1052%2112000043020062850%21sea%21BR%210%21ABX%211%210%21n_tag%3A-29910%3Bd%3A8980c8e7%3Bm03_new_user%3A-29895%3BpisId%3A5000000218179856&curPageLogUid=I5oueVncmX3B&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005007955100020%7C_p_origin_prod%3A",
+  "final": "https://pt.aliexpress.com/item/1005007955100020.html?algo_pvid=4d5e7ce6-b12c-4824-ab59-621c2eed0d5b&algo_exp_id=4d5e7ce6-b12c-4824-ab59-621c2eed0d5b-0&pdp_ext_f=%7B%22order%22%3A%2216571%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40dis%21BRL%21122.22%2123.86%21%21%21122.22%2123.86%21%402101ef5e17958095374393205e1052%2112000043020062850%21sea%21BR%210%21ABX%211%210%21n_tag%3A-29910%3Bd%3A8980c8e7%3Bm03_new_user%3A-29895%3BpisId%3A5000000218179856&curPageLogUid=I5oueVncmX3B&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005007955100020%7C_p_origin_prod%3A",
+  "estado": "aberta",
+  "print": "12.jpg",
+  "clicaveis_lidos": 35,
+  "icones_sem_texto": 2,
+  "reconheceu": "aliexpress",
+  "pagina_reconhecida": "produto",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "aliexpress",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "comprar agora",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "adicionar ao carrinho",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "variações (cor/tamanho)",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 13,
+  "plataforma": "shein",
+  "pagina": "inicio",
+  "url": "https://br.shein.com/",
+  "final": "https://br.shein.com/",
+  "estado": "aberta",
+  "print": "13.jpg",
+  "clicaveis_lidos": 310,
+  "icones_sem_texto": 137,
+  "reconheceu": "shein",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "shein",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 34,
+    "icone": true
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 39,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 14,
+  "plataforma": "shein",
+  "pagina": "lista",
+  "url": "https://br.shein.com/pdsearch/vestido/",
+  "final": "https://br.shein.com/pdsearch/vestido/",
+  "estado": "aberta",
+  "print": "14.jpg",
+  "clicaveis_lidos": 464,
+  "icones_sem_texto": 45,
+  "reconheceu": "shein",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "shein",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": true,
+    "quantos": 43,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": true,
+    "quantos": 59,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 15,
+  "plataforma": "shopee",
+  "pagina": "inicio",
+  "url": "https://shopee.com.br/",
+  "final": "https://shopee.com.br/verify/captcha?anti_bot_tracking_id=gqRjZGVrxHSFomtptTE0MjUxOnRyYWNraW5nX2lkX2tleaJrdtEAAqRhbGdv0gAAAGSjZGVrwKJjdMRAAAAADIKMyZ1P2O2Qvasq83S5AwzeFIVi130gJEs0rzTO_4iwfIWyFzi6GeoS0al_i_SqWqJfxR5gmm_2D9B-AqpjaXBoZXJ0ZXh0xQMBAAAADJAcsMJe3-65W-Q0QOyy7FpKhumDrz0RDPsBAwpSePe0tM7RxaCHdhsqG7ayRLoKSB-AInKFRNLOohuFrSUndp904fK-orfBI0u4j3-sllAj6KZ9jm2ydzErJCeImCUdef3tSyVlB1m7QqqYh724xOaTFNjPqcaDJH6ebX2iGX7MzTpPigPRS4K6PvdLiy8ofOakACsA7DB7qU6zB2JT4a_04ann1p--N1wV5lywTjFdM6iACoAWDhwSJSWOXt5fFeMCSePdhqnRK1730ZZNtLPYJRvdKNWK62Hjw85fMBKGbCL9DDailWhvEXZIbHBMCyHBlVVXkavW53mo5vUZw2lgmcCubkHnvLVVqK_BnYG824Ooj255QxgdTJxBEVf8pCvxB6r7tad9SgS_YGhhiZgyGvDFeNoDsi63_QU2rU14NTKy9y5lzesIRembSaCU1Cbc-5vwjb1DusVK5511AAjpa8dBOFXRtQ9qkCEzUmRnHZEe6HeRUHqqKIETk4MTaezRhv7eSSlVva_uYF4nZ8st401qk34vS5DicWO4_GFx601hd944vL6NzAnuSofevz7L9P2O-kjpqFqsu-al-axpSiofH31E6U-DYAvbXdj4-uerO1DPzeHlCtcwbTkiqWIBxcUOtORMbkZ-b1N0ceRmBMqWQ76OCfo0AFc86Wo2OQCzyIVFydWHFQaO9L70r6FTB9uUecEJN3GyUnrrNfMLHI20_va3ZVL2HH9hDP3FxaR_ZlAj9lvl5TftRvZJ1Cgc_iGKBV1uNAQVnN5XrcbxyqQG88pHXyjz8pP3XMB9XOcpZjCLM9SO0cnsPLIHbI-OdgOBUFX8vz_rQ3U1B_g_qF_POCNJNGw3TybFQIunITI8kbdt9GLnG1C5tPsgsJ5084lfayromSVEbGl1kkni89cnM2yDZuSCwhW7UCShfdf-GSR5AJ-sD4owfCcz_5MRquA47dwoHDAuGaXNSbz7S-t0pYYmfG0Z_qgNwMU1BodkiRdwwgZFwNc5yQ&app_key=Recommendation.PC&client_id=1&next=https%3A%2F%2Fshopee.com.br%2Fverify%2Ftraffic%3F%3Fclient_id%3D%26next%3Dhttps%253A%252F%252Fshopee.com.br%252F%26redirect_type%3D2%26should_replace_history%3Dtrue&redirect_type=2&scene=crawler_item&should_replace_history=true",
+  "estado": "bloqueada (verificação anti-robô)",
+  "print": "15.jpg",
+  "clicaveis_lidos": 12,
+  "icones_sem_texto": 4,
+  "reconheceu": "shopee",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "shopee",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "categorias (ícones)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "ofertas",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 16,
+  "plataforma": "shopee",
+  "pagina": "lista",
+  "url": "https://shopee.com.br/search?keyword=fone%20bluetooth",
+  "final": "https://shopee.com.br/verify/traffic/error?home_url=https%3A%2F%2Fshopee.com.br&is_logged_in=false&next=https%3A%2F%2Fshopee.com.br%2Fsearch%3Fkeyword%3Dfone%2520bluetooth&tracking_id=496a87cc1bc-6a9c-4108-ad79-37ca82eeb61a&type=4",
+  "estado": "bloqueada (verificação anti-robô)",
+  "print": "16.jpg",
+  "clicaveis_lidos": 11,
+  "icones_sem_texto": 1,
+  "reconheceu": "shopee",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": false,
+  "so_visual": "shopee",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 17,
+  "plataforma": "olx",
+  "pagina": "inicio",
+  "url": "https://www.olx.com.br/",
+  "final": "https://www.olx.com.br/",
+  "estado": "aberta",
+  "print": "17.jpg",
+  "clicaveis_lidos": 253,
+  "icones_sem_texto": 14,
+  "reconheceu": "olx",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "olx",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "anunciar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 13,
+    "icone": false
+   },
+   {
+    "nome": "categorias",
+    "achou": true,
+    "quantos": 25,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 18,
+  "plataforma": "olx",
+  "pagina": "lista",
+  "url": "https://www.olx.com.br/brasil?q=bicicleta",
+  "final": "https://www.olx.com.br/brasil?q=bicicleta",
+  "estado": "aberta",
+  "print": "18.jpg",
+  "clicaveis_lidos": 98,
+  "icones_sem_texto": 13,
+  "reconheceu": "olx",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "olx",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "filtros",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "anúncio (cartão)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": true,
+    "quantos": 13,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 19,
+  "plataforma": "olx",
+  "pagina": "produto",
+  "url": "https://se.olx.com.br/sergipe/ciclismo/bicicleta-1539506114",
+  "final": "https://se.olx.com.br/sergipe/ciclismo/bicicleta-1539506114",
+  "estado": "aberta",
+  "print": "19.jpg",
+  "clicaveis_lidos": 108,
+  "icones_sem_texto": 9,
+  "reconheceu": "olx",
+  "pagina_reconhecida": "produto",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "olx",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "chat/contato",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": true,
+    "quantos": 25,
+    "icone": true
+   },
+   {
+    "nome": "comprar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 20,
+  "plataforma": "shopify",
+  "pagina": "inicio",
+  "url": "https://www.allbirds.com/",
+  "final": "https://www.allbirds.com/",
+  "estado": "aberta",
+  "print": "20.jpg",
+  "clicaveis_lidos": 56,
+  "icones_sem_texto": 9,
+  "reconheceu": "shopify",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 43,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 21,
+  "plataforma": "shopify",
+  "pagina": "lista",
+  "url": "https://www.allbirds.com/collections/mens",
+  "final": "https://www.allbirds.com/collections/mens",
+  "estado": "aberta",
+  "print": "21.jpg",
+  "clicaveis_lidos": 236,
+  "icones_sem_texto": 37,
+  "reconheceu": "shopify",
+  "pagina_reconhecida": "lista",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "filtros",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "produto (cartão)",
+    "achou": true,
+    "quantos": 72,
+    "icone": false
+   },
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 22,
+  "plataforma": "shopify",
+  "pagina": "produto",
+  "url": "https://www.allbirds.com/products/digital-gift-cards",
+  "final": "https://www.allbirds.com/products/digital-gift-cards",
+  "estado": "aberta",
+  "print": "22.jpg",
+  "clicaveis_lidos": 74,
+  "icones_sem_texto": 11,
+  "reconheceu": "shopify",
+  "pagina_reconhecida": "produto",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "adicionar ao carrinho",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "variantes",
+    "achou": true,
+    "quantos": 11,
+    "icone": false
+   },
+   {
+    "nome": "quantidade",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 23,
+  "plataforma": "shopify",
+  "pagina": "inicio",
+  "url": "https://colourpop.com/",
+  "final": "https://colourpop.com/",
+  "estado": "aberta",
+  "print": "23.jpg",
+  "clicaveis_lidos": 92,
+  "icones_sem_texto": 18,
+  "reconheceu": "shopify",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 13,
+    "icone": true
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 24,
+  "plataforma": "nuvemshop",
+  "pagina": "inicio",
+  "url": "https://www.nerduniverse.com.br/",
+  "final": "https://www.nerduniverse.com.br/",
+  "estado": "aberta",
+  "print": "24.jpg",
+  "clicaveis_lidos": 138,
+  "icones_sem_texto": 14,
+  "reconheceu": "nuvemshop",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 5,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 25,
+  "plataforma": "nuvemshop",
+  "pagina": "produto",
+  "url": "https://www.nerduniverse.com.br/produtos/camiseta-love-and-flowers-preto-unissex-1y4up/",
+  "final": "https://www.nerduniverse.com.br/produtos/camiseta-love-and-flowers-preto-unissex-1y4up/",
+  "estado": "aberta",
+  "print": "25.jpg",
+  "clicaveis_lidos": 77,
+  "icones_sem_texto": 24,
+  "reconheceu": "nuvemshop",
+  "pagina_reconhecida": "produto",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "instagram",
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "comprar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "calcular frete",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "quantidade",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 26,
+  "plataforma": "facebook",
+  "pagina": "pagina_empresa",
+  "url": "https://www.facebook.com/Meta",
+  "final": "https://www.facebook.com/Meta",
+  "estado": "aberta",
+  "print": "26.jpg",
+  "clicaveis_lidos": 67,
+  "icones_sem_texto": 27,
+  "reconheceu": "facebook",
+  "pagina_reconhecida": "pagina_empresa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "seguir/curtir",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "mensagem",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "abas da página",
+    "achou": true,
+    "quantos": 5,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "criar conta",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 27,
+  "plataforma": "facebook",
+  "pagina": "marketplace",
+  "url": "https://www.facebook.com/marketplace/saopaulo/",
+  "final": "https://www.facebook.com/marketplace/saopaulo/",
+  "estado": "aberta",
+  "print": "27.jpg",
+  "clicaveis_lidos": 55,
+  "icones_sem_texto": 4,
+  "reconheceu": "facebook",
+  "pagina_reconhecida": "marketplace",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "facebook",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "anúncio (cartão)",
+    "achou": true,
+    "quantos": 18,
+    "icone": false
+   },
+   {
+    "nome": "categorias",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 28,
+  "plataforma": "facebook",
+  "pagina": "grupo",
+  "url": "https://www.facebook.com/groups/facebook/",
+  "final": "https://www.facebook.com/groups/facebook/",
+  "estado": "aberta",
+  "print": "28.jpg",
+  "clicaveis_lidos": 9,
+  "icones_sem_texto": 2,
+  "reconheceu": "facebook",
+  "pagina_reconhecida": "grupo",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "participar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "abas",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 29,
+  "plataforma": "instagram",
+  "pagina": "perfil",
+  "url": "https://www.instagram.com/instagram/",
+  "final": "https://www.instagram.com/instagram/",
+  "estado": "aberta",
+  "print": "29.jpg",
+  "clicaveis_lidos": 115,
+  "icones_sem_texto": 37,
+  "reconheceu": "instagram",
+  "pagina_reconhecida": "perfil",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "instagram",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "seguir",
+    "achou": true,
+    "quantos": 11,
+    "icone": false
+   },
+   {
+    "nome": "post (miniatura)",
+    "achou": true,
+    "quantos": 12,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "cadastrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 30,
+  "plataforma": "instagram",
+  "pagina": "post",
+  "url": "https://www.instagram.com/instagram/p/DgIxT9JG6no/",
+  "final": "https://www.instagram.com/instagram/p/DgIxT9JG6no/",
+  "estado": "aberta",
+  "print": "30.jpg",
+  "clicaveis_lidos": 75,
+  "icones_sem_texto": 28,
+  "reconheceu": "instagram",
+  "pagina_reconhecida": "post",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "instagram",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "curtir (coração)",
+    "achou": true,
+    "quantos": 5,
+    "icone": true
+   },
+   {
+    "nome": "comentar (balão)",
+    "achou": true,
+    "quantos": 3,
+    "icone": true
+   },
+   {
+    "nome": "compartilhar (avião)",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   },
+   {
+    "nome": "salvar",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 31,
+  "plataforma": "instagram",
+  "pagina": "reels",
+  "url": "https://www.instagram.com/reels/",
+  "final": "https://www.instagram.com/reels/DgG309WRdLo/",
+  "estado": "aberta",
+  "print": "31.jpg",
+  "clicaveis_lidos": 61,
+  "icones_sem_texto": 27,
+  "reconheceu": "instagram",
+  "pagina_reconhecida": "reels",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "curtir",
+    "achou": true,
+    "quantos": 8,
+    "icone": true
+   },
+   {
+    "nome": "comentar",
+    "achou": true,
+    "quantos": 8,
+    "icone": true
+   },
+   {
+    "nome": "som",
+    "achou": true,
+    "quantos": 8,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 32,
+  "plataforma": "tiktok",
+  "pagina": "perfil",
+  "url": "https://www.tiktok.com/@tiktok",
+  "final": "https://www.tiktok.com/@tiktok",
+  "estado": "aberta",
+  "print": "32.jpg",
+  "clicaveis_lidos": 208,
+  "icones_sem_texto": 24,
+  "reconheceu": "tiktok",
+  "pagina_reconhecida": "perfil",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "tiktok",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "seguir",
+    "achou": true,
+    "quantos": 22,
+    "icone": false
+   },
+   {
+    "nome": "vídeo (miniatura)",
+    "achou": true,
+    "quantos": 46,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 33,
+  "plataforma": "tiktok",
+  "pagina": "inicio",
+  "url": "https://www.tiktok.com/explore",
+  "final": "https://www.tiktok.com/explore",
+  "estado": "aberta",
+  "print": "33.jpg",
+  "clicaveis_lidos": 203,
+  "icones_sem_texto": 1,
+  "reconheceu": "tiktok",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "tiktok",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "menu Para você/Explorar",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 34,
+  "plataforma": "tiktok",
+  "pagina": "video",
+  "url": "https://www.tiktok.com/@tiktok/video/7710348513128828191",
+  "final": "https://www.tiktok.com/@tiktok/video/7710348513128828191",
+  "estado": "aberta",
+  "print": "34.jpg",
+  "clicaveis_lidos": 93,
+  "icones_sem_texto": 36,
+  "reconheceu": "tiktok",
+  "pagina_reconhecida": "video",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "mercado_livre",
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "curtir",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   },
+   {
+    "nome": "comentar",
+    "achou": true,
+    "quantos": 3,
+    "icone": true
+   },
+   {
+    "nome": "compartilhar",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   },
+   {
+    "nome": "seguir",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 35,
+  "plataforma": "youtube",
+  "pagina": "inicio",
+  "url": "https://www.youtube.com/",
+  "final": "https://www.youtube.com/",
+  "estado": "aberta",
+  "print": "35.jpg",
+  "clicaveis_lidos": 52,
+  "icones_sem_texto": 7,
+  "reconheceu": "youtube",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "youtube",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "menu (hambúrguer)",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   },
+   {
+    "nome": "vídeo (miniatura)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 36,
+  "plataforma": "youtube",
+  "pagina": "video",
+  "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "final": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "estado": "aberta",
+  "print": "36.jpg",
+  "clicaveis_lidos": 227,
+  "icones_sem_texto": 100,
+  "reconheceu": "youtube",
+  "pagina_reconhecida": "video",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "youtube",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "play/pause",
+    "achou": true,
+    "quantos": 3,
+    "icone": true
+   },
+   {
+    "nome": "inscrever-se",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "gostei",
+    "achou": true,
+    "quantos": 41,
+    "icone": true
+   },
+   {
+    "nome": "compartilhar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "vídeo sugerido",
+    "achou": true,
+    "quantos": 61,
+    "icone": false
+   },
+   {
+    "nome": "tela cheia",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 37,
+  "plataforma": "youtube",
+  "pagina": "canal",
+  "url": "https://www.youtube.com/@YouTube",
+  "final": "https://www.youtube.com/@YouTube",
+  "estado": "aberta",
+  "print": "37.jpg",
+  "clicaveis_lidos": 290,
+  "icones_sem_texto": 95,
+  "reconheceu": "youtube",
+  "pagina_reconhecida": "canal",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "youtube",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "inscrever-se",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "abas (vídeos, shorts...)",
+    "achou": true,
+    "quantos": 22,
+    "icone": false
+   },
+   {
+    "nome": "vídeo (miniatura)",
+    "achou": true,
+    "quantos": 91,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 38,
+  "plataforma": "x_twitter",
+  "pagina": "perfil",
+  "url": "https://x.com/X",
+  "final": "https://x.com/X",
+  "estado": "aberta",
+  "print": "38.jpg",
+  "clicaveis_lidos": 122,
+  "icones_sem_texto": 41,
+  "reconheceu": "x_twitter",
+  "pagina_reconhecida": "perfil",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "x_twitter",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "seguir",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "criar conta",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 39,
+  "plataforma": "x_twitter",
+  "pagina": "post",
+  "url": "https://x.com/X/status/1683920951807971329",
+  "final": "https://x.com/vercel/status/1683920951807971329",
+  "estado": "aberta",
+  "print": "39.jpg",
+  "clicaveis_lidos": 77,
+  "icones_sem_texto": 22,
+  "reconheceu": "x_twitter",
+  "pagina_reconhecida": "post",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "x_twitter",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "responder (balão)",
+    "achou": true,
+    "quantos": 4,
+    "icone": true
+   },
+   {
+    "nome": "repostar",
+    "achou": true,
+    "quantos": 4,
+    "icone": true
+   },
+   {
+    "nome": "curtir",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 40,
+  "plataforma": "linkedin",
+  "pagina": "empresa",
+  "url": "https://www.linkedin.com/company/microsoft/",
+  "final": "https://www.linkedin.com/company/microsoft/",
+  "estado": "aberta",
+  "print": "40.jpg",
+  "clicaveis_lidos": 89,
+  "icones_sem_texto": 5,
+  "reconheceu": "linkedin",
+  "pagina_reconhecida": "empresa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "linkedin",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "seguir",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "ver vagas",
+    "achou": true,
+    "quantos": 14,
+    "icone": false
+   },
+   {
+    "nome": "cadastrar",
+    "achou": true,
+    "quantos": 14,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 41,
+  "plataforma": "linkedin",
+  "pagina": "vaga",
+  "url": "https://www.linkedin.com/jobs/search?keywords=python&location=Brasil",
+  "final": "https://www.linkedin.com/jobs/search?keywords=python&location=Brasil&position=1&pageNum=0",
+  "estado": "aberta",
+  "print": "41.jpg",
+  "clicaveis_lidos": 79,
+  "icones_sem_texto": 4,
+  "reconheceu": "linkedin",
+  "pagina_reconhecida": "vaga",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "linkedin",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "candidatar-se",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "salvar vaga",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 42,
+  "plataforma": "linkedin",
+  "pagina": "perfil",
+  "url": "https://www.linkedin.com/in/williamhgates/",
+  "final": "https://www.linkedin.com/authwall?trk=bf&trkInfo=AQE-rS6YrqZiFQAAAaIenezgUKpzeNbcOW4tyq10xs3kk5WMYuS8bTDLc_lLqlCjtmeiIzo-YY6n-bub-O4v2EibkUg_KSO_2Na9dv_7zlpvzEebro_Zkz_kdbMPjLgvaadWZDg=&original_referer=&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fwilliamhgates%2F",
+  "estado": "pediu login (mostrou a tela de entrar)",
+  "print": "42.jpg",
+  "clicaveis_lidos": 22,
+  "icones_sem_texto": 0,
+  "reconheceu": "linkedin",
+  "pagina_reconhecida": "empresa",
+  "plataforma_ok": true,
+  "pagina_ok": false,
+  "so_visual": "linkedin",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "conectar/seguir",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 43,
+  "plataforma": "pinterest",
+  "pagina": "ideias",
+  "url": "https://br.pinterest.com/ideas/",
+  "final": "https://br.pinterest.com/ideas/",
+  "estado": "aberta",
+  "print": "43.jpg",
+  "clicaveis_lidos": 48,
+  "icones_sem_texto": 6,
+  "reconheceu": "pinterest",
+  "pagina_reconhecida": "ideias",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "pinterest",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "pin (imagem)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "cadastrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 44,
+  "plataforma": "pinterest",
+  "pagina": "pin",
+  "url": null,
+  "final": null,
+  "estado": "não abriu (não achei o link para seguir)",
+  "print": null,
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": null,
+  "pagina_reconhecida": null,
+  "plataforma_ok": false,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "salvar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "compartilhar",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "mais pins",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 45,
+  "plataforma": "whatsapp_web",
+  "pagina": "entrar_qr",
+  "url": "https://web.whatsapp.com/",
+  "final": "https://web.whatsapp.com/",
+  "estado": "aberta",
+  "print": "45.jpg",
+  "clicaveis_lidos": 8,
+  "icones_sem_texto": 1,
+  "reconheceu": "whatsapp_web",
+  "pagina_reconhecida": "entrar_qr",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "whatsapp_web",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "entrar com número",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "baixar app",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 46,
+  "plataforma": "whatsapp_web",
+  "pagina": "entrar_qr",
+  "url": "https://www.whatsapp.com/",
+  "final": "https://www.whatsapp.com/",
+  "estado": "aberta",
+  "print": "46.jpg",
+  "clicaveis_lidos": 13,
+  "icones_sem_texto": 1,
+  "reconheceu": "whatsapp_web",
+  "pagina_reconhecida": "entrar_qr",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "whatsapp_web",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "entrar com número",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "baixar app",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 47,
+  "plataforma": "telegram_web",
+  "pagina": "entrar_qr",
+  "url": "https://web.telegram.org/a/",
+  "final": "https://web.telegram.org/a/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "47.jpg",
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": "telegram_web",
+  "pagina_reconhecida": "entrar_qr",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "telegram_web",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "entrar com número",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 48,
+  "plataforma": "telegram_web",
+  "pagina": "entrar_qr",
+  "url": "https://web.telegram.org/k/",
+  "final": "https://web.telegram.org/k/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "48.jpg",
+  "clicaveis_lidos": 2,
+  "icones_sem_texto": 0,
+  "reconheceu": "telegram_web",
+  "pagina_reconhecida": "entrar_qr",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "telegram_web",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "entrar com número",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 49,
+  "plataforma": "google",
+  "pagina": "busca",
+  "url": "https://www.google.com.br/",
+  "final": "https://www.google.com/?zx=1795810076732",
+  "estado": "aberta",
+  "print": "49.jpg",
+  "clicaveis_lidos": 26,
+  "icones_sem_texto": 5,
+  "reconheceu": "google",
+  "pagina_reconhecida": "busca",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "google",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "caixa de busca",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   },
+   {
+    "nome": "pesquisa google",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "estou com sorte",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "apps (9 pontos)",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 50,
+  "plataforma": "google",
+  "pagina": "resultados",
+  "url": "https://www.google.com.br/search?q=previs%C3%A3o+do+tempo&hl=pt-BR",
+  "final": "https://www.google.com.br/search?q=previs%C3%A3o+do+tempo&hl=pt-BR&sei=J-MJa-3AJKXY1sQP-fWcsQk",
+  "estado": "aberta",
+  "print": "50.jpg",
+  "clicaveis_lidos": 91,
+  "icones_sem_texto": 23,
+  "reconheceu": "google",
+  "pagina_reconhecida": "resultados",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "noticias",
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "caixa de busca",
+    "achou": true,
+    "quantos": 36,
+    "icone": false
+   },
+   {
+    "nome": "abas (Imagens, Notícias...)",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "resultado (link)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 51,
+  "plataforma": "google",
+  "pagina": "maps",
+  "url": "https://www.google.com.br/maps/place/S%C3%A3o+Paulo",
+  "final": "https://www.google.com.br/maps/place/S%C3%A3o+Paulo,+SP/@-23.6824124,-46.5952992,10z/data=!3m1!4b1!4m6!3m5!1s0x94ce448183a461d1:0x9ba94b08ff335bae!8m2!3d-23.5557714!4d-46.6395571!16zL20vMDIycGZt?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+  "estado": "aberta",
+  "print": "51.jpg",
+  "clicaveis_lidos": 43,
+  "icones_sem_texto": 4,
+  "reconheceu": "google",
+  "pagina_reconhecida": "maps",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "google",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "busca do mapa",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "rotas",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "zoom +/-",
+    "achou": true,
+    "quantos": 2,
+    "icone": true
+   },
+   {
+    "nome": "camadas",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 52,
+  "plataforma": "google",
+  "pagina": "login",
+  "url": "https://accounts.google.com/",
+  "final": "https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accounts.google.com/&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S-2061152893:1795810113497631",
+  "estado": "aberta",
+  "print": "52.jpg",
+  "clicaveis_lidos": 9,
+  "icones_sem_texto": 0,
+  "reconheceu": "google",
+  "pagina_reconhecida": "login",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "google",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "campo e-mail/usuário",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "próxima",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "criar conta",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "esqueceu",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 53,
+  "plataforma": "google",
+  "pagina": "gmail",
+  "url": "https://mail.google.com/",
+  "final": "https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/u/0/&emr=1&followup=https://mail.google.com/mail/u/0/&osid=1&passive=1209600&service=mail&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S-2046382749:1795810127393337",
+  "estado": "pediu login (mostrou a tela de entrar)",
+  "print": "53.jpg",
+  "clicaveis_lidos": 9,
+  "icones_sem_texto": 0,
+  "reconheceu": "google",
+  "pagina_reconhecida": "login",
+  "plataforma_ok": true,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "escrever",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "caixa de entrada",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 54,
+  "plataforma": "chatgpt",
+  "pagina": "conversa",
+  "url": "https://chatgpt.com/",
+  "final": "https://chatgpt.com/",
+  "estado": "aberta",
+  "print": "54.jpg",
+  "clicaveis_lidos": 21,
+  "icones_sem_texto": 5,
+  "reconheceu": "chatgpt",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "chatgpt",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "caixa de conversa",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "enviar (seta)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "anexar (+)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "cadastrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "nova conversa / histórico",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 55,
+  "plataforma": "chatgpt",
+  "pagina": "conversa",
+  "url": "https://chatgpt.com/?model=auto",
+  "final": "https://chatgpt.com/?model=auto",
+  "estado": "aberta",
+  "print": "55.jpg",
+  "clicaveis_lidos": 21,
+  "icones_sem_texto": 5,
+  "reconheceu": "chatgpt",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "chatgpt",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "caixa de conversa",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "enviar (seta)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "anexar (+)",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "cadastrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "nova conversa / histórico",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 56,
+  "plataforma": "gemini",
+  "pagina": "conversa",
+  "url": "https://gemini.google.com/app",
+  "final": "https://gemini.google.com/app",
+  "estado": "aberta",
+  "print": "56.jpg",
+  "clicaveis_lidos": 19,
+  "icones_sem_texto": 3,
+  "reconheceu": "gemini",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "gemini",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "caixa de conversa",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "enviar",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "menu",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 57,
+  "plataforma": "gemini",
+  "pagina": "conversa",
+  "url": "https://gemini.google.com/",
+  "final": "https://gemini.google.com/app",
+  "estado": "aberta",
+  "print": "57.jpg",
+  "clicaveis_lidos": 19,
+  "icones_sem_texto": 3,
+  "reconheceu": "gemini",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "gemini",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "caixa de conversa",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "enviar",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "menu",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 58,
+  "plataforma": "claude_ai",
+  "pagina": "conversa",
+  "url": "https://claude.ai/login",
+  "final": "https://claude.ai/login",
+  "estado": "aberta",
+  "print": "58.jpg",
+  "clicaveis_lidos": 110,
+  "icones_sem_texto": 7,
+  "reconheceu": "claude_ai",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "claude_ai",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "continuar com Google",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "campo e-mail",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "continuar",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "caixa de conversa",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 59,
+  "plataforma": "claude_ai",
+  "pagina": "conversa",
+  "url": "https://claude.ai/",
+  "final": "https://claude.ai/login",
+  "estado": "pediu login (mostrou a tela de entrar)",
+  "print": "59.jpg",
+  "clicaveis_lidos": 107,
+  "icones_sem_texto": 6,
+  "reconheceu": "claude_ai",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "claude_ai",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "continuar com Google",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "campo e-mail",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "continuar",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "caixa de conversa",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 60,
+  "plataforma": "copilot",
+  "pagina": "conversa",
+  "url": "https://copilot.microsoft.com/",
+  "final": "https://account.live.com/tou/accrue?mkt=PT-BR&uiflavor=web&client_id=1E00004040979A&id=0&ru=https://login.live.com/oauth20_authorize.srf%3fuaid%3dcb2a188009224927a829e7eec14e7215%26client_id%3d4765445b-32c6-49b0-83e6-1d93765276ca%26opid%3d6B116F8A69C9CA75%26mkt%3dPT-BR%26opidt%3d1795810223",
+  "estado": "pediu login (mostrou a tela de entrar)",
+  "print": "60.jpg",
+  "clicaveis_lidos": 6,
+  "icones_sem_texto": 0,
+  "reconheceu": null,
+  "pagina_reconhecida": null,
+  "plataforma_ok": false,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "caixa de conversa",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "enviar/voz",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 61,
+  "plataforma": "copilot",
+  "pagina": "conversa",
+  "url": "https://copilot.microsoft.com/?showconv=1",
+  "final": "https://copilot.com/pt-br/",
+  "estado": "aberta",
+  "print": "61.jpg",
+  "clicaveis_lidos": 40,
+  "icones_sem_texto": 3,
+  "reconheceu": "copilot",
+  "pagina_reconhecida": "conversa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "copilot",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "caixa de conversa",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "enviar/voz",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 62,
+  "plataforma": "booking",
+  "pagina": "inicio",
+  "url": "https://www.booking.com/index.pt-br.html",
+  "final": "https://www.booking.com/index.pt-br.html?chal_t=1795810246201&force_referer=",
+  "estado": "aberta",
+  "print": "62.jpg",
+  "clicaveis_lidos": 135,
+  "icones_sem_texto": 25,
+  "reconheceu": "booking",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "booking",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "destino",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "datas",
+    "achou": true,
+    "quantos": 28,
+    "icone": false
+   },
+   {
+    "nome": "pessoas",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "pesquisar",
+    "achou": true,
+    "quantos": 39,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 63,
+  "plataforma": "booking",
+  "pagina": "resultados",
+  "url": "https://www.booking.com/searchresults.pt-br.html?ss=Rio+de+Janeiro",
+  "final": "https://www.booking.com/searchresults.pt-br.html?ss=Rio+de+Janeiro",
+  "estado": "aberta",
+  "print": "63.jpg",
+  "clicaveis_lidos": 261,
+  "icones_sem_texto": 55,
+  "reconheceu": "booking",
+  "pagina_reconhecida": "resultados",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "booking",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "filtros",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   },
+   {
+    "nome": "ver disponibilidade",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "hotel (cartão)",
+    "achou": true,
+    "quantos": 58,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 64,
+  "plataforma": "airbnb",
+  "pagina": "inicio",
+  "url": "https://www.airbnb.com.br/",
+  "final": "https://www.airbnb.com.br/",
+  "estado": "aberta",
+  "print": "64.jpg",
+  "clicaveis_lidos": 239,
+  "icones_sem_texto": 148,
+  "reconheceu": "airbnb",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "airbnb",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "onde/destino",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "datas",
+    "achou": true,
+    "quantos": 91,
+    "icone": false
+   },
+   {
+    "nome": "hóspedes",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "buscar (lupa)",
+    "achou": true,
+    "quantos": 16,
+    "icone": true
+   },
+   {
+    "nome": "acomodação (cartão)",
+    "achou": true,
+    "quantos": 72,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": true,
+    "quantos": 72,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 65,
+  "plataforma": "airbnb",
+  "pagina": "acomodacao",
+  "url": "https://www.airbnb.com.br/rooms/881760414662112536?check_in=2026-12-04&check_out=2026-12-06&photo_id=1874544234&source_impression_id=p3_ff903828-491c-4bca-9056-f13c0f30ca12_881760414662112536_0&previous_page_section_name=1000",
+  "final": "https://www.airbnb.com.br/rooms/881760414662112536?check_in=2026-12-04&check_out=2026-12-06&photo_id=1874544234&source_impression_id=p3_ff903828-491c-4bca-9056-f13c0f30ca12_881760414662112536_0&previous_page_section_name=1000",
+  "estado": "aberta",
+  "print": "65.jpg",
+  "clicaveis_lidos": 37,
+  "icones_sem_texto": 11,
+  "reconheceu": "airbnb",
+  "pagina_reconhecida": "acomodacao",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "airbnb",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "reservar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "mostrar fotos",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "compartilhar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "favoritar (coração)",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 66,
+  "plataforma": "decolar",
+  "pagina": "inicio",
+  "url": "https://www.decolar.com/",
+  "final": "https://www.decolar.com/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "66.jpg",
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": "decolar",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "abas (passagens/hotéis/pacotes)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "origem/destino",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "buscar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 67,
+  "plataforma": "decolar",
+  "pagina": "hoteis",
+  "url": "https://www.decolar.com/hoteis/",
+  "final": "https://www.decolar.com/hoteis/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "67.jpg",
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": "decolar",
+  "pagina_reconhecida": "hoteis",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "destino",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "buscar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "datas",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 68,
+  "plataforma": "ifood",
+  "pagina": "inicio",
+  "url": "https://www.ifood.com.br/",
+  "final": "https://www.ifood.com.br/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "68.jpg",
+  "clicaveis_lidos": 2,
+  "icones_sem_texto": 0,
+  "reconheceu": "ifood",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "endereço",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "entrar",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "restaurante (cartão)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 69,
+  "plataforma": "ifood",
+  "pagina": "restaurante",
+  "url": "https://www.ifood.com.br/restaurantes",
+  "final": "https://www.ifood.com.br/restaurantes",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "69.jpg",
+  "clicaveis_lidos": 2,
+  "icones_sem_texto": 0,
+  "reconheceu": "ifood",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "item do cardápio",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "sacola",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "busca no cardápio",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 70,
+  "plataforma": "netflix",
+  "pagina": "inicio",
+  "url": "https://www.netflix.com/br/",
+  "final": "https://www.netflix.com/br/",
+  "estado": "bloqueada (verificação anti-robô)",
+  "print": "70.jpg",
+  "clicaveis_lidos": 49,
+  "icones_sem_texto": 1,
+  "reconheceu": "netflix",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "netflix",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "campo e-mail",
+    "achou": true,
+    "quantos": 4,
+    "icone": false
+   },
+   {
+    "nome": "vamos lá/assinar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "idioma",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "perguntas (acordeão)",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 71,
+  "plataforma": "netflix",
+  "pagina": "login",
+  "url": "https://www.netflix.com/br/login",
+  "final": "https://www.netflix.com/br/login?serverState=Bgj1wuvcAxLgAVUhw7y9KaDE4OWzU%2BGCl6k%2BrVtCTNZq3c2TUfWj5jdKlAtemkAfrHnu%2BmwR5K383qo0qF2vjpG3lCSt8XTCayjmsnG2EjBUxWB6ZAjReL0NPKT886XWetwMKLxcmmYqIUMXwMaVwtvVyh4EJWlXC6DKr38vpmO0ftm0hN9piKKoYmXBJfUE%2BX%2B%2BIeW%2FlmN5aiwOFeqpDiaBb3XtaesNd64XL3%2BgOvcH%2FwNFfrzd3yAZtBcm%2BtFSnTS%2BlPjFybczsYdb9DZx5k5H5NtfH6VPwDcxNQYBqfV2zQtdKk0bKcXFGAYiDgoM7oJ78pj0iYP9Drkg",
+  "estado": "bloqueada (verificação anti-robô)",
+  "print": "71.jpg",
+  "clicaveis_lidos": 19,
+  "icones_sem_texto": 0,
+  "reconheceu": "netflix",
+  "pagina_reconhecida": "login",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "netflix",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "campo e-mail/usuário",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "campo senha",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "botão entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 72,
+  "plataforma": "banco",
+  "pagina": "inicio",
+  "url": "https://nubank.com.br/",
+  "final": "https://nubank.com.br/",
+  "estado": "aberta",
+  "print": "72.jpg",
+  "clicaveis_lidos": 32,
+  "icones_sem_texto": 10,
+  "reconheceu": "banco",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "banco",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "abrir conta",
+    "achou": true,
+    "quantos": 10,
+    "icone": false
+   },
+   {
+    "nome": "acessar/entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 8,
+    "icone": false
+   },
+   {
+    "nome": "produtos",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 73,
+  "plataforma": "banco",
+  "pagina": "inicio",
+  "url": "https://inter.co/",
+  "final": "https://inter.co/",
+  "estado": "aberta",
+  "print": "73.jpg",
+  "clicaveis_lidos": 20,
+  "icones_sem_texto": 4,
+  "reconheceu": "banco",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "abrir conta",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "acessar/entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "produtos",
+    "achou": true,
+    "quantos": 5,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 74,
+  "plataforma": "noticias",
+  "pagina": "capa",
+  "url": "https://g1.globo.com/",
+  "final": "https://g1.globo.com/",
+  "estado": "aberta",
+  "print": "74.jpg",
+  "clicaveis_lidos": 833,
+  "icones_sem_texto": 774,
+  "reconheceu": "noticias",
+  "pagina_reconhecida": "capa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "noticias",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "manchete (link)",
+    "achou": true,
+    "quantos": 362,
+    "icone": false
+   },
+   {
+    "nome": "menu de seções",
+    "achou": true,
+    "quantos": 11,
+    "icone": true
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 75,
+  "plataforma": "noticias",
+  "pagina": "capa",
+  "url": "https://www.uol.com.br/",
+  "final": "https://www.uol.com.br/",
+  "estado": "quase vazia (não carregou para visitante)",
+  "print": "75.jpg",
+  "clicaveis_lidos": 0,
+  "icones_sem_texto": 0,
+  "reconheceu": "noticias",
+  "pagina_reconhecida": "capa",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "manchete (link)",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "menu de seções",
+    "achou": false,
+    "quantos": 0,
+    "icone": true
+   },
+   {
+    "nome": "busca",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 76,
+  "plataforma": "noticias",
+  "pagina": "materia",
+  "url": "https://g1.globo.com/economia/noticia/2026/11/27/durigan-deixa-agenda-fiscal-para-2027.ghtml",
+  "final": "https://g1.globo.com/economia/noticia/2026/11/27/durigan-deixa-agenda-fiscal-para-2027.ghtml",
+  "estado": "aberta",
+  "print": "76.jpg",
+  "clicaveis_lidos": 806,
+  "icones_sem_texto": 763,
+  "reconheceu": "noticias",
+  "pagina_reconhecida": "materia",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "noticias",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "compartilhar",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   },
+   {
+    "nome": "relacionadas",
+    "achou": true,
+    "quantos": 666,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 77,
+  "plataforma": "wikipedia",
+  "pagina": "artigo",
+  "url": "https://pt.wikipedia.org/wiki/Brasil",
+  "final": "https://pt.wikipedia.org/wiki/Brasil",
+  "estado": "aberta",
+  "print": "77.jpg",
+  "clicaveis_lidos": 398,
+  "icones_sem_texto": 12,
+  "reconheceu": "wikipedia",
+  "pagina_reconhecida": "artigo",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "links do texto",
+    "achou": true,
+    "quantos": 355,
+    "icone": false
+   },
+   {
+    "nome": "editar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "idiomas",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "índice",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 78,
+  "plataforma": "wikipedia",
+  "pagina": "artigo",
+  "url": "https://pt.wikipedia.org/wiki/Intelig%C3%AAncia_artificial",
+  "final": "https://pt.wikipedia.org/wiki/Intelig%C3%AAncia_artificial",
+  "estado": "aberta",
+  "print": "78.jpg",
+  "clicaveis_lidos": 539,
+  "icones_sem_texto": 3,
+  "reconheceu": "wikipedia",
+  "pagina_reconhecida": "artigo",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "google",
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   },
+   {
+    "nome": "links do texto",
+    "achou": true,
+    "quantos": 487,
+    "icone": false
+   },
+   {
+    "nome": "editar",
+    "achou": true,
+    "quantos": 26,
+    "icone": false
+   },
+   {
+    "nome": "idiomas",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "índice",
+    "achou": true,
+    "quantos": 6,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 79,
+  "plataforma": "wordpress",
+  "pagina": "blog",
+  "url": "https://wordpress.org/news/",
+  "final": "https://wordpress.org/news/",
+  "estado": "aberta",
+  "print": "79.jpg",
+  "clicaveis_lidos": 76,
+  "icones_sem_texto": 3,
+  "reconheceu": "wordpress",
+  "pagina_reconhecida": "blog",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "wordpress",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "título do post (link)",
+    "achou": true,
+    "quantos": 26,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 7,
+    "icone": false
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "leia mais",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 80,
+  "plataforma": "wordpress",
+  "pagina": "blog",
+  "url": "https://wordpress.com/blog/",
+  "final": "https://wordpress.com/blog/",
+  "estado": "aberta",
+  "print": "80.jpg",
+  "clicaveis_lidos": 67,
+  "icones_sem_texto": 20,
+  "reconheceu": "wordpress",
+  "pagina_reconhecida": "blog",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "wordpress",
+  "so_visual_ok": true,
+  "so_visual_pagina_ok": true,
+  "principais": [
+   {
+    "nome": "título do post (link)",
+    "achou": true,
+    "quantos": 50,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "leia mais",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 81,
+  "plataforma": "linktree",
+  "pagina": "perfil",
+  "url": "https://linktr.ee/linktree",
+  "final": "https://linktr.ee/linktr.ee",
+  "estado": "aberta",
+  "print": "81.jpg",
+  "clicaveis_lidos": 225,
+  "icones_sem_texto": 50,
+  "reconheceu": "linktree",
+  "pagina_reconhecida": "perfil",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "instagram",
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "botão de link",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "redes (ícones)",
+    "achou": true,
+    "quantos": 33,
+    "icone": true
+   },
+   {
+    "nome": "compartilhar",
+    "achou": true,
+    "quantos": 41,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 82,
+  "plataforma": "linktree",
+  "pagina": "perfil",
+  "url": "https://linktr.ee/selenagomez",
+  "final": "https://linktr.ee/selenagomez",
+  "estado": "aberta",
+  "print": "82.jpg",
+  "clicaveis_lidos": 253,
+  "icones_sem_texto": 63,
+  "reconheceu": "linktree",
+  "pagina_reconhecida": "perfil",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": "instagram",
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "botão de link",
+    "achou": true,
+    "quantos": 56,
+    "icone": false
+   },
+   {
+    "nome": "redes (ícones)",
+    "achou": true,
+    "quantos": 24,
+    "icone": true
+   },
+   {
+    "nome": "compartilhar",
+    "achou": true,
+    "quantos": 57,
+    "icone": true
+   }
+  ]
+ },
+ {
+  "i": 83,
+  "plataforma": "login_generico",
+  "pagina": "login",
+  "url": "https://login.live.com/",
+  "final": "https://account.live.com/tou/accrue?mkt=PT-BR&uiflavor=web&id=38936&ru=https://login.live.com/login.srf%3fid%3d38936%26opid%3d54061408D750F95B%26opidt%3d1795810534",
+  "estado": "aberta",
+  "print": "83.jpg",
+  "clicaveis_lidos": 6,
+  "icones_sem_texto": 0,
+  "reconheceu": null,
+  "pagina_reconhecida": null,
+  "plataforma_ok": false,
+  "pagina_ok": false,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "campo e-mail/usuário",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "campo senha",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "botão entrar",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "esqueci a senha",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   },
+   {
+    "nome": "criar conta",
+    "achou": false,
+    "quantos": 0,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 84,
+  "plataforma": "login_generico",
+  "pagina": "login",
+  "url": "https://github.com/login",
+  "final": "https://github.com/login",
+  "estado": "aberta",
+  "print": "84.jpg",
+  "clicaveis_lidos": 16,
+  "icones_sem_texto": 0,
+  "reconheceu": "login_generico",
+  "pagina_reconhecida": "login",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "campo e-mail/usuário",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "campo senha",
+    "achou": true,
+    "quantos": 3,
+    "icone": false
+   },
+   {
+    "nome": "botão entrar",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "esqueci a senha",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "criar conta",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   }
+  ]
+ },
+ {
+  "i": 85,
+  "plataforma": "nuvemshop",
+  "pagina": "inicio",
+  "url": "https://www.pipogourmet.com.br/",
+  "final": "https://www.pipogourmet.com.br/",
+  "estado": "aberta",
+  "print": "85.jpg",
+  "clicaveis_lidos": 61,
+  "icones_sem_texto": 15,
+  "reconheceu": "nuvemshop",
+  "pagina_reconhecida": "inicio",
+  "plataforma_ok": true,
+  "pagina_ok": true,
+  "so_visual": null,
+  "so_visual_ok": false,
+  "so_visual_pagina_ok": false,
+  "principais": [
+   {
+    "nome": "carrinho (ícone)",
+    "achou": true,
+    "quantos": 1,
+    "icone": true
+   },
+   {
+    "nome": "busca",
+    "achou": true,
+    "quantos": 2,
+    "icone": false
+   },
+   {
+    "nome": "menu/categorias",
+    "achou": true,
+    "quantos": 1,
+    "icone": false
+   },
+   {
+    "nome": "conta/entrar",
+    "achou": true,
+    "quantos": 7,
+    "icone": false
+   }
+  ]
+ }
+]
