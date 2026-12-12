@@ -495,7 +495,7 @@ class Tratador(BaseHTTPRequestHandler):
             if rota.startswith("/api/marca/"):
                 # (12/11) área "Remoção de marca d'água" (marca_api.py → marca_dagua.py + restaurador.py)
                 import marca_api as _MAPI
-                return self._json(_MAPI.tratar(rota, dados))
+                return self._json(_MAPI.tratar_serializado(rota, dados))
             if rota == "/api/abrir_pasta":
                 pasta = caminho_seguro(SAIDAS, dados.get("id", "")) or SAIDAS
                 PLAT.abrir_pasta(pasta if os.path.isdir(pasta) else SAIDAS)
