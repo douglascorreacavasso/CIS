@@ -26,6 +26,25 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 04 — memória e concorrência (12/12/2026)
+
+Base anterior: `1f175a791721c37d4e1f48b3cc0c929b451ae738`.
+
+| ID | Melhoria | Limite |
+| --- | --- | --- |
+| P01 | Consenso por blocos de linhas: pilha, ordenação e mediana ponderada calculadas em blocos; mapa de tipos por máximo incremental | Mantém os candidatos completos em RAM; limite de 1 milhão de elementos da pilha por bloco, exceto mínimo de uma linha |
+| P02 | Descartar notas não finitas no consenso e recusar pesos inválidos ou soma zero | O seletor geral ainda necessita validação própria de notas |
+| P03 | Se o consenso falhar por MemoryError, manter candidatos individuais disponíveis | Não impede encerramento por falta de memória pelo sistema operacional |
+| P04 | Serializar operações mutáveis da API de restauração por trava não bloqueante; liberar em finally | Uma instância do servidor; operação concorrente recebe mensagem para tentar novamente, sem fila automática |
+| P05 | Consultas de estado da oficina e aprendizado continuam acessíveis enquanto processamento está em andamento | Não garante isolamento da oficina em segundo plano nem de outros processos |
+| P06 | Testes de equivalência da mediana ponderada, pesos inválidos, concorrência real de threads e liberação da trava em exceção | Bancada isolada; fluxo HTTP/UI real ainda não homologado |
+
+Commits: `852f2c1e45416382bf8be3b3af00a75848f4779d` (consenso), `0380a57ae3e402f049359aeff7e89e5a013ae895` (trava), `52c0aaf67a88c1130463720d483202a966ffb8c4` (integração servidor), `69afc789c87285cf6409d6d8178e8e4603701e01` (testes).
+
+A meta é preservar a equivalência pixel a pixel para entradas válidas, não alterar a qualidade do resultado. O orçamento de elementos limita temporários, mas não é uma medida de consumo efetivo de RAM. Não declarar redução percentual de memória sem perfil comparativo real. Quatro novos métodos de regressão, além dos vinte anteriores. Resultado CI a registrar após verificação.
+
+Pendências: limite de pixels antes da decodificação, memória de todos os candidatos e galerias, cancelamento/fila e progresso visual, controle da configuração global durante aprendizagem, testes com imagens grandes reais, medição RAM/VRAM, integração completa da interface e plataformas desktop. Nenhum motor removido; dados históricos não modificados.
+
 ### Rodada 03 — segurança da importação web (12/12/2026)
 
 Base: `3d37264ff0451f23df47a9163f9affe3fa66b5de`. Objetivo: proteger o servidor local e as imagens de trabalho sem modificar os motores de restauração.
