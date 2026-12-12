@@ -601,32 +601,31 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
     sel = seletor()
     receita = receita_para(cv)
     trava = _Com(receita)
-    trava.__enter__()
     cands, notas, medidas = {}, {}, {}
-    for k in (motores or MOTORES):
-        if k == "consenso":
-            continue
-        try:
-            r = FUNCS[k](img, M, ctx)
-        except Exception as ex:          # um motor que falha não derruba os outros
-            print("motor", k, "falhou:", ex)
-            r = None
-        if r is None:
-            continue
-        if k == "camada":
-            ctx["_cam"] = r
-        J, tipo = r
-        J = np.where(autorizado[..., None], J, img)       # regra: nada muda fora da área autorizada
-        tipo = np.where(autorizado, tipo, 0).astype(np.uint8)
-        aud = auditar(img, J, M)
-        x = np.concatenate([cv, aud])
-        medidas[k] = [float(v) for v in x]
-        n = sel.nota(k, x) if sel.treinado else None
-        if n is None and sel.treinado:
-            n = -1.0          # motor sem nenhum exemplo de treino: só entra se os outros falharem (sem misturar escalas)
-        notas[k] = round(float(n if n is not None else _nota_sem_treino(aud, cv, k)), 2)
-        cands[k] = (J, tipo)
-    trava.__exit__()
+    with trava:
+        for k in (motores or MOTORES):
+            if k == "consenso":
+                continue
+            try:
+                r = FUNCS[k](img, M, ctx)
+            except Exception as ex:          # um motor que falha não derruba os outros
+                print("motor", k, "falhou:", ex)
+                r = None
+            if r is None:
+                continue
+            if k == "camada":
+                ctx["_cam"] = r
+            J, tipo = r
+            J = np.where(autorizado[..., None], J, img)       # regra: nada muda fora da área autorizada
+            tipo = np.where(autorizado, tipo, 0).astype(np.uint8)
+            aud = auditar(img, J, M)
+            x = np.concatenate([cv, aud])
+            medidas[k] = [float(v) for v in x]
+            n = sel.nota(k, x) if sel.treinado else None
+            if n is None and sel.treinado:
+                n = -1.0          # motor sem nenhum exemplo de treino: só entra se os outros falharem (sem misturar escalas)
+            notas[k] = round(float(n if n is not None else _nota_sem_treino(aud, cv, k)), 2)
+            cands[k] = (J, tipo)
     if not cands:
         return img.copy(), dict(escolhido=None, motivo="nenhum motor conseguiu"), {}
     if "consenso" in (motores or MOTORES):
@@ -634,6 +633,7 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
         if r is not None:
             J, tipo = r
             J = np.where(autorizado[..., None], J, img)
+            tipo = np.where(autorizado, tipo, 0).astype(np.uint8)
             aud = auditar(img, J, M)
             x = np.concatenate([cv, aud])
             medidas["consenso"] = [float(v) for v in x]
@@ -796,7 +796,11 @@ def variantes(img, M, cor=None, proteger=None, pincel=None, desligadas=()):
             except Exception as ex:
                 print("variante", k, "falhou:", ex)
                 continue
-        J = np.where((cv2.dilate(M, MD._ker(4)) > 0 if "CONF_ESC" in VARIANTES[k] else autorizado)[..., None], J, img)
+        area = (cv2.dilate(M, MD._ker(4)) > 0 if "CONF_ESC" in VARIANTES[k] else autorizado).copy()
+        if proteger is not None:
+            area &= proteger == 0
+        J = np.where(area[..., None], J, img)
+        tipo = np.where(area, tipo, 0).astype(np.uint8)
         medidas["camada~" + k] = [float(v) for v in np.concatenate([cv, auditar(img, J, M)])]
         out["camada~" + k] = (J, tipo)
     return out, medidas, situacao(cv)
