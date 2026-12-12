@@ -26,6 +26,25 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 02 — integridade e persistência (12/12/2026)
+
+Base: `0fd692df84417e58eb06f20fa595efbe0d38840a`. A primeira prioridade é evitar perda de dados, antes de ajustar a qualidade visual.
+
+| ID | Alteração | Evidência / limite |
+| --- | --- | --- |
+| I01 | Todas as gravações PNG da API usam codificação validada e arquivo temporário único no mesmo diretório, flush/fsync e substituição atômica | Código publicado; não é uma transação envolvendo todos os arquivos da sessão |
+| I02 | Estado JSON usa o mesmo mecanismo atômico; falha de publicação mantém a versão anterior | Teste de falha simulada adicionado |
+| I03 | Alocação de índices de fotos protegida por trava em uma instância do servidor, com recusa de sobrescrita | Não garante exclusão mútua entre processos ou instalações distintas |
+| I04 | SHA-256 dos bytes de entrada e do PNG normalizado registrado no estado de novos uploads | Não armazena os bytes brutos de origem nem verifica automaticamente uploads históricos |
+| I05 | Limite de 40 MiB para base64, validação de formato e rejeição de entrada vazia | Limite do corpo HTTP e de pixels antes do decode ainda pendentes |
+| I06 | Se nenhum motor produzir candidato, ou toda a área estiver protegida, o resultado anterior não é substituído | Testes isolados da rota com dependências simuladas |
+| I07 | Ampliação calculada antes da publicação do resultado final | Falha da ampliação não substitui a imagem anterior neste fluxo; metadados/candidatos não são transacionais |
+| I08 | Identificador de candidato validado e arquivo ausente/ilegível rejeitado antes de seleção | Teste de integração da interface pendente |
+
+Commits: `f0cf0dc1732539544f4b9cf93c3a627fd9c9b4d0` (código), `1ebdf28b6ec73c732c241b5bcb8cf12e30bd4607` (testes). Execução CI sobre o código, antes dos nove testes adicionais: https://github.com/douglascorreacavasso/CIS/actions/runs/49018365939 — sucesso. Os novos testes cobrem PNG de 16 bits e hash, recusa de sobrescrita, falha de publicação, falha de codificação, JSON, base64 válido/inválido, limite, ausência de motor e proteção total. Resultado da nova execução a registrar após consulta.
+
+Continuam pendentes: validação de destino/redirect de URL, limites de recursos antes da decodificação, concorrência entre processos e entre etapas de uma sessão, transação de múltiplos arquivos, inspeção do hash na leitura, retenção do original bruto com política de espaço, recuperação após queda de energia e regressão integral de UI, GPU e instaladores. A atomicidade aqui é por arquivo, não promessa de durabilidade total após perda de energia. Não foram removidos motores nem alterados os dados de aprendizagem.
+
 ### 1. Inventário técnico da versão encontrada
 
 | Componente | Papel observado | Situação |
