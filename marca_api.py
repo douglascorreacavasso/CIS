@@ -7,6 +7,9 @@ import json
 import os
 import re
 import time
+import hashlib
+import tempfile
+import threading
 
 import cv2
 import numpy as np
@@ -23,6 +26,9 @@ from caminhos_cis import SAIDAS
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(SAIDAS, "_marca")
+# Uma instância do servidor: serializa a alocação dos originais.
+_ENVIO_TRAVA = threading.Lock()
+_LIMITE_ENVIO = 40 * 1024 * 1024
 
 
 def _pasta(sessao):
@@ -56,16 +62,69 @@ def _mascara(dados, chave, forma):
     return ((m > 20) * 255).astype(np.uint8)
 
 
+def _gravar_bytes(arq, dados, novo=False):
+    """Grava ao lado do destino e publica somente depois de fechar e sincronizar.
+    novo=True recusa substituir um arquivo existente; o chamador deve serializar
+    a reserva do nome (a trava de envio cobre uma instância do servidor).
+    """
+    if novo and os.path.lexists(arq):
+        raise FileExistsError(arq)
+    pasta = os.path.dirname(os.path.abspath(arq))
+    fd, tmp = tempfile.mkstemp(prefix=".cis-", suffix=".tmp", dir=pasta)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(dados)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if novo and os.path.lexists(arq):
+            raise FileExistsError(arq)
+        os.replace(tmp, arq)
+    finally:
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
+
+
+def _gravar_png(arq, im, novo=False):
+    """PNG validado e atômico; falha de codificação não altera o destino."""
+    if im is None or not isinstance(im, np.ndarray) or not im.size:
+        raise ValueError("imagem vazia ou ilegível")
+    ok, buf = cv2.imencode(".png", im)
+    if not ok:
+        raise OSError("não foi possível codificar a imagem PNG")
+    dados = buf.tobytes()
+    _gravar_bytes(arq, dados, novo=novo)
+    return hashlib.sha256(dados).hexdigest()
+
+
+def _decodificar_envio(valor):
+    """Limite de entrada equivalente ao upload por URL, antes de decodificar."""
+    import base64
+    import binascii
+    s = str(valor or "").split(",", 1)[-1]
+    if not s:
+        raise ValueError("nenhuma imagem enviada")
+    if len(s) > ((_LIMITE_ENVIO + 2) // 3) * 4:
+        raise ValueError("imagem maior que 40 MB")
+    try:
+        bruto = base64.b64decode(s, validate=True)
+    except (ValueError, binascii.Error) as ex:
+        raise ValueError("imagem base64 inválida") from ex
+    if not bruto or len(bruto) > _LIMITE_ENVIO:
+        raise ValueError("imagem vazia ou maior que 40 MB")
+    return bruto
+
+
 def _estado(p, idx):
     a = os.path.join(p, "%02d.json" % int(idx))
-    return json.load(open(a, encoding="utf-8")) if os.path.isfile(a) else {}
+    if not os.path.isfile(a):
+        return {}
+    with open(a, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def _gravar_estado(p, idx, e):
     a = os.path.join(p, "%02d.json" % int(idx))
-    with open(a + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(e, fh, ensure_ascii=False)
-    os.replace(a + ".tmp", a)
+    _gravar_bytes(a, json.dumps(e, ensure_ascii=False).encode("utf-8"))
 
 
 def _receita(p, s, idx, im, M, base, cands_urls, rel, cor=None, proteger=None, outras=None, carimbo=None, carimbo_pronto=None):
@@ -85,8 +144,8 @@ def _receita(p, s, idx, im, M, base, cands_urls, rel, cor=None, proteger=None, o
     r["prova_juiz"] = prova
     if not confia:
         r["ganhou"] = False
-    cv2.imwrite(os.path.join(p, "%02d_receita.png" % idx), r["J"])
-    cv2.imwrite(os.path.join(p, "%02d_receita_conf.png" % idx), RS.mapa_confianca(r["J"], r["tipo"]))
+    _gravar_png(os.path.join(p, "%02d_receita.png" % idx), r["J"])
+    _gravar_png(os.path.join(p, "%02d_receita_conf.png" % idx), RS.mapa_confianca(r["J"], r["tipo"]))
     cands_urls["receita"] = dict(img=_url(s, "%02d_receita.png" % idx), conf=_url(s, "%02d_receita_conf.png" % idx))
     rel["receita"] = {k: r[k] for k in ("receita", "texto", "nota", "nota_base", "situacao", "ganhou", "juiz_treinado",
                                          "tentadas", "confianca", "segundos", "copias_carimbo", "copias_de_novo", "prova_juiz")}
@@ -139,7 +198,6 @@ def tratar(rota, d):
     s, p = _pasta(d.get("sessao"))
 
     if acao == "enviar":
-        import base64
         import imagem_robusta as IR
         if d.get("url"):
             # imagem arrastada de uma página da internet: o servidor baixa (só http/https, até 40 MB)
@@ -148,23 +206,26 @@ def tratar(rota, d):
             if not re.match(r"^https?://", u):
                 raise ValueError("link de imagem inválido")
             with urlopen(Request(u, headers={"User-Agent": "Mozilla/5.0 CIS"}), timeout=25) as r:
-                bruto = r.read(40 * 1024 * 1024 + 1)
-            if len(bruto) > 40 * 1024 * 1024:
+                bruto = r.read(_LIMITE_ENVIO + 1)
+            if len(bruto) > _LIMITE_ENVIO:
                 raise ValueError("imagem maior que 40 MB")
             nome = os.path.basename(u.split("?")[0])[:80] or "imagem_da_web"
         else:
-            bruto = base64.b64decode(str(d.get("imagem") or "").split(",", 1)[-1] or b"")
+            bruto = _decodificar_envio(d.get("imagem"))
             nome = str(d.get("nome") or "foto")[:120]
         im, rel = IR.ler(bruto, nome)
-        idx = (max(lista(p)) + 1) if lista(p) else 0
-        cv2.imwrite(os.path.join(p, "%02d.png" % idx), im)
+        with _ENVIO_TRAVA:
+            ids = lista(p)
+            idx = max(ids) + 1 if ids else 0
+            sha_original = _gravar_png(os.path.join(p, "%02d.png" % idx), im, novo=True)
         defeito = rel.pop("defeito", None)
         r = dict(sessao=s, idx=idx, url=_url(s, "%02d.png" % idx), w=im.shape[1], h=im.shape[0], nome=nome,
                  lama=RS.lama_presente(), consertos=rel["consertos"], avisos=rel["avisos"])
         if defeito is not None:
-            cv2.imwrite(os.path.join(p, "%02d_defeito_auto.png" % idx), defeito)
+            _gravar_png(os.path.join(p, "%02d_defeito_auto.png" % idx), defeito)
             r["defeito"] = _url(s, "%02d_defeito_auto.png" % idx)
-        _gravar_estado(p, idx, dict(nome=nome, leitura=rel))
+        _gravar_estado(p, idx, dict(nome=nome, leitura=rel, sha256_original_png=sha_original,
+                                    sha256_entrada=hashlib.sha256(bruto).hexdigest()))
         return r
 
     idx = int(d.get("idx") or 0)
@@ -177,10 +238,10 @@ def tratar(rota, d):
         prot = _mascara(d, "proteger", im.shape[:2])
         pin[prot > 0] = 0
         esc = MD.escanear(im, pin, d.get("desligadas") or ())
-        cv2.imwrite(os.path.join(p, "%02d_marca.png" % idx), esc["mascara"])
-        cv2.imwrite(os.path.join(p, "%02d_pincel.png" % idx), pin)
+        _gravar_png(os.path.join(p, "%02d_marca.png" % idx), esc["mascara"])
+        _gravar_png(os.path.join(p, "%02d_pincel.png" % idx), pin)
         e = _estado(p, idx); e["desligadas"] = list(d.get("desligadas") or ()); _gravar_estado(p, idx, e)
-        cv2.imwrite(os.path.join(p, "%02d_rot.png" % idx), np.clip(esc.get("rotulos", np.zeros(im.shape[:2], np.int32)), 0, 65535).astype(np.uint16))
+        _gravar_png(os.path.join(p, "%02d_rot.png" % idx), np.clip(esc.get("rotulos", np.zeros(im.shape[:2], np.int32)), 0, 65535).astype(np.uint16))
         cam = MD.camada_previa(im, esc) if esc["partes"] else (im * 0.55).astype(np.uint8)
         # (13/11) CARIMBO: as pinceladas viram UMA logo; ela é procurada na foto toda; a prévia mostra só a logo
         r_carimbo = None
@@ -193,8 +254,8 @@ def tratar(rota, d):
             if not ac.get("erro"):
                 CB.guardar(ac, arq_cb)
                 cam = CB.previa(im, ac)
-                cv2.imwrite(os.path.join(p, "%02d_logo.png" % idx), CB.figura_carimbo(ac["T"]))
-                cv2.imwrite(os.path.join(p, "%02d_esboco.png" % idx), CE.desenhar(im, ac["esboco"]))
+                _gravar_png(os.path.join(p, "%02d_logo.png" % idx), CB.figura_carimbo(ac["T"]))
+                _gravar_png(os.path.join(p, "%02d_esboco.png" % idx), CE.desenhar(im, ac["esboco"]))
                 th, tw = ac["T"].shape
                 r_carimbo = dict(logo=_url(s, "%02d_logo.png" % idx), esboco=_url(s, "%02d_esboco.png" % idx),
                                  copias=len(ac["ach"]), tamanho=[int(tw), int(th)], mediana_de=ac["mediana_de"],
@@ -205,7 +266,7 @@ def tratar(rota, d):
         if r_carimbo is None or r_carimbo.get("erro"):
             if os.path.isfile(arq_cb):
                 os.replace(arq_cb, arq_cb + ".velho")
-        cv2.imwrite(os.path.join(p, "%02d_camada.png" % idx), cam)
+        _gravar_png(os.path.join(p, "%02d_camada.png" % idx), cam)
         return dict(sessao=s, idx=idx, partes=esc["partes"], tipo=esc["tipo"], cor=esc["cor"],
                     camada=_url(s, "%02d_camada.png" % idx), opacidade=round(esc.get("opacidade_vista", 0), 2),
                     carimbo=r_carimbo)
@@ -230,7 +291,7 @@ def tratar(rota, d):
         # A decomposição do carimbo é uma estimativa; sem prova pixel a pixel,
         # não atribuir recuperação exata nem incluir regiões protegidas.
         M[prot > 0] = 0
-        cv2.imwrite(os.path.join(p, "%02d_marca_total.png" % idx), M)
+        _gravar_png(os.path.join(p, "%02d_marca_total.png" % idx), M)
         tipo = np.where(M > 0, RS.ESTIM, 0).astype(np.uint8)
         if defe.any():
             defe[prot > 0] = 0
@@ -238,8 +299,8 @@ def tratar(rota, d):
             J, rel2, _ = RS.restaurar(J, defe, proteger=prot, outras=outras,
                                       motores=["particulas", "telea", "ns", "clonagem", "lama", "varias_fotos"])
             tipo[(cv2.dilate(defe, MD._ker(2)) > 0) & (prot == 0)] = RS.ESTIM
-        cv2.imwrite(os.path.join(p, "%02d_carimbo.png" % idx), J)
-        cv2.imwrite(os.path.join(p, "%02d_carimbo_conf.png" % idx), RS.mapa_confianca(J, tipo))
+        _gravar_png(os.path.join(p, "%02d_carimbo.png" % idx), J)
+        _gravar_png(os.path.join(p, "%02d_carimbo_conf.png" % idx), RS.mapa_confianca(J, tipo))
         n = int((M > 0).sum())
         reps = [dict(c, nota=c["pct"] / 100.0, cortada=c["parcial"]) for c in info["copias"]]
         rel = dict(escolhido="carimbo", ordem=["carimbo"], aprendeu=True, revisar=[], marca_total=_url(s, "%02d_marca_total.png" % idx),
@@ -260,7 +321,7 @@ def tratar(rota, d):
         if aum > 1:
             import superres as SR
             J = SR.aumentar(J, aum)
-        cv2.imwrite(os.path.join(p, "%02d_limpa.png" % idx), J)
+        _gravar_png(os.path.join(p, "%02d_limpa.png" % idx), J)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), relatorio=rel, repeticoes=reps,
                     candidatos=urls)
 
@@ -295,13 +356,17 @@ def tratar(rota, d):
             base = cv2.imread(os.path.join(p, "%02d_marca.png" % idx), cv2.IMREAD_GRAYSCALE)
             Mc, reps = MD.todas_as_copias(im, base if base is not None and base.any() else M, cor)
             if Mc.any():
-                cv2.imwrite(os.path.join(p, "%02d_copias.png" % idx), Mc)
+                _gravar_png(os.path.join(p, "%02d_copias.png" % idx), Mc)
             M = M | Mc
         M[prot > 0] = 0
-        cv2.imwrite(arq_tot, M)
+        defe[prot > 0] = 0
+        if not M.any() and not defe.any():
+            raise ValueError("nenhuma região editável; o resultado anterior foi preservado")
         outras = [_foto(p, j) for j in lista(p) if j != idx]
         if M.any():
             J, rel, cands = RS.restaurar(im, M, proteger=prot, outras=outras)
+            if rel.get("escolhido") is None:
+                raise ValueError("nenhum motor conseguiu restaurar; resultado anterior preservado")
         else:
             J, rel, cands = im.copy(), dict(escolhido=None), {}
         if defe.any():
@@ -309,6 +374,8 @@ def tratar(rota, d):
             defe[prot > 0] = 0
             J2, rel2, cands2 = RS.restaurar(J, defe, proteger=prot, outras=outras,
                                             motores=["particulas", "telea", "ns", "clonagem", "lama", "varias_fotos"])
+            if rel2.get("escolhido") is None:
+                raise ValueError("nenhum motor conseguiu tratar o defeito; resultado anterior preservado")
             if not M.any():
                 J, rel, cands = J2, rel2, cands2
             else:
@@ -317,38 +384,45 @@ def tratar(rota, d):
                 rel["defeito"] = dict(escolhido=rel2.get("escolhido"), confianca=rel2.get("confianca"))
         urls = {}
         for k, (Jk, tk) in cands.items():
-            cv2.imwrite(os.path.join(p, "%02d_%s.png" % (idx, k)), Jk)
-            cv2.imwrite(os.path.join(p, "%02d_%s_conf.png" % (idx, k)), RS.mapa_confianca(Jk, tk))
+            _gravar_png(os.path.join(p, "%02d_%s.png" % (idx, k)), Jk)
+            _gravar_png(os.path.join(p, "%02d_%s_conf.png" % (idx, k)), RS.mapa_confianca(Jk, tk))
             urls[k] = dict(img=_url(s, "%02d_%s.png" % (idx, k)), conf=_url(s, "%02d_%s_conf.png" % (idx, k)))
         if d.get("receitas", True) and M.any() and not defe.any() and rel.get("escolhido") in cands:
             # (15/11) receita encadeada: o motor escolhido é a base; a receita só entra se o juiz disser que sobe
             J = _receita(p, s, idx, im, M, (J, cands[rel["escolhido"]][1], rel["escolhido"]), urls, rel,
                          proteger=prot, outras=outras)
-        cv2.imwrite(os.path.join(p, "%02d_limpa.png" % idx), J)
+        aum = int(d.get("aumentar") or 0)
+        if aum > 1:
+            import superres as SR
+            J = SR.aumentar(J, aum)
+        _gravar_png(os.path.join(p, "%02d_limpa.png" % idx), J)
+        _gravar_png(arq_tot, M)
         e = _estado(p, idx)
         e.update(medidas=rel.get("medidas"), escolhido=rel.get("escolhido"), automatico=rel.get("escolhido"), repeticoes=reps,
                  situacao=rel.get("situacao"))
         _gravar_estado(p, idx, e)
         rel.pop("medidas", None)
         rel["marca_total"] = _url(s, "%02d_marca_total.png" % idx)
-        aum = int(d.get("aumentar") or 0)
-        if aum > 1:
-            import superres as SR
-            cv2.imwrite(os.path.join(p, "%02d_limpa.png" % idx), SR.aumentar(J, aum))
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), candidatos=urls, relatorio=rel, repeticoes=reps)
 
     if acao == "escolher":
         # a pessoa escolheu o melhor (👍) e/ou recusou outros (👎): vira experiência do seletor
         e = _estado(p, idx)
         k = str(d.get("motor") or "")
+        if k and not re.fullmatch(r"[A-Za-z0-9_~-]{1,100}", k):
+            raise ValueError("identificador de motor inválido")
         src = os.path.join(p, "%02d_%s.png" % (idx, k))
-        if k and os.path.isfile(src):
+        if k and not os.path.isfile(src):
+            raise ValueError("candidato não encontrado; resultado anterior preservado")
+        if k:
             J = cv2.imread(src)
+            if J is None:
+                raise ValueError("candidato ilegível; resultado anterior preservado")
             aum = int(d.get("aumentar") or 0)
             if aum > 1:
                 import superres as SR
                 J = SR.aumentar(J, aum)
-            cv2.imwrite(os.path.join(p, "%02d_limpa.png" % idx), J)
+            _gravar_png(os.path.join(p, "%02d_limpa.png" % idx), J)
             e["escolhido"] = k
         med = dict(e.get("medidas") or {})
         med.update(e.get("medidas_var") or {})
@@ -391,8 +465,8 @@ def tratar(rota, d):
         urls = {}
         for k, (Jk, tk) in cands.items():
             nome = k.replace("~", "_")
-            cv2.imwrite(os.path.join(p, "%02d_%s.png" % (idx, k)), Jk)
-            cv2.imwrite(os.path.join(p, "%02d_%s_conf.png" % (idx, nome)), RS.mapa_confianca(Jk, tk))
+            _gravar_png(os.path.join(p, "%02d_%s.png" % (idx, k)), Jk)
+            _gravar_png(os.path.join(p, "%02d_%s_conf.png" % (idx, nome)), RS.mapa_confianca(Jk, tk))
             urls[k] = dict(img=_url(s, "%02d_%s.png" % (idx, k)), conf=_url(s, "%02d_%s_conf.png" % (idx, nome)))
         e["medidas_var"] = med
         e["situacao"] = sit
@@ -417,8 +491,8 @@ def tratar(rota, d):
         urls, outras = {}, {}
         for i, o in enumerate(res, 1):
             k = "receita~%d" % i
-            cv2.imwrite(os.path.join(p, "%02d_%s.png" % (idx, k)), o["J"])
-            cv2.imwrite(os.path.join(p, "%02d_receita_%d_conf.png" % (idx, i)), RS.mapa_confianca(o["J"], o["tipo"]))
+            _gravar_png(os.path.join(p, "%02d_%s.png" % (idx, k)), o["J"])
+            _gravar_png(os.path.join(p, "%02d_receita_%d_conf.png" % (idx, i)), RS.mapa_confianca(o["J"], o["tipo"]))
             urls[k] = dict(img=_url(s, "%02d_%s.png" % (idx, k)), conf=_url(s, "%02d_receita_%d_conf.png" % (idx, i)),
                            receita=o["receita"], texto=o["texto"], nota=o["nota"])
             outras[k] = dict(receita=o["receita"], situacao=o["situacao"])
@@ -452,10 +526,10 @@ def tratar(rota, d):
         # O motor dilata a máscara: reaplicar proteção ao resultado final.
         out[prot > 0] = base[prot > 0]
         nome = "%02d_retoque_%s.png" % (idx, var)
-        cv2.imwrite(os.path.join(p, nome), out)
+        _gravar_png(os.path.join(p, nome), out)
         if d.get("aceitar", True):
-            cv2.imwrite(base_arq + ".antes_retoque.png", base)
-            cv2.imwrite(base_arq, out)
+            _gravar_png(base_arq + ".antes_retoque.png", base)
+            _gravar_png(base_arq, out)
         e = _estado(p, idx); e.setdefault("retoques", []).append(dict(variante=var, pixels=int((marc > 0).sum()))); _gravar_estado(p, idx, e)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), variante=var, ordem=ordem,
                     proxima=[v for v in ordem if v != var], info=info)
@@ -479,7 +553,7 @@ def tratar(rota, d):
         achados = BIB.procurar(im)
         for a in achados:
             nome = "bib_%s.png" % a["id"]
-            cv2.imwrite(os.path.join(p, nome), a.pop("figura"))
+            _gravar_png(os.path.join(p, nome), a.pop("figura"))
             a["logo"] = _url(s, nome)
         return dict(sessao=s, idx=idx, achados=achados)
 
@@ -489,9 +563,9 @@ def tratar(rota, d):
         if ac.get("erro"):
             raise ValueError(ac["erro"])
         CB.guardar(ac, os.path.join(p, "%02d_carimbo.npz" % idx))
-        cv2.imwrite(os.path.join(p, "%02d_logo.png" % idx), CB.figura_carimbo(ac["T"]))
-        cv2.imwrite(os.path.join(p, "%02d_camada.png" % idx), CB.previa(im, ac))
-        cv2.imwrite(os.path.join(p, "%02d_esboco.png" % idx), CE.desenhar(im, ac["esboco"]))
+        _gravar_png(os.path.join(p, "%02d_logo.png" % idx), CB.figura_carimbo(ac["T"]))
+        _gravar_png(os.path.join(p, "%02d_camada.png" % idx), CB.previa(im, ac))
+        _gravar_png(os.path.join(p, "%02d_esboco.png" % idx), CE.desenhar(im, ac["esboco"]))
         th, tw = ac["T"].shape
         return dict(sessao=s, idx=idx, camada=_url(s, "%02d_camada.png" % idx), partes=[], tipo="logo da biblioteca", cor=None, opacidade=0,
                     carimbo=dict(logo=_url(s, "%02d_logo.png" % idx), esboco=_url(s, "%02d_esboco.png" % idx), copias=len(ac["ach"]),
@@ -513,7 +587,7 @@ def tratar(rota, d):
         im = cv2.imread(a) if os.path.isfile(a) else _foto(p, idx)
         modo = str(d.get("modo") or "rede")
         out = SR.aumentar(im, int(d.get("fator") or 2), modo=modo if modo in ("rede", "bordas", "bordas+rede") else "rede")
-        cv2.imwrite(a, out)
+        _gravar_png(a, out)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), w=out.shape[1], h=out.shape[0],
                     rede=SR.rede() is not None)
 
@@ -540,14 +614,14 @@ def tratar(rota, d):
             if rel.get("escolhido") is None:
                 saida.append(dict(idx=j, achou=False, motivo=rel.get("motivo", "nenhum motor conseguiu")))
                 continue
-            cv2.imwrite(os.path.join(p, "%02d_marca.png" % j), Mj)
+            _gravar_png(os.path.join(p, "%02d_marca.png" % j), Mj)
             for k, (Jk, tk) in cands.items():
-                cv2.imwrite(os.path.join(p, "%02d_%s.png" % (j, k)), Jk)
-                cv2.imwrite(os.path.join(p, "%02d_%s_conf.png" % (j, k)), RS.mapa_confianca(Jk, tk))
+                _gravar_png(os.path.join(p, "%02d_%s.png" % (j, k)), Jk)
+                _gravar_png(os.path.join(p, "%02d_%s_conf.png" % (j, k)), RS.mapa_confianca(Jk, tk))
             if aum > 1:
                 import superres as SR
                 J = SR.aumentar(J, aum)
-            cv2.imwrite(os.path.join(p, "%02d_limpa.png" % j), J)
+            _gravar_png(os.path.join(p, "%02d_limpa.png" % j), J)
             e = _estado(p, j)
             e.update(medidas=rel.get("medidas"), escolhido=rel.get("escolhido"), automatico=rel.get("escolhido"))
             _gravar_estado(p, j, e)
