@@ -110,7 +110,14 @@ def _receita(p, s, idx, im, M, base, cands_urls, rel, cor=None, proteger=None, o
 
 
 def lista(p):
-    return sorted(int(f[:2]) for f in os.listdir(p) if re.fullmatch(r"\d\d\.png", f))
+    # %02d is a minimum width, not a two-digit limit. Ignore derivative files.
+    ids = []
+    for f in os.listdir(p):
+        if re.fullmatch(r"[0-9]{2,}\.png", f) and len(f) <= 16:
+            idx = int(f[:-4])
+            if f == "%02d.png" % idx and os.path.isfile(os.path.join(p, f)):
+                ids.append(idx)
+    return sorted(ids)
 
 
 _AQUECIDO = False
@@ -161,6 +168,8 @@ def tratar(rota, d):
         return r
 
     idx = int(d.get("idx") or 0)
+    if idx < 0:
+        raise ValueError("índice de foto inválido")
 
     if acao == "escanear":
         im = _foto(p, idx)
@@ -218,20 +227,23 @@ def tratar(rota, d):
                 raise ValueError("a logo não foi achada dentro da área isolada")
         J, info = CB.tirar(im, ac, proteger=prot)
         M = info.pop("mascara")
+        # A decomposição do carimbo é uma estimativa; sem prova pixel a pixel,
+        # não atribuir recuperação exata nem incluir regiões protegidas.
+        M[prot > 0] = 0
         cv2.imwrite(os.path.join(p, "%02d_marca_total.png" % idx), M)
-        tipo = np.where(M > 0, RS.RECUP, 0).astype(np.uint8)
+        tipo = np.where(M > 0, RS.ESTIM, 0).astype(np.uint8)
         if defe.any():
             defe[prot > 0] = 0
             outras = [_foto(p, j) for j in lista(p) if j != idx]
             J, rel2, _ = RS.restaurar(J, defe, proteger=prot, outras=outras,
                                       motores=["particulas", "telea", "ns", "clonagem", "lama", "varias_fotos"])
-            tipo[cv2.dilate(defe, MD._ker(2)) > 0] = RS.ESTIM
+            tipo[(cv2.dilate(defe, MD._ker(2)) > 0) & (prot == 0)] = RS.ESTIM
         cv2.imwrite(os.path.join(p, "%02d_carimbo.png" % idx), J)
         cv2.imwrite(os.path.join(p, "%02d_carimbo_conf.png" % idx), RS.mapa_confianca(J, tipo))
-        n = max(1, int((M > 0).sum()))
+        n = int((M > 0).sum())
         reps = [dict(c, nota=c["pct"] / 100.0, cortada=c["parcial"]) for c in info["copias"]]
         rel = dict(escolhido="carimbo", ordem=["carimbo"], aprendeu=True, revisar=[], marca_total=_url(s, "%02d_marca_total.png" % idx),
-                   confianca=dict(recuperado=1.0, estimado=0.0, inventado=0.0),
+                   confianca=dict(recuperado=0.0, estimado=1.0 if tipo.any() else 0.0, inventado=0.0),
                    carimbo=dict(copias=len(info["copias"]), forca=[c["forca"] for c in info["copias"]], opacos=info["opacos"],
                                 pixels=n, segundos=info["segundos"]))
         urls = {"carimbo": dict(img=_url(s, "%02d_carimbo.png" % idx), conf=_url(s, "%02d_carimbo_conf.png" % idx))}
@@ -419,6 +431,8 @@ def tratar(rota, d):
         im = _foto(p, idx)
         base_arq = os.path.join(p, "%02d_limpa.png" % idx)
         base = cv2.imread(base_arq) if os.path.isfile(base_arq) else im.copy()
+        if base is None:
+            raise ValueError("resultado anterior ilegível; preserve o original e gere outro resultado")
         if base.shape[:2] != im.shape[:2]:
             base = cv2.resize(base, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_AREA)
         marc = _mascara(d, "marcas", im.shape[:2])
@@ -426,11 +440,17 @@ def tratar(rota, d):
             raise ValueError("marque com a caneta onde ficou diferente")
         prot = _mascara(d, "proteger", im.shape[:2])
         marc[prot > 0] = 0
+        if not marc.any():
+            raise ValueError("a área marcada está totalmente protegida")
         var = str(d.get("variante") or "auto")
         ordem = RT.ordem()
         if var == "auto":
             var = ordem[0]
+        if var not in RT.VARIANTES:
+            raise ValueError("variante de retoque inválida")
         out, info = RT.retocar(base, marc > 0, var)
+        # O motor dilata a máscara: reaplicar proteção ao resultado final.
+        out[prot > 0] = base[prot > 0]
         nome = "%02d_retoque_%s.png" % (idx, var)
         cv2.imwrite(os.path.join(p, nome), out)
         if d.get("aceitar", True):
@@ -517,6 +537,9 @@ def tratar(rota, d):
             prot = cv2.resize(prot_b, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_NEAREST) if prot_b.any() else None
             outras = [f for k2, f in zip(ids, fotos) if k2 != j]
             J, rel, cands = RS.restaurar(im, Mj, proteger=prot, outras=outras)
+            if rel.get("escolhido") is None:
+                saida.append(dict(idx=j, achou=False, motivo=rel.get("motivo", "nenhum motor conseguiu")))
+                continue
             cv2.imwrite(os.path.join(p, "%02d_marca.png" % j), Mj)
             for k, (Jk, tk) in cands.items():
                 cv2.imwrite(os.path.join(p, "%02d_%s.png" % (j, k)), Jk)
