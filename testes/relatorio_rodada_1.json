@@ -1,0 +1,129 @@
+{
+ "rodada": 1,
+ "cenarios": 2000,
+ "debate": 2000,
+ "segundos": 285,
+ "resumo": {
+  "A1": {
+   "total": 800,
+   "com_falha": 3,
+   "tipos": {
+    "apagado voltou": 3
+   },
+   "exemplos": [
+    {
+     "seed": 1000553,
+     "mut": null,
+     "info": {
+      "n": 23,
+      "ruido": 0.0112
+     },
+     "falhas": [
+      "apagado voltou: e20~e17 iou 0.71"
+     ]
+    },
+    {
+     "seed": 1001158,
+     "mut": null,
+     "info": {
+      "n": 19,
+      "ruido": 0.0274
+     },
+     "falhas": [
+      "apagado voltou: e6~e18 iou 0.61"
+     ]
+    },
+    {
+     "seed": 31040177,
+     "mut": {
+      "n": 31,
+      "ruido": 0.012584725147713995
+     },
+     "info": {
+      "n": 31,
+      "ruido": 0.0126
+     },
+     "falhas": [
+      "apagado voltou: e32~e21 iou 0.65"
+     ]
+    }
+   ],
+   "tempo_medio": 0.002
+  },
+  "A2": {
+   "total": 800,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.345,
+   "ligou_linhas": 104
+  },
+  "A3": {
+   "total": 800,
+   "com_falha": 3,
+   "tipos": {
+    "encaixe cortou letra 3": 1,
+    "encaixe cortou letra 1": 2
+   },
+   "exemplos": [
+    {
+     "seed": 1001035,
+     "mut": null,
+     "info": {
+      "fonte": "Inter-BoldItalic.otf",
+      "txt": "Comprar agora",
+      "sel": "meio",
+      "contorno": 1
+     },
+     "falhas": [
+      "encaixe cortou letra 3"
+     ]
+    },
+    {
+     "seed": 1001865,
+     "mut": null,
+     "info": {
+      "fonte": "LiberationMono-Italic.ttf",
+      "txt": "Galáxia 3D",
+      "sel": "meio",
+      "contorno": 2
+     },
+     "falhas": [
+      "encaixe cortou letra 1"
+     ]
+    },
+    {
+     "seed": 31003643,
+     "mut": {
+      "txt": "Comprar agora"
+     },
+     "info": {
+      "fonte": "InterDisplay-LightItalic.otf",
+      "txt": "Comprar agora",
+      "sel": "meio",
+      "contorno": 1
+     },
+     "falhas": [
+      "encaixe cortou letra 1"
+     ]
+    }
+   ],
+   "tempo_medio": 0.896
+  },
+  "A4": {
+   "total": 800,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.01
+  },
+  "A5": {
+   "total": 800,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.102,
+   "conhecido_marcado_desconhecido": 9
+  }
+ }
+}

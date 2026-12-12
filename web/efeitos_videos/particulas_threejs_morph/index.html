@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partículas Three.js que mudam de forma</title>
+<!-- Reproducao feita por Claude (15/11/2026) de 3 videos da mesma serie (Three.js Animation):
+     1006675808636112 (morph entre formas), 1253533747292136 (esfera com aneis de particulas) e 1447719503840311 (segue o mouse).
+     Codigo TRANSCRITO dos videos:
+       for (let j = 0; j < particleCount; j++) { const angle = (j / particleCount) * Math.PI * 2;
+         const radiusVariation = radius + (Math.random() - 0.5) * thickness;
+         const x = Math.cos(angle) * radiusVariation; ... positions.push(x, y, z); colors.push(color.r, color.g, color.b); }
+       function triggerMorph(direction) { if (!isTransitioning) { targetShape = (currentShape + direction + TOTAL_SHAPES) % TOTAL_SHAPES;
+         isTransitioning = true; morphProgress = 0; updateInfo(targetShape); } }
+       btnNext.addEventListener('click', () => triggerMorph(1));
+       const delta = clock.getDelta(); mouse.x += (targetMouse.x - mouse.x) * delta * 2.8; mouse.y += (targetMouse.y - mouse.y) * delta * 2.8;
+       ... currentShape = targetShape; isTransitioning = false;
+     Galaxia: videos 1506007727338970 ("Galaxy Animation") e 1472147158122776 ("Interactive DreamWave Galaxy"); formula TRANSCRITA:
+       const randomX = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * radius;
+     (o espalhamento cai rapido com randomnessPower alto: as estrelas ficam coladas no braco e poucas escapam).
+     Tecnica: todas as formas tem o MESMO numero de particulas; o morph interpola posicao[i] da forma A para a B. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+h1{position:fixed;top:20px;width:100%;text-align:center;margin:0;font-weight:500;font-size:26px;pointer-events:none}
+#info{position:fixed;bottom:70px;width:100%;text-align:center;color:#9ad;font-size:14px;pointer-events:none}
+.nav{position:fixed;bottom:22px;width:100%;display:flex;justify-content:center;gap:12px}
+button{background:#ffffff14;border:1px solid #ffffff40;color:#fff;border-radius:20px;padding:8px 18px;cursor:pointer}</style></head><body>
+<h1>Three.js Animation</h1><div id="info"></div><div class="nav"><button id="prev">◀ anterior</button><button id="next">próxima ▶</button></div>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const N = 14000, TOTAL_SHAPES = 4, nomes = ["Esfera com anéis", "Galáxia espiral", "Estrela pulsante", "Toro (anel)"];
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 100);
+camera.position.z = 6;
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const cor = new THREE.Color();
+function forma(k) {
+  const p = new Float32Array(N * 3), c = new Float32Array(N * 3);
+  for (let j = 0; j < N; j++) {
+    let x, y, z;
+    if (k === 0) { // esfera + 3 aneis (video 1253533747292136)
+      if (j < N * .6) { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = 1.6; x = r * Math.sqrt(1 - u * u) * Math.cos(t); y = r * u; z = r * Math.sqrt(1 - u * u) * Math.sin(t); cor.setHSL(.8 + Math.random() * .1, 1, .6); }
+      else { const ring = j % 3, angle = (j / N) * Math.PI * 2 * 40, radius = 2.3 + ring * .25, thickness = .25;
+        const radiusVariation = radius + (Math.random() - .5) * thickness; x = Math.cos(angle) * radiusVariation; y = (Math.random() - .5) * .08; z = Math.sin(angle) * radiusVariation;
+        const v = new THREE.Vector3(x, y, z).applyEuler(new THREE.Euler(ring * .9, ring * .5, 0)); x = v.x; y = v.y; z = v.z; cor.setHSL(.5 + ring * .15, 1, .6); }
+    } else if (k === 1) { // galaxia
+      const parameters = { randomness: .25, randomnessPower: 3 }, braco = j % 3, d = Math.pow(Math.random(), .7) * 3.2, ang = d * 2.2 + braco * Math.PI * 2 / 3;
+      const rnd = () => Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * d;
+      x = Math.cos(ang) * d + rnd(); z = Math.sin(ang) * d + rnd(); y = rnd() * .6; cor.setHSL(.55 - d * .04, 1, .45 + (1 - d / 3.2) * .4);
+    } else if (k === 2) { // estrela com raios
+      const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = j < N * .5 ? Math.random() * .7 : .7 + Math.pow(Math.random(), 3) * 2.8;
+      x = r * Math.sqrt(1 - u * u) * Math.cos(t); y = r * u; z = r * Math.sqrt(1 - u * u) * Math.sin(t); if (j % 7 === 0) { x *= .1; z *= .1; y *= 1.6; } cor.setHSL(.65 - r * .05, 1, .7);
+    } else { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2, R = 2, r = .7 + (Math.random() - .5) * .2;
+      x = (R + r * Math.cos(b)) * Math.cos(a); y = r * Math.sin(b); z = (R + r * Math.cos(b)) * Math.sin(a); cor.setHSL(.08 + Math.random() * .06, 1, .55); }
+    p.set([x, y, z], j * 3); c.set([cor.r, cor.g, cor.b], j * 3);
+  }
+  return { p, c };
+}
+const formas = [0, 1, 2, 3].map(forma);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute("position", new THREE.BufferAttribute(formas[0].p.slice(), 3));
+geo.setAttribute("color", new THREE.BufferAttribute(formas[0].c.slice(), 3));
+const pontos = new THREE.Points(geo, new THREE.PointsMaterial({ size: .025, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+scene.add(pontos);
+let currentShape = 0, targetShape = 0, isTransitioning = false, morphProgress = 0;
+const info = document.getElementById("info"); const updateInfo = k => info.textContent = `${k + 1}/${TOTAL_SHAPES} · ${nomes[k]}`; updateInfo(0);
+function triggerMorph(direction) { if (!isTransitioning) { targetShape = (currentShape + direction + TOTAL_SHAPES) % TOTAL_SHAPES; isTransitioning = true; morphProgress = 0; updateInfo(targetShape); } }
+document.getElementById("next").addEventListener("click", () => triggerMorph(1));
+document.getElementById("prev").addEventListener("click", () => triggerMorph(-1));
+const mouse = new THREE.Vector2(), targetMouse = new THREE.Vector2();
+addEventListener("pointermove", e => { targetMouse.x = e.clientX / innerWidth * 2 - 1; targetMouse.y = -(e.clientY / innerHeight * 2 - 1); });
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const clock = new THREE.Clock(); window.__modo = "three.js";
+(function animate() {
+  const delta = clock.getDelta();
+  mouse.x += (targetMouse.x - mouse.x) * delta * 2.8; mouse.y += (targetMouse.y - mouse.y) * delta * 2.8;
+  pontos.rotation.y += delta * .15 + mouse.x * delta * .8; pontos.rotation.x = .55 + mouse.y * .5;
+  if (isTransitioning) {
+    morphProgress = Math.min(1, morphProgress + delta * .8); const e = morphProgress < .5 ? 4 * morphProgress ** 3 : 1 - (-2 * morphProgress + 2) ** 3 / 2;
+    const A = formas[currentShape], B = formas[targetShape], pos = geo.attributes.position.array, col = geo.attributes.color.array;
+    for (let i = 0; i < pos.length; i++) { pos[i] = A.p[i] + (B.p[i] - A.p[i]) * e; col[i] = A.c[i] + (B.c[i] - A.c[i]) * e; }
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    if (morphProgress >= 1) { currentShape = targetShape; isTransitioning = false; }
+  }
+  renderer.render(scene, camera); requestAnimationFrame(animate);
+})();
+setTimeout(() => triggerMorph(1), 400);
+</script></body></html>

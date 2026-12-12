@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassy Login Form v3</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1086431674156122 ("Glassy Login Form v3").
+     Efeitos vistos: cartao de vidro (backdrop-filter: blur + borda clara + brilho), fundo com faixas de luz
+     diagonais em movimento, e troca "Welcome Back" <-> "Create Account" com o cartao girando em 3D
+     (transform-style: preserve-3d + backface-visibility: hidden). O codigo do video nao fica legivel por inteiro;
+     esta e a reproducao do mesmo efeito. -->
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"Segoe UI",system-ui,sans-serif;color:#e8f4ff;background:#02060c;overflow:hidden}
+.fundo{position:fixed;inset:-20%;background:repeating-linear-gradient(115deg,#03121f 0 60px,#0a3a5a 80px,#03121f 140px,#061a2b 220px);filter:blur(6px);animation:faixas 12s linear infinite}
+@keyframes faixas{to{transform:translateX(220px)}}
+.fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 20%,#02060c 75%)}
+h1{position:fixed;top:4vh;width:100%;text-align:center;font-weight:500;margin:0;font-size:28px}h1 span{display:block;color:#ff6a2b;font-size:20px}
+.cena{perspective:1200px;width:min(380px,92vw);height:470px;position:relative;z-index:1}
+.cartao{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.1,.25,1)}
+.cena.virado .cartao{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;padding:30px 28px;border-radius:20px;background:linear-gradient(135deg,#ffffff1f,#ffffff08);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid #ffffff38;box-shadow:0 30px 60px #0009,inset 0 1px 0 #ffffff55,0 0 40px #19a7ff22}
+.face.verso{transform:rotateY(180deg)}
+.face h2{margin:0 0 4px;font-size:24px}.face p{margin:0 0 20px;color:#9fc3dc;font-size:13px}
+label{display:block;font-size:12px;color:#a9cbe3;margin:12px 0 5px}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #ffffff2e;background:#00000033;color:#fff;outline:none;transition:border .2s,box-shadow .2s}
+input:focus{border-color:#36c2ff;box-shadow:0 0 0 3px #36c2ff33}
+.btn{margin-top:20px;width:100%;padding:12px;border:0;border-radius:10px;font-weight:600;color:#012;cursor:pointer;background:linear-gradient(90deg,#38d0ff,#1f8fff);box-shadow:0 8px 24px #1f8fff55}
+.ou{display:flex;align-items:center;gap:8px;margin:16px 0 10px;color:#89a9c0;font-size:11px}.ou::before,.ou::after{content:"";flex:1;height:1px;background:#ffffff26}
+.sociais{display:flex;gap:10px}.sociais button{flex:1;padding:9px;border-radius:10px;border:1px solid #ffffff2e;background:#ffffff10;color:#fff;cursor:pointer}
+.troca{margin-top:14px;text-align:center;font-size:13px;color:#9fc3dc}.troca a{color:#49d0ff;cursor:pointer}
+.linha{display:flex;justify-content:space-between;font-size:12px;color:#9fc3dc;margin-top:10px}
+</style></head><body>
+<div class="fundo"></div>
+<h1>Glassy Login<span>Form v3</span></h1>
+<div class="cena" id="cena"><div class="cartao">
+ <form class="face" onsubmit="return false">
+  <h2>Welcome Back</h2><p>Sign in to continue to your workspace</p>
+  <label>Email Address</label><input type="email" placeholder="name@domain.com">
+  <label>Password</label><input type="password" placeholder="••••••••">
+  <div class="linha"><span><input type="checkbox" style="width:auto"> Remember me</span><a>Forgot?</a></div>
+  <button class="btn">Sign In</button>
+  <div class="ou">OR CONTINUE WITH</div><div class="sociais"><button type="button">Google</button><button type="button">Apple</button></div>
+  <div class="troca">Don't have an account? <a data-virar>Create one</a></div>
+ </form>
+ <form class="face verso" onsubmit="return false">
+  <h2>Create Account</h2><p>Join us today to access your secure workspace</p>
+  <label>Full Name</label><input placeholder="Alex Johnson">
+  <label>Email Address</label><input type="email" placeholder="name@domain.com">
+  <label>Password</label><input type="password" placeholder="••••••••">
+  <button class="btn">Create Account</button>
+  <div class="troca">Already have an account? <a data-virar>Sign in</a></div>
+ </form>
+</div></div>
+<script>
+const cena = document.getElementById("cena");
+document.querySelectorAll("[data-virar]").forEach(a => a.addEventListener("click", () => cena.classList.toggle("virado")));
+// leve inclinacao seguindo o mouse (o cartao "flutua")
+addEventListener("pointermove", e => {
+  const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+  cena.style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 10}deg)`;
+});
+</script></body></html>

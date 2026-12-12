@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colorful Cursor - tubos de luz</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1158170800210003 ("Colorful Cursor").
+     Codigo TRANSCRITO do video (script.js):
+       const app = TubesCursor(canvas, { tubes: { colors: ["#f967fb", "#53bc28", "#6958d5"],
+                   lights: { intensity: 200, colors: ["#83f36e", "#fe8a2e", "#ff008a", "#60aed5"] } } });
+       document.body.addEventListener("click", () => { const colors = randomColors(3); const lightsColors = randomColors(4);
+         console.log(colors, lightsColors); app.tubes.setColors(colors); app.tubes.setLightsColors(lightsColors); });
+     TubesCursor vem da biblioteca aberta "threejs-components" (Kevin Levron), carregada pela CDN jsDelivr.
+     Se a CDN nao carregar (sem internet), entra um substituto proprio em canvas 2D com o mesmo comportamento. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Poppins,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1{position:fixed;top:30px;width:100%;text-align:center;color:#fff;font-style:italic;font-weight:500;pointer-events:none;margin:0}
+p{position:fixed;bottom:20px;width:100%;text-align:center;color:#888;font-size:13px;pointer-events:none}</style></head><body>
+<canvas id="canvas"></canvas><h1>Colorful Cursor</h1><p>mova o mouse · clique para trocar as cores</p>
+<script type="module">
+const canvas = document.getElementById("canvas");
+function randomColors(count) {
+  return new Array(count).fill(0).map(() => "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0"));
+}
+let app;
+try {
+  const mod = await import("https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js");
+  const TubesCursor = mod.default;
+  app = TubesCursor(canvas, { tubes: { colors: ["#f967fb", "#53bc28", "#6958d5"], lights: { intensity: 200, colors: ["#83f36e", "#fe8a2e", "#ff008a", "#60aed5"] } } });
+  window.__modo = "threejs-components";
+} catch (e) {
+  window.__modo = "substituto canvas 2D";
+  app = substituto(canvas);
+}
+document.body.addEventListener("click", () => {
+  const colors = randomColors(3), lightsColors = randomColors(4);
+  console.log(colors, lightsColors);
+  app.tubes.setColors(colors); app.tubes.setLightsColors(lightsColors);
+});
+// Substituto: 3 "tubos" (rastros com brilho aditivo) que perseguem o mouse com atrasos diferentes.
+function substituto(cv) {
+  const ctx = cv.getContext("2d"); let cores = ["#f967fb", "#53bc28", "#6958d5"];
+  const rs = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }; rs(); addEventListener("resize", rs);
+  const alvo = { x: cv.width / 2, y: cv.height / 2 };
+  addEventListener("pointermove", e => { alvo.x = e.clientX * devicePixelRatio; alvo.y = e.clientY * devicePixelRatio; });
+  const tubos = cores.map((c, k) => ({ pts: Array.from({ length: 40 }, () => ({ x: alvo.x, y: alvo.y })), lag: .18 + k * .07 }));
+  (function loop(t) {
+    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = "lighter";
+    tubos.forEach((tb, k) => {
+      const p0 = tb.pts[0]; p0.x += (alvo.x + Math.sin(t / 300 + k * 2) * 30 - p0.x) * tb.lag; p0.y += (alvo.y + Math.cos(t / 260 + k) * 30 - p0.y) * tb.lag;
+      for (let i = 1; i < tb.pts.length; i++) { const a = tb.pts[i], b = tb.pts[i - 1]; a.x += (b.x - a.x) * .45; a.y += (b.y - a.y) * .45; }
+      for (const [w, al] of [[14, .08], [7, .25], [2.5, .9]]) {
+        ctx.strokeStyle = cores[k]; ctx.globalAlpha = al; ctx.lineWidth = w * devicePixelRatio; ctx.lineCap = "round";
+        ctx.beginPath(); tb.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1; requestAnimationFrame(loop);
+  })(0);
+  return { tubes: { setColors: c => cores = c, setLightsColors: () => {} } };
+}
+</script></body></html>

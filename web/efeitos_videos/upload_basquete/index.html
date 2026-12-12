@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drag & Drop Basketball Upload</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1712634017104881 ("Drag & Drop Basketball Upload Animation", Code By Gaurav).
+     CSS transcrito do video (camada da animacao): .dock{position:absolute;left:0;right:0;bottom:0;z-index:4;pointer-events:none;
+       padding-top:0;padding-bottom:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+       display:flex;flex-direction:column;align-items:center;gap:10px}
+     Efeito: o arquivo vira uma "bola" que e arremessada em arco (parabola) ate a cesta "Drop files here"; ao entrar, a cesta
+     balanca, aparece "Uploaded" e o arquivo entra na lista com barra de progresso. Funciona arrastando arquivo de verdade
+     ou pelo botao "Take the shot" (simula um arquivo). -->
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef1f7;font-family:system-ui,sans-serif;color:#1f2937}
+.card{position:relative;width:min(520px,94vw);height:430px;background:#fff;border-radius:16px;box-shadow:0 20px 50px #0002;overflow:hidden;padding:18px}
+h2{margin:0;font-size:18px}.sub{font-size:12px;color:#6b7280}
+.botoes{margin-top:10px;display:flex;gap:8px}.botoes button,.botoes label{font-size:12px;border:1px solid #d1d5db;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+.cesta{position:absolute;left:50%;top:115px;width:170px;margin-left:-85px;text-align:center}
+.tabela{border:2px solid #e5e7eb;border-radius:8px;padding:10px 0 26px;background:#fff;transition:background .3s}.tabela b{display:block;font-size:13px}.tabela span{font-size:11px;color:#9ca3af}
+.aro{height:6px;width:110px;margin:-4px auto 0;background:#ef4444;border-radius:3px;position:relative;z-index:3}
+.rede{width:96px;height:40px;margin:0 auto;background:repeating-linear-gradient(60deg,transparent 0 7px,#cbd5e1 7px 8px),repeating-linear-gradient(-60deg,transparent 0 7px,#cbd5e1 7px 8px);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%);transform-origin:top}
+.cesta.ok .rede{animation:rede .5s}.cesta.ok .tabela{background:#fff7ed}@keyframes rede{40%{transform:scaleY(1.35)}}
+.bola{position:absolute;width:30px;height:38px;border-radius:4px;background:#fff;border:1px solid #d1d5db;box-shadow:0 4px 10px #0002;font-size:9px;display:grid;place-items:center;color:#ef4444;font-weight:700;z-index:2}
+.rastro{position:absolute;width:4px;height:4px;border-radius:50%;background:#ef4444aa}
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:4;pointer-events:none;padding-bottom:16px;padding-left:16px;padding-right:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.item{pointer-events:auto;width:100%;display:flex;align-items:center;gap:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;animation:entra .4s}
+.item i{flex:1;height:5px;border-radius:3px;background:#e5e7eb;overflow:hidden}.item i b{display:block;height:100%;width:0;background:#22c55e;transition:width 1.2s}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}}.dica{position:absolute;bottom:90px;width:100%;left:0;text-align:center;font-size:11px;color:#9ca3af}
+</style></head><body>
+<div class="card" id="card">
+ <h2>Upload files</h2><div class="sub">Drag and drop, or take the shot.</div>
+ <div class="botoes"><label>Browse files<input type="file" id="arq" hidden multiple></label><button id="tiro">Take the shot</button></div>
+ <div class="cesta" id="cesta"><div class="tabela"><b>⇩ Drop files here</b><span>or take the shot</span></div><div class="aro"></div><div class="rede"></div></div>
+ <div class="dica">solte arquivos em qualquer lugar do cartão</div>
+ <div class="dock" id="dock"></div>
+</div>
+<script>
+const card = document.getElementById("card"), cesta = document.getElementById("cesta"), dock = document.getElementById("dock");
+function arremessar(nome, x0, y0) {
+  const r = card.getBoundingClientRect(), alvoX = r.width / 2 - 15, alvoY = 185, bola = document.createElement("div");
+  bola.className = "bola"; bola.textContent = (nome.split(".").pop() || "FILE").slice(0, 4).toUpperCase(); card.appendChild(bola);
+  const T = 900, t0 = performance.now(), pico = Math.min(y0, alvoY) - 160;
+  (function voa(t) { const k = Math.min(1, (t - t0) / T);
+    const x = x0 + (alvoX - x0) * k, y = (1 - k) * (1 - k) * y0 + 2 * (1 - k) * k * pico + k * k * alvoY; // parabola (Bezier quadratica)
+    bola.style.left = x + "px"; bola.style.top = y + "px"; bola.style.transform = `rotate(${k * 540}deg) scale(${1 - k * .35})`;
+    if (Math.random() < .5) { const d = document.createElement("div"); d.className = "rastro"; d.style.left = x + 13 + "px"; d.style.top = y + 17 + "px"; card.appendChild(d); setTimeout(() => d.remove(), 500); }
+    if (k < 1) requestAnimationFrame(voa);
+    else { bola.style.transition = "top .3s ease-in, opacity .3s"; bola.style.top = alvoY + 50 + "px"; bola.style.opacity = 0; setTimeout(() => bola.remove(), 320);
+      cesta.classList.remove("ok"); void cesta.offsetWidth; cesta.classList.add("ok");
+      const it = document.createElement("div"); it.className = "item"; it.innerHTML = `<span>📄 ${nome}</span><i><b></b></i><span class="st">0%</span>`; dock.prepend(it);
+      while (dock.children.length > 3) dock.lastChild.remove();
+      requestAnimationFrame(() => { it.querySelector("b").style.width = "100%"; setTimeout(() => it.querySelector(".st").textContent = "Uploaded ✓", 1200); }); } })(t0);
+}
+let n = 1;
+document.getElementById("tiro").onclick = () => arremessar(`arquivo_${n++}.pdf`, 40, 340);
+document.getElementById("arq").onchange = e => [...e.target.files].forEach((f, i) => setTimeout(() => arremessar(f.name, 40, 340), i * 300));
+card.addEventListener("dragover", e => e.preventDefault());
+card.addEventListener("drop", e => { e.preventDefault(); const r = card.getBoundingClientRect();
+  [...e.dataTransfer.files].forEach((f, i) => setTimeout(() => arremessar(f.name, e.clientX - r.left - 15, e.clientY - r.top - 19), i * 300)); });
+</script></body></html>

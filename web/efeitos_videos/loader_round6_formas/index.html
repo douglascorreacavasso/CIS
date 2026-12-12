@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loading Animation - formas do Round 6</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1018326687080606 (@the_coding_wizard).
+     CSS transcrito do video: .loader{width:44px;height:44px;position:relative}
+     .loader svg{display:block;width:100%;height:100%}
+     .loader svg rect, .loader svg polygon, .loader svg circle{fill:none;stroke:var(--path);stroke-width:10px;stroke-linejoin:round;stroke-linecap:round}
+     Tecnica: o contorno de cada forma e "comido" e "redesenhado" com stroke-dasharray/stroke-dashoffset em @keyframes,
+     e um ponto (::before) percorre a forma em sincronia. -->
+<style>
+:root{--path:#f4f4f8;--dot:#ff2d91;--dur:3s}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05060a;font-family:system-ui,sans-serif;color:#fff}
+h1{font-size:30px;text-align:center;margin:0 0 40px}h1 b{color:#7c3aed}
+.palco{display:flex;gap:60px;padding:40px 60px;border:2px solid #f4f4f8;border-radius:6px}
+.loader{width:88px;height:88px;position:relative}
+.loader svg{display:block;width:100%;height:100%}
+.loader svg rect,.loader svg polygon,.loader svg circle{fill:none;stroke:var(--path);stroke-width:10px;stroke-linejoin:round;stroke-linecap:round}
+.loader::before{content:"";width:12px;height:12px;border-radius:50%;position:absolute;display:block;background:var(--dot);top:74px;left:38px;transform:translate(-36px,-36px);animation:pontoQ var(--dur) cubic-bezier(.785,.135,.15,.86) infinite}
+.loader svg circle{stroke-dasharray:150 50 150 50;stroke-dashoffset:75;animation:circulo var(--dur) cubic-bezier(.785,.135,.15,.86) infinite}
+.loader.tri{width:96px}.loader.tri::before{left:42px;transform:translate(-20px,-36px);animation-name:pontoT}
+.loader svg polygon{stroke-dasharray:145 76 145 76;stroke-dashoffset:0;animation:tri var(--dur) cubic-bezier(.785,.135,.15,.86) infinite}
+.loader svg rect{stroke-dasharray:192 64 192 64;stroke-dashoffset:0;animation:quad var(--dur) cubic-bezier(.785,.135,.15,.86) infinite}
+.loader.circ::before{animation-name:pontoC}
+@keyframes tri{33%{stroke-dashoffset:74}66%{stroke-dashoffset:147}100%{stroke-dashoffset:221}}
+@keyframes pontoT{33%{transform:translate(0,0)}66%{transform:translate(20px,-36px)}100%{transform:translate(-20px,-36px)}}
+@keyframes quad{25%{stroke-dashoffset:64}50%{stroke-dashoffset:128}75%{stroke-dashoffset:192}100%{stroke-dashoffset:256}}
+@keyframes pontoQ{25%{transform:translate(0,0)}50%{transform:translate(36px,-36px)}75%{transform:translate(0,-72px)}100%{transform:translate(-36px,-36px)}}
+@keyframes circulo{25%{stroke-dashoffset:125}50%{stroke-dashoffset:175}75%{stroke-dashoffset:225}100%{stroke-dashoffset:275}}
+@keyframes pontoC{25%{transform:translate(0,0)}50%{transform:translate(36px,-36px)}75%{transform:translate(0,-72px)}100%{transform:translate(-36px,-36px)}}
+</style></head><body><main>
+<h1><b>Loading</b> Animation</h1>
+<div class="palco">
+ <div class="loader circ"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32"/></svg></div>
+ <div class="loader tri"><svg viewBox="0 0 86 80"><polygon points="43 8 79 72 7 72"/></svg></div>
+ <div class="loader"><svg viewBox="0 0 80 80"><rect x="8" y="8" width="64" height="64"/></svg></div>
+</div></main></body></html>

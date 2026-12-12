@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dijkstra's Lightning Path</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 2128980601006543 ("Dijkstra's Lightning Path").
+     Funcao TRANSCRITA do video (linhas 99-125; OCR corrigido):
+       function runDijkstra(graph, source, target) { const n = graph.nodes.length;
+         const dist = new Float64Array(n).fill(Infinity); const prev = new Int32Array(n).fill(-1); const visited = new Uint8Array(n);
+         const events = []; dist[source] = 0; const pq = [[0, source]];
+         while (pq.length) { pq.sort((a, b) => a[0] - b[0]); const [d, u] = pq.shift(); if (visited[u]) continue; visited[u] = 1;
+           events.push({ time: d, type: "settle", node: u }); if (u === target) break;
+           for (const { to: v, edge } of graph.adj[u]) { if (visited[v]) continue; const nd = d + edge.weight;
+             if (nd < dist[v]) { dist[v] = nd; prev[v] = u; pq.push([nd, v]); events.push({ time: d, endTime: nd, type: "relax", from: u, to: v, edge }); } } }
+         return { dist, prev, events }; }
+     Desenho: os eventos sao tocados em ordem de "tempo" (distancia), as arestas relaxadas acendem, e no fim o caminho
+     mais curto (prev) vira um raio com tremor e brilho. Grafo gerado: grade com pontos deslocados e pesos = comprimento. -->
+<style>body{margin:0;background:#020812;display:grid;place-items:center;min-height:100vh;font-family:Consolas,monospace;color:#7fdcff}
+canvas{width:min(640px,96vw);border:1px solid #1c4766;box-shadow:0 0 30px #00aaff22}h1{font:600 20px Georgia,serif;color:#fff;text-align:center;margin:8px}</style></head><body>
+<div><h1>Dijkstra's Lightning Path ⚡</h1><canvas id="c" width="640" height="640"></canvas></div>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+function gerar() { const G = 14, nodes = [], adj = [];
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { nodes.push({ x: 30 + x * 44 + (Math.random() - .5) * 26, y: 50 + y * 42 + (Math.random() - .5) * 24 }); adj.push([]); }
+  const liga = (a, b) => { const w = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y) * (0.6 + Math.random()); const edge = { a, b, weight: w }; adj[a].push({ to: b, edge }); adj[b].push({ to: a, edge }); };
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const i = y * G + x; if (x < G - 1 && Math.random() < .8) liga(i, i + 1); if (y < G - 1 && Math.random() < .8) liga(i, i + G); if (x < G - 1 && y < G - 1 && Math.random() < .25) liga(i, i + G + 1); }
+  return { nodes, adj, G }; }
+function runDijkstra(graph, source, target) {
+  const n = graph.nodes.length; const dist = new Float64Array(n).fill(Infinity); const prev = new Int32Array(n).fill(-1); const visited = new Uint8Array(n);
+  const events = []; dist[source] = 0; const pq = [[0, source]];
+  while (pq.length) { pq.sort((a, b) => a[0] - b[0]); const [d, u] = pq.shift(); if (visited[u]) continue; visited[u] = 1;
+    events.push({ time: d, type: "settle", node: u }); if (u === target) break;
+    for (const { to: v, edge } of graph.adj[u]) { if (visited[v]) continue; const nd = d + edge.weight;
+      if (nd < dist[v]) { dist[v] = nd; prev[v] = u; pq.push([nd, v]); events.push({ time: d, endTime: nd, type: "relax", from: u, to: v, edge }); } } }
+  return { dist, prev, events }; }
+let g, res, src, tgt, t0, caminho, total;
+function rodada() { do { g = gerar(); src = 0; tgt = g.nodes.length - 1; res = runDijkstra(g, src, tgt); } while (!isFinite(res.dist[tgt])); // grafo sorteado sem ligacao ate o alvo: sorteia de novo
+  caminho = []; for (let v = tgt; v !== -1; v = res.prev[v]) caminho.unshift(v); total = res.dist[tgt]; t0 = performance.now();
+  window.__resultado = { caminho: caminho.length, distancia: total, eventos: res.events.length }; }
+rodada();
+function quadro(t) { const fase = (t - t0) / 1000, ate = fase * total / 3; // 3 s para varrer, depois o raio
+  ctx.fillStyle = "rgba(2,8,18,.5)"; ctx.fillRect(0, 0, 640, 640);
+  ctx.strokeStyle = "rgba(60,120,170,.18)"; ctx.lineWidth = 1; g.adj.forEach((l, a) => l.forEach(({ to }) => { if (to > a) { ctx.beginPath(); ctx.moveTo(g.nodes[a].x, g.nodes[a].y); ctx.lineTo(g.nodes[to].x, g.nodes[to].y); ctx.stroke(); } }));
+  for (const e of res.events) { if (e.time > ate) break;
+    if (e.type === "relax") { const k = Math.min(1, (ate - e.time) / Math.max(1, e.endTime - e.time)), A = g.nodes[e.from], B = g.nodes[e.to];
+      ctx.strokeStyle = "rgba(90,200,255,.55)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(A.x + (B.x - A.x) * k, A.y + (B.y - A.y) * k); ctx.stroke(); }
+    else { const N = g.nodes[e.node]; ctx.fillStyle = "#9be7ff"; ctx.fillRect(N.x - 1.5, N.y - 1.5, 3, 3); } }
+  if (fase > 3.2 && fase < 7) { const brilho = Math.min(1, (fase - 3.2) * 2) * (fase > 6 ? (7 - fase) : 1);
+    for (const [w, a] of [[14, .08], [7, .25], [2.5, .95]]) { ctx.strokeStyle = `rgba(170,235,255,${a * brilho})`; ctx.lineWidth = w; ctx.shadowColor = "#5cf"; ctx.shadowBlur = 20; ctx.beginPath();
+      caminho.forEach((v, i) => { const N = g.nodes[v], j = i && i < caminho.length - 1 ? (Math.random() - .5) * 6 : 0; i ? ctx.lineTo(N.x + j, N.y + j) : ctx.moveTo(N.x, N.y); }); ctx.stroke(); } ctx.shadowBlur = 0; }
+  [[src, "#ffb020"], [tgt, "#ff3b6b"]].forEach(([v, c]) => { ctx.fillStyle = c; ctx.fillRect(g.nodes[v].x - 6, g.nodes[v].y - 6, 12, 12); });
+  ctx.fillStyle = "#7fdcff"; ctx.font = "12px Consolas"; ctx.fillText(`DIJKSTRA · dist ${total.toFixed(0)} · ${caminho.length} nós · ${res.events.length} eventos`, 12, 20);
+  if (fase > 8) rodada(); requestAnimationFrame(quadro); }
+requestAnimationFrame(quadro);
+</script></body></html>

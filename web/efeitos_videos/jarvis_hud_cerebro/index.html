@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J.A.R.V.I.S - HUD com cérebro</title>
+<!-- Reproducao feita por Claude (15/11/2026) da interface do video 864754025995129 ("Isso muda completamente o jeito que voce usa IA",
+     conversa com o "Jarvis"). Elementos vistos no video e refeitos aqui so com codigo (canvas 2D + HTML/CSS, sem imagem):
+     - cerebro holografico azul em malha de pontos girando, com um feixe ate a rede de conhecimento embaixo ("Obsidian Brain");
+     - rede de nos em perspectiva (grafo) com nos amarelos piscando;
+     - painel SYSTEMS (relogio, temperatura, servidor online, aneis de CPU/GPU/RAM);
+     - painel AI MODELS e grade de "skills" (MIDX-CORE); painel METRICS com equalizador de voz e REC; botoes QUICK.
+     O cerebro e um elipsoide de pontos deformado por "sulcos" (ruido senoidal) e com a fenda entre os hemisferios. -->
+<style>
+:root{--c:#3fb8ff;--c2:#7fe3ff;--bg:#020a14;--pn:#06182acc;--bd:#16446b;--am:#ffd23f}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 35%,#062038,var(--bg) 70%);color:#cfe9ff;font:11px/1.35 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0}
+.topo{position:fixed;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;letter-spacing:6px;color:var(--c2);font-weight:700;font-size:14px}
+.pn{position:fixed;background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;box-shadow:inset 0 0 20px #0a2a4a}
+.pn h4{margin:0 0 6px;text-align:center;font-size:9px;letter-spacing:3px;color:var(--c2)}
+.pn h4::before,.pn h4::after{content:" [ "}.pn h4::after{content:" ] "}
+.sys{left:12px;top:40px;width:200px;bottom:150px}.mod{right:12px;top:40px;width:210px;bottom:150px}
+.lin{display:flex;justify-content:space-between;border-bottom:1px solid #0d3050;padding:4px 0}.lin b{color:#fff}
+.ok{color:#4cff9a}.gauge{display:flex;align-items:center;gap:8px;margin:8px 0}
+.gauge svg{width:44px;height:44px;transform:rotate(-90deg)}.gauge circle{fill:none;stroke-width:5}.gauge .t{stroke:#0d3050}.gauge .v{stroke:#22e3c8;stroke-linecap:round;transition:stroke-dashoffset 1s}
+.tag{font-size:8px;border:1px solid;padding:0 4px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.grid div{border:1px solid var(--bd);border-radius:4px;text-align:center;padding:6px 0;font-size:8px;color:#9cc}.grid i{display:block;font-style:normal;font-size:14px;color:var(--c2)}
+.baixo{position:fixed;left:12px;right:12px;bottom:10px;height:130px;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px}.baixo .pn{position:static}
+.eq{display:flex;align-items:flex-end;gap:2px;height:36px}.eq span{flex:1;background:linear-gradient(var(--c2),#1475b8);border-radius:1px}
+.rec{color:#ff5470;font-weight:700}.btns{display:flex;gap:6px;margin-top:8px}.btns span{flex:1;border:1px solid var(--bd);text-align:center;padding:4px 0;font-size:9px;letter-spacing:1px}
+.card3{display:flex;gap:10px;justify-content:center;margin-top:6px}.card3 div{width:52px;height:52px;border:1px solid var(--bd);border-radius:6px;display:grid;place-items:center;font-size:20px}
+.fala{position:fixed;left:50%;transform:translateX(-50%);top:46px;color:var(--c2);font-size:12px;letter-spacing:1px;text-align:center;width:50%}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="topo"><span>J · A · R · V · I · S</span><span style="font-size:10px">PT · EN · ES</span></div>
+<div class="fala" id="fala"></div>
+<div class="pn sys"><h4>SYSTEMS</h4>
+ <div class="lin"><span>Horário</span><b id="hora">--:--:--</b></div><div class="lin"><span>Temperatura</span><b>27°C</b></div><div class="lin"><span>Servidor</span><b class="ok">● ONLINE</b></div>
+ <div class="gauge"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" id="g1" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="60"/></svg><div>CPU Ryzen<br><b id="v1">47%</b></div></div>
+ <div class="gauge"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" id="g2" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="30"/></svg><div>GPU RTX<br><b id="v2">74%</b></div></div>
+ <div class="gauge"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="v" id="g3" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="70"/></svg><div>RAM 32 GB<br><b id="v3">38%</b></div></div>
+</div>
+<div class="pn mod"><h4>AI MODELS</h4>
+ <div class="lin"><span>Opus 5.5</span><span class="tag" style="color:#ff6b8b">TEXTO</span></div><div class="lin"><span>Sonnet 5.5</span><span class="tag" style="color:#4cff9a">CÓDIGO</span></div>
+ <div class="lin"><span>Gemma 31B local</span><span class="tag" style="color:var(--am)">OFFLINE</span></div><div class="lin"><span>Ocrota</span><span class="tag" style="color:var(--c2)">VISÃO</span></div>
+ <h4 style="margin-top:12px">MIDX-CORE</h4>
+ <div class="grid"><div><i>◎</i>DRAW</div><div><i>⌘</i>NAVI</div><div><i>⟨⟩</i>DEV</div><div><i>▤</i>DATA</div><div><i>◇</i>CODE</div><div><i>♫</i>VOZ</div><div><i>▣</i>PDF</div><div><i>✦</i>ART</div><div><i>⚙</i>AUTO</div><div><i>☰</i>RIVER</div><div><i>◉</i>CAM</div><div><i>✎</i>CRAFT</div></div>
+</div>
+<div class="baixo">
+ <div class="pn"><h4>MEGA-BRAIN</h4><div class="card3"><div>🔍</div><div>🧩</div><div>🧠</div></div><div style="text-align:center;margin-top:6px;color:var(--am)">+ INSERIR CONHECIMENTO</div></div>
+ <div class="pn"><h4>OBSIDIAN BRAIN</h4><div class="lin"><span>Notas conectadas</span><b id="notas">55</b></div><div class="lin"><span>Ligações</span><b id="lig">231</b></div><div class="lin"><span>Agendas</span><b>15</b></div></div>
+ <div class="pn"><h4>METRICS</h4><div class="eq" id="eq"></div><div class="lin"><span>Tempo</span><b id="cron">00:00</b><span class="rec">● REC</span></div><div class="btns"><span>COCKPIT</span><span>PROJETOS</span><span>CONFIG</span></div></div>
+</div>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"); let W, H, dpr = Math.min(2, devicePixelRatio);
+const rs = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }; rs(); addEventListener("resize", rs);
+// cerebro: pontos num elipsoide com sulcos e fenda central
+const cer = [];
+while (cer.length < 2600) { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+  let x = r * Math.cos(t), y = u * .78, z = r * Math.sin(t) * 1.18;
+  const sulco = 1 + .07 * Math.sin(x * 9 + z * 5) * Math.cos(y * 11 + x * 3); if (Math.abs(x) < .06 && y > -.2) continue; // fenda
+  if (y < -.55 && Math.abs(z) > .6) continue;
+  cer.push([x * sulco * (x > 0 ? 1.02 : 1), y * sulco, z * sulco]); }
+// malha: cada ponto liga ao vizinho mais perto entre 12 sorteados (linhas finas do holograma)
+const malha = []; for (let i = 0; i < cer.length; i += 2) { let best = -1, bd = 9; for (let k = 0; k < 12; k++) { const j = Math.floor(Math.random() * cer.length); if (j === i) continue;
+  const d = Math.hypot(cer[i][0] - cer[j][0], cer[i][1] - cer[j][1], cer[i][2] - cer[j][2]); if (d < bd) { bd = d; best = j; } } if (bd < .22) malha.push([i, best]); }
+// rede de conhecimento embaixo
+const nos = Array.from({ length: 130 }, () => ({ x: (Math.random() - .5) * 2.4, z: (Math.random() - .5) * 1.6, f: Math.random() * 6, am: Math.random() < .3 }));
+const arestas = []; nos.forEach((a, i) => nos.forEach((b, j) => { if (j > i && Math.hypot(a.x - b.x, a.z - b.z) < .3) arestas.push([i, j]); }));
+function proj(x, y, z, cx, cy, s) { const f = 3.2 / (3.2 + z); return [cx + x * s * f, cy + y * s * f, f]; }
+(function quadro(t) {
+  ctx.fillStyle = "rgba(2,10,20,.45)"; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H * .27, s = Math.min(W, H) * .17, a = t / 4000;
+  // feixe
+  const g = ctx.createLinearGradient(0, cy, 0, H * .62); g.addColorStop(0, "rgba(127,227,255,.7)"); g.addColorStop(1, "rgba(127,227,255,0)");
+  ctx.strokeStyle = g; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.moveTo(cx, cy + s * .7); ctx.lineTo(cx, H * .62); ctx.stroke();
+  // rede (em perspectiva, plano inclinado)
+  const ry = H * .66, rs2 = Math.min(W, H) * .32, gira = a * .4;
+  const P = nos.map(n => { const x = n.x * Math.cos(gira) - n.z * Math.sin(gira), z = n.x * Math.sin(gira) + n.z * Math.cos(gira); return proj(x, z * .35, z, cx, ry, rs2); });
+  ctx.strokeStyle = "rgba(63,184,255,.25)"; ctx.lineWidth = dpr; ctx.beginPath(); arestas.forEach(([i, j]) => { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); }); ctx.stroke();
+  P.forEach((p, i) => { const n = nos[i], pul = .5 + .5 * Math.sin(t / 400 + n.f); ctx.fillStyle = n.am ? `rgba(255,210,63,${.5 + pul * .5})` : `rgba(127,227,255,${.4 + pul * .4})`;
+    ctx.fillRect(p[0] - 1.5 * dpr, p[1] - 1.5 * dpr, 3 * dpr * p[2], 3 * dpr * p[2]); if (i % 9 === 0) { ctx.strokeStyle = "rgba(127,227,255,.15)"; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - 40 * dpr); ctx.stroke(); } });
+  // cerebro
+  ctx.globalCompositeOperation = "lighter";
+  const PC = cer.map(([x0, y0, z0]) => { const x = x0 * Math.cos(a) - z0 * Math.sin(a), z = x0 * Math.sin(a) + z0 * Math.cos(a); return proj(x, -y0, z, cx, cy, s); });
+  ctx.strokeStyle = "rgba(80,170,255,.13)"; ctx.lineWidth = dpr * .8; ctx.beginPath(); malha.forEach(([i, j]) => { ctx.moveTo(PC[i][0], PC[i][1]); ctx.lineTo(PC[j][0], PC[j][1]); }); ctx.stroke();
+  for (const [x0, y0, z0] of cer) { const x = x0 * Math.cos(a) - z0 * Math.sin(a), z = x0 * Math.sin(a) + z0 * Math.cos(a);
+    const [px, py, f] = proj(x, -y0, z, cx, cy, s); ctx.fillStyle = `rgba(80,180,255,${.18 + .35 * (1 - (z + 1.2) / 2.4)})`; ctx.fillRect(px, py, 1.6 * dpr * f, 1.6 * dpr * f); }
+  ctx.globalCompositeOperation = "source-over";
+  requestAnimationFrame(quadro);
+})(0);
+// paineis vivos
+const eq = document.getElementById("eq"); for (let i = 0; i < 28; i++) eq.appendChild(document.createElement("span"));
+let seg = 0;
+setInterval(() => { eq.querySelectorAll("span").forEach((b, i) => b.style.height = (15 + Math.abs(Math.sin(Date.now() / 300 + i * .5)) * 70 * Math.random()) + "%"); }, 120);
+setInterval(() => { document.getElementById("hora").textContent = new Date().toLocaleTimeString("pt-BR"); seg++; document.getElementById("cron").textContent = String(Math.floor(seg / 60)).padStart(2, "0") + ":" + String(seg % 60).padStart(2, "0");
+  [["g1", "v1"], ["g2", "v2"], ["g3", "v3"]].forEach(([g, v]) => { const p = 20 + Math.random() * 70; document.getElementById(g).style.strokeDashoffset = 113 * (1 - p / 100); document.getElementById(v).textContent = p.toFixed(0) + "%"; }); }, 1000);
+const frases = ["Boa noite. Posso ver sua tela, abrir programas, criar arquivos e automatizar tarefas.", "Lembro das suas preferências e das conversas anteriores.", "É só falar."];
+let fi = 0, ci = 0; const fala = document.getElementById("fala");
+(function digita() { const f = frases[fi]; fala.textContent = f.slice(0, ci); if (ci++ < f.length) setTimeout(digita, 40); else setTimeout(() => { fi = (fi + 1) % frases.length; ci = 0; digita(); }, 2500); })();
+</script></body></html>

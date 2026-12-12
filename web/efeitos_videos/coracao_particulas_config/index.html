@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heart Animation Config</title>
+<!-- Reproducao feita por Claude (15/11/2026) dos videos 2134352160756646 e 1824836045041401 ("Heart Animation Config").
+     Funcao TRANSCRITA do video (OCR corrigido: "1e" -> 10, "5-Math" -> 5 * Math):
+       function initHeartPath() { heartPath = []; const PI2 = 6.28318; // 2*PI approximation
+         const steps = Math.max(32, config.particleCount);
+         for (let i = 0; i < steps; i++) { const t = (i / steps) * PI2;
+           heartPath.push([ canvasWidth / 2 + 180 * Math.pow(Math.sin(t), 3),
+                            canvasHeight / 2 + 10 * -(15 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) ]); } }
+     (curva do coracao classica: x = 16 sen^3 t, y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t, com escalas do video).
+     Particulas perseguem pontos do caminho deixando rastro; painel com Cor, Tamanho, Particulas, Velocidade e Rastro. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0}h1{position:fixed;top:14px;width:100%;text-align:center;margin:0;color:#fff;font-style:italic;font-weight:500;pointer-events:none}
+.gui{position:fixed;left:12px;top:60px;background:#1a1a1acc;color:#ddd;font-size:11px;padding:8px 10px;border-radius:4px;width:190px}
+.gui label{display:flex;justify-content:space-between;align-items:center;margin:5px 0}.gui input,.gui select{width:95px}</style></head><body>
+<canvas id="c"></canvas><h1>Heart Animation Config</h1>
+<div class="gui"><label>Cor <select id="cor"><option value="0">Vermelho</option><option value="120">Verde</option><option value="215">Azul</option><option value="arco">Arco-íris</option></select></label>
+<label>Tamanho <input id="tam" type="range" min="1" max="5" step=".5" value="2"></label><label>Partículas <input id="np" type="range" min="40" max="600" value="260"></label>
+<label>Velocidade <input id="vel" type="range" min=".2" max="3" step=".1" value="1"></label><label>Rastro <input id="ras" type="range" min=".02" max=".4" step=".01" value=".12"></label></div>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"); let canvasWidth, canvasHeight, heartPath = [], parts = [];
+const config = { particleCount: 260 };
+const $ = id => document.getElementById(id);
+function initHeartPath() { heartPath = []; const PI2 = 6.28318; // 2*PI approximation
+  const steps = Math.max(32, config.particleCount);
+  for (let i = 0; i < steps; i++) { const t = (i / steps) * PI2;
+    heartPath.push([canvasWidth / 2 + 180 * Math.pow(Math.sin(t), 3),
+      canvasHeight / 2 + 10 * -(15 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]); } }
+function initParts() { parts = Array.from({ length: config.particleCount }, (_, i) => ({ x: Math.random() * canvasWidth, y: Math.random() * canvasHeight, vx: 0, vy: 0, alvo: i % heartPath.length, sp: .5 + Math.random() })); }
+function rs() { canvasWidth = cv.width = innerWidth; canvasHeight = cv.height = innerHeight; initHeartPath(); initParts(); } rs(); addEventListener("resize", rs);
+$("np").oninput = e => { config.particleCount = +e.target.value; initHeartPath(); initParts(); };
+let mouse = { x: -1e4, y: -1e4 }; addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+(function loop(t) { const vel = +$("vel").value, tam = +$("tam").value, corSel = $("cor").value;
+  ctx.fillStyle = `rgba(0,0,0,${$("ras").value})`; ctx.fillRect(0, 0, canvasWidth, canvasHeight); ctx.globalCompositeOperation = "lighter";
+  const pulso = 1 + .06 * Math.sin(t / 180) ** 8;
+  parts.forEach((p, i) => { const [hx, hy] = heartPath[p.alvo]; const tx = canvasWidth / 2 + (hx - canvasWidth / 2) * pulso, ty = canvasHeight / 2 + (hy - canvasHeight / 2) * pulso;
+    p.vx += (tx - p.x) * .002 * vel * p.sp; p.vy += (ty - p.y) * .002 * vel * p.sp; p.vx *= .92; p.vy *= .92;
+    const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y); if (dm < 80) { p.vx += (p.x - mouse.x) / dm * 2; p.vy += (p.y - mouse.y) / dm * 2; }
+    p.x += p.vx; p.y += p.vy; if (Math.hypot(tx - p.x, ty - p.y) < 10) p.alvo = (p.alvo + 1) % heartPath.length;
+    const h = corSel === "arco" ? (i / parts.length * 360 + t / 20) % 360 : +corSel;
+    ctx.fillStyle = `hsla(${h},100%,60%,.85)`; ctx.beginPath(); ctx.arc(p.x, p.y, tam, 0, 7); ctx.fill(); });
+  ctx.globalCompositeOperation = "source-over"; requestAnimationFrame(loop); })(0);
+</script></body></html>

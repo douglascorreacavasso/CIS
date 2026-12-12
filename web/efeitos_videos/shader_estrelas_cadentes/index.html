@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shooting Stars - WebGL puro</title>
+<!-- Reproducao feita por Claude (15/11/2026) de 3 videos de shader WebGL:
+     1813527676292431 "Shooting Stars": shader de fragmento num <script type="x-shader/x-fragment">, renderer = new Renderer(canvas, dpr),
+       evento "shader-error" no canvas (codigo transcrito: const source = document.querySelector("script[type='x-shader/x-fragment']")).
+     1475884407597224 "Loading Spin": funcao TRANSCRITA:
+       function createShader(gl, type, source) { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader);
+         if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { alert("shader compile error: " + gl.getShaderInfoLog(shader)); gl.deleteShader(shader); return null; }
+         return shader; }
+     1499126941132069: uniforms animados entre minimo e maximo (TRANSCRITO): const val = def.min + (def.max - def.min) * t;
+       mat.uniforms[def.key].value = val; animTime += delta * ANIM_SPEED; mat.uniforms.time.value = clock.elapsedTime;
+     Aqui sem biblioteca: WebGL puro, um triangulo que cobre a tela e um shader com nebulosa laranja (ruido fBm) e riscos de
+     estrelas cadentes; um uniform "densidade" oscila entre min e max como no 3o video. Em vez de alert(), o erro vira evento "shader-error". -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui}canvas{position:fixed;inset:0;width:100%;height:100%}
+h1{position:fixed;top:16px;width:100%;text-align:center;margin:0;color:#fff;font-size:20px;font-weight:600;pointer-events:none}</style></head><body>
+<canvas id="c"></canvas><h1>Shooting Stars</h1>
+<script type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 res; uniform float time; uniform float densidade;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * n(p); p *= 2.03; a *= .5; } return v; }
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * res) / res.y;
+  float neb = fbm(uv * 2.2 + vec2(time * .02, 0.)) * fbm(uv * 4. - time * .01);
+  vec3 col = vec3(.9, .45, .15) * pow(neb, 1.6) * 1.8 + vec3(.05, .02, .01);
+  for (int i = 0; i < 14; i++) { float fi = float(i);
+    float y = (h(vec2(fi, 3.)) - .5) * .9, vel = .4 + h(vec2(fi, 7.)) * .8, comp = .25 + h(vec2(fi, 9.)) * .35;
+    float x = mod(time * vel + h(vec2(fi, 1.)) * 4., 3.) - 1.5;  // cabeca da estrela
+    float d = uv.x - x; float faixa = smoothstep(.004, 0., abs(uv.y - y)) * step(d, 0.) * smoothstep(-comp, 0., d);
+    col += vec3(1., .9, .75) * faixa * densidade * 1.4 + vec3(1.) * smoothstep(.02, 0., length(uv - vec2(x, y))) * densidade; }
+  gl_FragColor = vec4(col, 1.);
+}
+</script>
+<script>
+function createShader(gl, type, source) { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { canvas.dispatchEvent(new CustomEvent("shader-error", { detail: gl.getShaderInfoLog(shader) })); gl.deleteShader(shader); return null; }
+  return shader; }
+class Renderer { constructor(canvas, dpr) { this.c = canvas; this.dpr = dpr; this.gl = canvas.getContext("webgl"); }
+  setup() { const gl = this.gl, vs = createShader(gl, gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}");
+    const source = document.querySelector("script[type='x-shader/x-fragment']").textContent, fs = createShader(gl, gl.FRAGMENT_SHADER, source);
+    const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); gl.useProgram(pr); this.pr = pr;
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.u = { res: gl.getUniformLocation(pr, "res"), time: gl.getUniformLocation(pr, "time"), densidade: gl.getUniformLocation(pr, "densidade") }; }
+  init() { const r = () => { this.c.width = innerWidth * this.dpr; this.c.height = innerHeight * this.dpr; this.gl.viewport(0, 0, this.c.width, this.c.height); }; r(); addEventListener("resize", r); }
+  render(uni) { const gl = this.gl; gl.uniform2f(this.u.res, this.c.width, this.c.height); gl.uniform1f(this.u.time, uni.time); gl.uniform1f(this.u.densidade, uni.densidade); gl.drawArrays(gl.TRIANGLES, 0, 3); } }
+const canvas = document.getElementById("c"); canvas.addEventListener("shader-error", e => { window.__erroShader = e.detail; console.error("shader:", e.detail); });
+const renderer = new Renderer(canvas, Math.min(2, devicePixelRatio)); renderer.setup(); renderer.init(); window.__modo = "WebGL puro";
+const ANIM_DEFS = [{ key: "densidade", min: .35, max: 1 }], ANIM_SPEED = 0.3; let animTime = 0, ult = performance.now(); const uniforms = { time: 0, densidade: 1 };
+(function animate(now) { const delta = (now - ult) / 1000; ult = now; animTime += delta * ANIM_SPEED; uniforms.time = now / 1000;
+  for (const def of ANIM_DEFS) { const t = .5 + .5 * Math.sin(animTime * Math.PI * 2); const val = def.min + (def.max - def.min) * t; uniforms[def.key] = val; }
+  renderer.render(uniforms); requestAnimationFrame(animate); })(ult);
+</script></body></html>

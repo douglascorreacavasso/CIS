@@ -1,0 +1,39 @@
+{
+ "nome": "astral",
+ "titulo": "Brisa astral suave",
+ "fitas": [
+  {
+   "arq": "fita_0.png",
+   "comprimento": 338,
+   "largura": 55,
+   "angulo": -45.0
+  },
+  {
+   "arq": "fita_1.png",
+   "comprimento": 250,
+   "largura": 57,
+   "angulo": -13.2
+  },
+  {
+   "arq": "fita_2.png",
+   "comprimento": 172,
+   "largura": 51,
+   "angulo": -54.7
+  },
+  {
+   "arq": "fita_3.png",
+   "comprimento": 162,
+   "largura": 57,
+   "angulo": -31.7
+  }
+ ],
+ "largura_ref": 1672,
+ "saturacao": 199.4,
+ "matizes": [
+  12,
+  24,
+  80
+ ],
+ "quantas": 4,
+ "area": 0.0827
+}

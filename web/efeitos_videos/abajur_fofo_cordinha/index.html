@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cute Lamp - abajur que acende na cordinha</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1074962677829656 (@the_coding_wizard, "Cute Lamp").
+     CSS transcrito do video: .lamp{height:40vmin; overflow:visible!important; cursor:pointer}
+     .lamp__tongue{fill:var(--tongue); stroke:var(--cord)}  .lamp__light{opacity:var(--on,0)}
+     A ideia: UMA variavel CSS (--on: 0 ou 1) liga tudo (luz, cor da cupula, olhos, lingua). Puxar a cordinha alterna --on. -->
+<style>
+:root{--on:0;--bg:hsl(220 30% calc(8% + var(--on)*6%));--cupula:hsl(260 calc(var(--on)*45%) calc(20% + var(--on)*55%));--cord:#c9ccd4;--tongue:#ff7aa2}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;place-items:center;background:var(--bg);transition:background .4s;font-family:Poppins,system-ui,sans-serif;color:#e9ecf2;overflow:hidden}
+h1{position:fixed;top:24px;width:100%;text-align:center;font-style:italic;font-weight:500;margin:0}
+.lamp{height:56vmin;overflow:visible!important;cursor:pointer}
+.lamp__shade{fill:var(--cupula);transition:fill .4s}
+.lamp__light{opacity:var(--on,0);transition:opacity .4s}
+.lamp__tongue{fill:var(--tongue);stroke:var(--cord);opacity:var(--on);transition:opacity .3s}
+.lamp__eye{fill:none;stroke:#1a1c22;stroke-width:3;stroke-linecap:round}
+.olho-aberto{opacity:var(--on)} .olho-fechado{opacity:calc(1 - var(--on))}
+.cord{stroke:var(--cord);stroke-width:2.5;fill:none}
+.puxador{fill:var(--cord);cursor:grab}
+.dica{position:fixed;bottom:22px;width:100%;text-align:center;color:#8c93a3;font-size:13px}
+</style></head><body>
+<h1>Cute Lamp</h1>
+<svg class="lamp" viewBox="0 0 200 300" aria-label="abajur">
+  <defs><radialGradient id="g" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
+  <polygon class="lamp__light" points="60,120 140,120 200,300 0,300" fill="url(#g)"/>
+  <rect x="96" y="120" width="8" height="120" rx="3" fill="#aeb3be"/>
+  <ellipse cx="100" cy="246" rx="44" ry="10" fill="#8d929d"/><rect x="56" y="240" width="88" height="8" rx="4" fill="#b8bdc8"/>
+  <path class="lamp__shade" d="M62 40 Q100 30 138 40 L156 122 Q100 134 44 122 Z"/>
+  <g class="olho-fechado"><path class="lamp__eye" d="M80 92 q6 5 12 0"/><path class="lamp__eye" d="M108 92 q6 5 12 0"/></g>
+  <g class="olho-aberto"><circle cx="86" cy="90" r="4" fill="#1a1c22"/><circle cx="114" cy="90" r="4" fill="#1a1c22"/><path d="M90 104 q10 10 20 0" fill="#1a1c22"/><path class="lamp__tongue" d="M96 108 q4 8 8 0z" stroke-width=".8"/></g>
+  <path id="cord" class="cord" d="M126 124 L126 190"/>
+  <circle id="puxa" class="puxador" cx="126" cy="194" r="5"/>
+</svg>
+<div class="dica">puxe a cordinha para baixo (ou clique no abajur)</div>
+<script>
+const root = document.documentElement, svg = document.querySelector(".lamp"), cord = document.getElementById("cord"), puxa = document.getElementById("puxa");
+let on = 0, arrastando = false, y0 = 0;
+function toggle() { on = 1 - on; root.style.setProperty("--on", on); }
+function desenhar(dy) { const y = 190 + dy; cord.setAttribute("d", `M126 124 L126 ${y}`); puxa.setAttribute("cy", y + 4); }
+function ptY(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).y; }
+puxa.addEventListener("pointerdown", e => { arrastando = true; y0 = ptY(e); puxa.setPointerCapture(e.pointerId); e.stopPropagation(); });
+puxa.addEventListener("pointermove", e => { if (arrastando) desenhar(Math.max(0, Math.min(40, ptY(e) - y0))); });
+puxa.addEventListener("pointerup", e => {
+  arrastando = false; const dy = ptY(e) - y0;
+  if (dy > 18) toggle();
+  // mola: a cordinha volta balancando
+  let t = 0; const d0 = Math.max(0, Math.min(40, dy));
+  (function volta() { t += 1; desenhar(d0 * Math.exp(-t / 6) * Math.cos(t / 2)); if (t < 40) requestAnimationFrame(volta); else desenhar(0); })();
+});
+svg.addEventListener("click", e => { if (e.target !== puxa) toggle(); });
+</script></body></html>

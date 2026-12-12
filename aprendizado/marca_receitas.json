@@ -1,0 +1,92 @@
+{
+ "por_situacao": {
+  "forte · muita textura · grosso": [
+   {
+    "receita": "O:o",
+    "media_db": 18.58,
+    "n": 15,
+    "ganho_db": 0.41,
+    "texto": "tons e cores (a parte opaca)"
+   }
+  ],
+  "fraca · liso · grosso": [
+   {
+    "receita": "K:m>K:r>O:r",
+    "media_db": 26.59,
+    "n": 35,
+    "ganho_db": 0.2,
+    "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → carimbo (logo achada; no resto = de novo sobre o resultado) (o que ainda sobrou) → tons e cores (o que ainda sobrou)"
+   }
+  ],
+  "média · liso · grosso": [
+   {
+    "receita": "K:m>X:o>C:r",
+    "media_db": 24.83,
+    "n": 14,
+    "ganho_db": 0.43,
+    "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → clonagem (a parte opaca) → tirar a camada (o que ainda sobrou)"
+   }
+  ]
+ },
+ "geral": [
+  {
+   "receita": "K:m",
+   "media_db": 20.59,
+   "n": 360,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira)",
+   "extracao_boa": 0.423
+  },
+  {
+   "receita": "K:m>K:r",
+   "media_db": 20.58,
+   "n": 360,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → carimbo (logo achada; no resto = de novo sobre o resultado) (o que ainda sobrou)",
+   "extracao_boa": 0.422
+  },
+  {
+   "receita": "K:m>X:o>X:r>C:b",
+   "media_db": 20.25,
+   "n": 120,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → clonagem (a parte opaca) → clonagem (o que ainda sobrou) → tirar a camada (a borda)",
+   "extracao_boa": 0.325
+  },
+  {
+   "receita": "K:m>K:r>O:b",
+   "media_db": 20.12,
+   "n": 360,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → carimbo (logo achada; no resto = de novo sobre o resultado) (o que ainda sobrou) → tons e cores (a borda)",
+   "extracao_boa": 0.324
+  },
+  {
+   "receita": "K:m>K:r>C:b",
+   "media_db": 20.12,
+   "n": 360,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → carimbo (logo achada; no resto = de novo sobre o resultado) (o que ainda sobrou) → tirar a camada (a borda)",
+   "extracao_boa": 0.328
+  },
+  {
+   "receita": "K:m>O:b",
+   "media_db": 20.11,
+   "n": 360,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → tons e cores (a borda)",
+   "extracao_boa": 0.322
+  }
+ ],
+ "votos": {
+  "média · textura · grosso": {
+   "O:r>C:r>C:b": {
+    "bom": 1,
+    "ruim": 1
+   }
+  }
+ },
+ "versao": 1,
+ "busca": {
+  "quando": "2026-11-24 06:23",
+  "geracoes": 3,
+  "cenarios": 1450360,
+  "receitas_testadas": 82,
+  "exemplos_juiz": 16148,
+  "segundos": 2070
+ }
+}

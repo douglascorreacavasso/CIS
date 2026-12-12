@@ -1,0 +1,1965 @@
+{
+ "_sobre": "(12/11) Biblioteca de componentes do CIS: sem bibliotecas de fora. O editor monta os campos daqui; o componentes.py desenha no site. compat = recursos que nem todo navegador tem (aparece no painel e vai marcado no site exportado).",
+ "entrada": {
+  "nenhum": "nenhum",
+  "surgir": "surgir (fade)",
+  "subir": "subir",
+  "descer": "descer",
+  "esquerda": "vir da esquerda",
+  "direita": "vir da direita",
+  "zoom": "zoom",
+  "zoom_fora": "encolher até o lugar",
+  "girar": "girar",
+  "virar3d": "virar 3D",
+  "desfocar": "sair do borrão",
+  "cortina": "cortina",
+  "elastico": "elástico",
+  "quique": "quicar",
+  "onda": "onda (um por um)",
+  "luz": "acender (luz)",
+  "maquina": "máquina de escrever (texto)"
+ },
+ "reacoes": {
+  "nenhuma": "nenhuma",
+  "levantar": "levantar",
+  "brilho": "brilho em volta",
+  "neon": "neon",
+  "pulsar": "pulsar",
+  "tremer": "tremer",
+  "balancar": "balançar",
+  "gradiente": "gradiente correndo",
+  "borda": "borda se desenhando",
+  "vidro": "vidro (reflexo passando)",
+  "afundar": "afundar (clique)",
+  "ripple": "onda no clique",
+  "confete": "confete no clique",
+  "estrelas": "estrelinhas no clique",
+  "magnetico": "magnético (segue o mouse)",
+  "inclinar3d": "inclinar 3D com o mouse",
+  "girar": "girar o ícone",
+  "cor": "trocar de cor",
+  "sombra": "sombra longa",
+  "contorno": "contorno pulsando"
+ },
+ "tipos": {
+  "carrossel": {
+   "nome": "Carrossel",
+   "desc": "Slides que passam sozinhos ou com setas/bolinhas. Imagens (URL ou caminho) ou textos, um por linha.",
+   "icone": "M3 7h18v10H3zM7 12h.01M17 12h.01",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "slides (um por linha: texto | imagem)",
+     "area",
+     "Bem-vindo | \nExplore o universo | \nComece agora | "
+    ],
+    [
+     "efeito",
+     "efeito",
+     "sel",
+     "deslizar",
+     {
+      "deslizar": "deslizar",
+      "fade": "esmaecer",
+      "cubo": "cubo 3D",
+      "coverflow": "coverflow 3D",
+      "zoom": "zoom"
+     }
+    ],
+    [
+     "tempo",
+     "tempo (s)",
+     "num",
+     4
+    ],
+    [
+     "setas",
+     "setas",
+     "chk",
+     true
+    ],
+    [
+     "bolinhas",
+     "bolinhas",
+     "chk",
+     true
+    ],
+    [
+     "arrastar",
+     "arrastar com o dedo/mouse",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "galeria": {
+   "nome": "Galeria",
+   "desc": "Grade de imagens; clique abre grande (lightbox) com setas e teclado.",
+   "icone": "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "imagens (uma por linha: caminho ou URL | legenda)",
+     "area",
+     ""
+    ],
+    [
+     "colunas",
+     "colunas",
+     "num",
+     3
+    ],
+    [
+     "efeito",
+     "ao passar o mouse",
+     "sel",
+     "zoom",
+     {
+      "zoom": "zoom",
+      "escurecer": "escurecer + legenda",
+      "cinza": "cinza → cor",
+      "inclinar": "inclinar 3D"
+     }
+    ],
+    [
+     "layout",
+     "jeito",
+     "sel",
+     "grade",
+     {
+      "grade": "grade",
+      "mosaico": "mosaico (alturas diferentes)"
+     }
+    ]
+   ]
+  },
+  "lista": {
+   "nome": "Lista",
+   "desc": "Lista com ícone/marcador; os itens entram um por um.",
+   "icone": "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "itens (um por linha)",
+     "area",
+     "Centenas de conceitos\nCombinações infinitas\nAprendizado por exploração"
+    ],
+    [
+     "marcador",
+     "marcador",
+     "sel",
+     "check",
+     {
+      "check": "✓ check",
+      "ponto": "• ponto",
+      "numero": "1. número",
+      "estrela": "★ estrela",
+      "seta": "→ seta",
+      "nenhum": "nenhum"
+     }
+    ],
+    [
+     "colunas",
+     "colunas",
+     "num",
+     1
+    ],
+    [
+     "cartoes",
+     "cada item num cartão",
+     "chk",
+     false
+    ]
+   ]
+  },
+  "abas": {
+   "nome": "Abas",
+   "desc": "Abas que trocam o conteúdo. Uma por linha: título | conteúdo.",
+   "icone": "M3 8h6V5h6v3h6v12H3z",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "abas (título | conteúdo)",
+     "area",
+     "Sobre | O NERAEL é um jogo de combinações.\nComo jogar | Combine conceitos e descubra novos.\nNovidades | Versão 0.1."
+    ],
+    [
+     "estilo",
+     "estilo",
+     "sel",
+     "pilula",
+     {
+      "pilula": "pílula",
+      "linha": "linha embaixo",
+      "caixa": "caixa"
+     }
+    ]
+   ]
+  },
+  "acordeao": {
+   "nome": "Acordeão / FAQ",
+   "desc": "Perguntas que abrem e fecham. Uma por linha: pergunta | resposta.",
+   "icone": "M4 6h16M4 12h16M4 18h10M18 16l2 2 2-2",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "perguntas (pergunta | resposta)",
+     "area",
+     "Como funciona? | Você combina conceitos.\nÉ grátis? | Sim, na versão de testes."
+    ],
+    [
+     "um_so",
+     "só um aberto por vez",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "formulario": {
+   "nome": "Formulário",
+   "desc": "Formulários prontos (contato, e-mail, currículo, login, orçamento, inscrição, pesquisa) ou os seus campos. Valida e põe máscara (CPF, telefone, CEP, data...). Sem servidor: mostra mensagem, abre o e-mail, baixa as respostas ou guarda no navegador.",
+   "icone": "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",
+   "compat": [
+    "mailto"
+   ],
+   "campos": [
+    [
+     "modelo",
+     "modelo",
+     "sel",
+     "contato",
+     {
+      "contato": "contato",
+      "newsletter": "e-mail (newsletter)",
+      "curriculo": "currículo",
+      "login": "login",
+      "orcamento": "orçamento",
+      "inscricao": "inscrição em evento",
+      "pesquisa": "pesquisa de satisfação",
+      "personalizado": "meus campos"
+     }
+    ],
+    [
+     "campos",
+     "meus campos (Nome do campo:tipo:*obrigatório; tipos: texto email tel cpf cnpj cep data numero url senha area escolha(a/b/c) nota arquivo)",
+     "area",
+     "Nome::*\nE-mail:email:*\nTelefone:tel\nMensagem:area"
+    ],
+    [
+     "titulo",
+     "título",
+     "txt",
+     ""
+    ],
+    [
+     "botao",
+     "texto do botão",
+     "txt",
+     "Enviar"
+    ],
+    [
+     "acao",
+     "ao enviar",
+     "sel",
+     "mensagem",
+     {
+      "mensagem": "mostrar mensagem",
+      "email": "abrir o e-mail (mailto)",
+      "baixar": "baixar as respostas (.txt)",
+      "guardar": "guardar no navegador"
+     }
+    ],
+    [
+     "email",
+     "e-mail que recebe (se 'abrir o e-mail')",
+     "txt",
+     ""
+    ],
+    [
+     "obrigado",
+     "mensagem de obrigado",
+     "txt",
+     "Recebido! Obrigado."
+    ]
+   ]
+  },
+  "senha": {
+   "nome": "Botão com senha",
+   "desc": "Botão que só abre com a senha certa (vai para um link ou mostra um conteúdo). A senha fica guardada como resumo (hash), não em texto.",
+   "icone": "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+   "compat": [
+    "crypto.subtle (só em https ou localhost)"
+   ],
+   "campos": [
+    [
+     "texto",
+     "texto do botão",
+     "txt",
+     "Área secreta"
+    ],
+    [
+     "senha",
+     "senha",
+     "txt",
+     "1234"
+    ],
+    [
+     "destino",
+     "ao acertar: link (vazio = mostrar o conteúdo)",
+     "txt",
+     ""
+    ],
+    [
+     "conteudo",
+     "conteúdo escondido",
+     "area",
+     "Parabéns, você entrou!"
+    ],
+    [
+     "tentativas",
+     "tentativas antes de esperar",
+     "num",
+     5
+    ]
+   ]
+  },
+  "contador": {
+   "nome": "Contador",
+   "desc": "Números que sobem quando aparecem na tela. Um por linha: número | legenda.",
+   "icone": "M4 18V8l3-2v12M10 8h4v4h-4v6h4M17 8h3v10h-3",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "números (número | legenda)",
+     "area",
+     "500 | conceitos\n10000 | combinações\n98 | % gostaram"
+    ],
+    [
+     "tempo",
+     "tempo (s)",
+     "num",
+     2
+    ],
+    [
+     "prefixo",
+     "antes do número",
+     "txt",
+     ""
+    ],
+    [
+     "sufixo",
+     "depois do número",
+     "txt",
+     "+"
+    ]
+   ]
+  },
+  "progresso": {
+   "nome": "Barras de progresso",
+   "desc": "Habilidades/metas com barras que enchem ao aparecer. nome | %.",
+   "icone": "M3 8h18M3 8h12M3 16h18M3 16h7",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "barras (nome | %)",
+     "area",
+     "Lógica | 90\nCriatividade | 75\nMemória | 60"
+    ],
+    [
+     "estilo",
+     "estilo",
+     "sel",
+     "listrado",
+     {
+      "liso": "liso",
+      "listrado": "listrado andando",
+      "neon": "neon",
+      "circulo": "círculos"
+     }
+    ]
+   ]
+  },
+  "linha_tempo": {
+   "nome": "Linha do tempo",
+   "desc": "Etapas em sequência (data | título | texto).",
+   "icone": "M12 3v18M12 6h6M12 12H6M12 18h6",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "etapas (data | título | texto)",
+     "area",
+     "2026 | Ideia | Nasce o NERAEL\n2027 | Beta | Primeiros jogadores\n2028 | Lançamento | Para todos"
+    ],
+    [
+     "lado",
+     "jeito",
+     "sel",
+     "alternado",
+     {
+      "alternado": "alternado",
+      "vertical": "vertical",
+      "horizontal": "horizontal"
+     }
+    ]
+   ]
+  },
+  "precos": {
+   "nome": "Tabela de preços",
+   "desc": "Planos lado a lado (nome | preço | itens separados por ; | destaque).",
+   "icone": "M4 4h5v16H4zM10 2h5v20h-5zM16 4h5v16h-5z",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "planos (nome | preço | item; item | destaque)",
+     "area",
+     "Grátis | R$ 0 | 10 combinações; 1 mundo |\nPro | R$ 19 | Ilimitado; 5 mundos; suporte | sim\nEquipe | R$ 49 | Tudo do Pro; 10 pessoas |"
+    ],
+    [
+     "botao",
+     "texto do botão",
+     "txt",
+     "Escolher"
+    ]
+   ]
+  },
+  "modal": {
+   "nome": "Janela (pop-up)",
+   "desc": "Botão que abre uma janela por cima, com fundo escurecido.",
+   "icone": "M4 6h16v12H4zM14 9l3-3",
+   "compat": [
+    "<dialog> (Safari 15.4+, Firefox 98+)"
+   ],
+   "campos": [
+    [
+     "texto",
+     "texto do botão",
+     "txt",
+     "Saiba mais"
+    ],
+    [
+     "titulo",
+     "título da janela",
+     "txt",
+     "NERAEL"
+    ],
+    [
+     "conteudo",
+     "conteúdo",
+     "area",
+     "Um jogo de combinações cognitivas."
+    ],
+    [
+     "abrir",
+     "abrir sozinha",
+     "sel",
+     "clique",
+     {
+      "clique": "só no clique",
+      "entrada": "ao entrar no site",
+      "saida": "quando o mouse sai (intenção de sair)",
+      "tempo": "depois de 5 s"
+     }
+    ]
+   ]
+  },
+  "menu": {
+   "nome": "Menu (barra de navegação)",
+   "desc": "Menu com links; vira ☰ no celular. Um por linha: texto | link.",
+   "icone": "M3 6h18M3 12h18M3 18h18",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "links (texto | link)",
+     "area",
+     "Início | #\nSobre | #sobre\nContato | #contato"
+    ],
+    [
+     "fixo",
+     "fica fixo no topo ao rolar",
+     "chk",
+     false
+    ],
+    [
+     "estilo",
+     "estilo",
+     "sel",
+     "vidro",
+     {
+      "vidro": "vidro",
+      "escuro": "escuro",
+      "claro": "claro",
+      "transparente": "transparente"
+     }
+    ]
+   ]
+  },
+  "regressiva": {
+   "nome": "Contagem regressiva",
+   "desc": "Dias, horas, minutos e segundos até uma data.",
+   "icone": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+   "compat": [],
+   "campos": [
+    [
+     "data",
+     "até (AAAA-MM-DD HH:MM)",
+     "txt",
+     "2027-01-01 00:00"
+    ],
+    [
+     "fim",
+     "texto quando acabar",
+     "txt",
+     "Chegou!"
+    ],
+    [
+     "estilo",
+     "estilo",
+     "sel",
+     "cartoes",
+     {
+      "cartoes": "cartões",
+      "virar": "virar (flip)",
+      "simples": "simples"
+     }
+    ]
+   ]
+  },
+  "depoimentos": {
+   "nome": "Depoimentos",
+   "desc": "Frases de pessoas passando uma por vez (texto | nome).",
+   "icone": "M5 7h6v6H7l-2 3zM13 7h6v6h-4l-2 3z",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "depoimentos (texto | nome)",
+     "area",
+     "Muito criativo! | Ana\nNunca vi nada igual. | Bruno"
+    ],
+    [
+     "tempo",
+     "tempo (s)",
+     "num",
+     5
+    ]
+   ]
+  },
+  "cartoes": {
+   "nome": "Cartões 3D",
+   "desc": "Cartões que inclinam com o mouse e viram ao clicar (frente | verso).",
+   "icone": "M4 5h10v14H4zM10 3h10v14",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "cartões (frente | verso)",
+     "area",
+     "Explore | Descubra conceitos\nCombine | Junte ideias\nDescubra | Ache o novo"
+    ],
+    [
+     "virar",
+     "vira ao clicar",
+     "chk",
+     true
+    ]
+   ],
+   "grupo": "3d",
+   "regra": "Cartões novos feitos pelo programa (texto na frente e no verso). Para virar um cartão que já está na imagem, use 'Cartão que vira'.",
+   "ajuda": [
+    "Cartões 3D (novos)",
+    "Cria cartões que inclinam com o mouse e viram ao clicar.",
+    [
+     "Arraste um retângulo onde ficam os cartões.",
+     "Escreva um por linha: frente | verso.",
+     "Atualizar."
+    ],
+    "Estes são cartões novos; não usam o desenho da imagem."
+   ]
+  },
+  "teclas": {
+   "nome": "Reação a teclas",
+   "desc": "Apertar uma tecla faz algo: ir para link, mostrar mensagem, clicar num item do site (id) ou sacudir a tela. Uma por linha: tecla | ação | valor.",
+   "icone": "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "teclas (tecla | link/mensagem/clicar/sacudir | valor)",
+     "area",
+     "j | clicar | e5\nh | mensagem | Aperte J para jogar\nEscape | link | #"
+    ],
+    [
+     "dica",
+     "mostrar dica das teclas",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "mouse": {
+   "nome": "Efeito do mouse",
+   "desc": "Rastro, luz que segue, estrelinhas ou partículas atrás do mouse (na área marcada ou no site todo).",
+   "icone": "M5 3l14 8-6 2-3 6zM16 18l3 3",
+   "compat": [],
+   "campos": [
+    [
+     "efeito",
+     "efeito",
+     "sel",
+     "rastro",
+     {
+      "rastro": "rastro de luz",
+      "luz": "lanterna (luz que segue)",
+      "estrelas": "estrelinhas",
+      "particulas": "partículas",
+      "ondas": "ondas no clique",
+      "cometa": "cometa"
+     }
+    ],
+    [
+     "cor",
+     "cor",
+     "cor",
+     "#9fd3ff"
+    ],
+    [
+     "todo",
+     "no site todo (não só na área)",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "topo": {
+   "nome": "Voltar ao topo",
+   "desc": "Botão que aparece ao rolar e sobe a página suave.",
+   "icone": "M12 19V5M5 12l7-7 7 7",
+   "compat": [],
+   "campos": [
+    [
+     "texto",
+     "texto",
+     "txt",
+     "↑"
+    ]
+   ]
+  },
+  "leitura": {
+   "nome": "Barra de leitura",
+   "desc": "Barra no topo que enche conforme a página rola.",
+   "icone": "M3 5h18M3 5h11",
+   "compat": [],
+   "campos": [
+    [
+     "cor",
+     "cor",
+     "cor",
+     "#b48aff"
+    ],
+    [
+     "altura",
+     "altura (px)",
+     "num",
+     4
+    ]
+   ]
+  },
+  "texto_rico": {
+   "nome": "Bloco de texto",
+   "desc": "Título e parágrafo com efeito de entrada (a máquina de escrever fica bonita aqui).",
+   "icone": "M4 6h16M4 10h16M4 14h10M4 18h12",
+   "compat": [],
+   "campos": [
+    [
+     "titulo",
+     "título",
+     "txt",
+     "Título"
+    ],
+    [
+     "texto",
+     "texto",
+     "area",
+     "Escreva aqui."
+    ],
+    [
+     "alinhar",
+     "alinhar",
+     "sel",
+     "esquerda",
+     {
+      "esquerda": "esquerda",
+      "centro": "centro",
+      "direita": "direita"
+     }
+    ]
+   ]
+  },
+  "video": {
+   "nome": "Vídeo",
+   "desc": "Vídeo do próprio site (arquivo .mp4/.webm na pasta), com capa e play.",
+   "icone": "M4 5h16v14H4zM10 9l5 3-5 3z",
+   "compat": [
+    "autoplay só sem som (todos os navegadores)"
+   ],
+   "campos": [
+    [
+     "src",
+     "arquivo do vídeo (caminho)",
+     "txt",
+     ""
+    ],
+    [
+     "auto",
+     "tocar sozinho (sem som)",
+     "chk",
+     false
+    ],
+    [
+     "repetir",
+     "repetir",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "janelas": {
+   "nome": "Janelas em órbita / em camadas",
+   "desc": "Formas (triângulo, hexágono, losango...) girando em volta como planetas; cada uma é uma janela 3D que mostra OUTRA PÁGINA do site e leva para ela no clique. Use \"usar as páginas do projeto\" para preencher. Arranjo \"camadas\": as janelas ficam umas dentro das outras (triângulos recortados em camadas, alternando a ponta), com profundidade pelo mouse.",
+   "icone": "M12 3l3 5h-6zM4 15l3 5H1zM20 15l3 5h-6zM12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+   "compat": [],
+   "campos": [
+    [
+     "itens",
+     "janelas (nome | página: id do trabalho ou link | imagem opcional)",
+     "area",
+     "Sobre | #\nJogar | #\nCatálogo | #"
+    ],
+    [
+     "arranjo",
+     "arranjo",
+     "sel",
+     "orbita",
+     {
+      "orbita": "órbita (girando em volta)",
+      "camadas": "camadas (uma dentro da outra, recorte em camadas)"
+     }
+    ],
+    [
+     "forma",
+     "forma",
+     "sel",
+     "triangulo",
+     {
+      "triangulo": "triângulo",
+      "hexagono": "hexágono",
+      "losango": "losango",
+      "circulo": "círculo",
+      "estrela": "estrela",
+      "quadrado": "quadrado",
+      "portal": "portal (arco)"
+     }
+    ],
+    [
+     "tempo",
+     "tempo de uma volta (s)",
+     "num",
+     16
+    ],
+    [
+     "inclinacao",
+     "inclinação da órbita (graus)",
+     "num",
+     68
+    ],
+    [
+     "tamanho",
+     "tamanho de cada janela (% da área)",
+     "num",
+     24
+    ],
+    [
+     "horario",
+     "sentido horário",
+     "chk",
+     false
+    ],
+    [
+     "pausar",
+     "para quando o mouse passa",
+     "chk",
+     true
+    ],
+    [
+     "brilho",
+     "borda de luz",
+     "chk",
+     true
+    ],
+    [
+     "rotulo",
+     "mostrar o nome",
+     "chk",
+     true
+    ],
+    [
+     "girar_forma",
+     "a forma gira enquanto orbita",
+     "chk",
+     true
+    ],
+    [
+     "alternar",
+     "camadas: alternar a ponta (para cima / para baixo)",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "carregamento": {
+   "nome": "Carregamento automático",
+   "icone": "M12 3a9 9 0 1 0 9 9",
+   "desc": "Tela de carregamento: tudo fica escondido (opaco) até as imagens e animações carregarem. Bom para celular/PC fraco. Faz parte da página (não é outra página).",
+   "compat": [],
+   "campos": [
+    [
+     "forma",
+     "forma",
+     "sel",
+     "circulo",
+     {
+      "circulo": "círculo",
+      "quadrado": "quadrado",
+      "triangulo": "triângulo",
+      "hexagono": "hexágono",
+      "estrela": "estrela",
+      "barras": "barras (ondas)",
+      "pontos": "três pontos",
+      "contorno": "contorno da tela (traça a borda)"
+     }
+    ],
+    [
+     "estilo",
+     "animação",
+     "sel",
+     "girar",
+     {
+      "girar": "girar",
+      "pulsar": "pulsar",
+      "tracar": "traçar o contorno",
+      "preencher": "encher conforme carrega (%)"
+     }
+    ],
+    [
+     "cor",
+     "cor da forma",
+     "cor",
+     "#b48aff"
+    ],
+    [
+     "fundo",
+     "cor do fundo",
+     "cor",
+     "#0b0a1c"
+    ],
+    [
+     "opacidade",
+     "fundo opaco (0-100)",
+     "num",
+     100
+    ],
+    [
+     "tamanho",
+     "tamanho (px)",
+     "num",
+     72
+    ],
+    [
+     "texto",
+     "texto embaixo",
+     "txt",
+     "Carregando…"
+    ],
+    [
+     "porcento",
+     "mostrar %",
+     "chk",
+     true
+    ],
+    [
+     "minimo",
+     "mostrar no mínimo (s)",
+     "num",
+     0.6
+    ],
+    [
+     "maximo",
+     "esconder no máximo depois de (s)",
+     "num",
+     20
+    ],
+    [
+     "saida",
+     "como sai",
+     "sel",
+     "sumir",
+     {
+      "sumir": "some (fade)",
+      "subir": "sobe",
+      "zoom": "zoom",
+      "cortina": "cortina"
+     }
+    ],
+    [
+     "todas_paginas",
+     "aplicar em todas as páginas do projeto",
+     "chk",
+     false
+    ]
+   ]
+  },
+  "minijogo": {
+   "nome": "Mini jogo",
+   "desc": "Um joguinho dentro do site: \"alvos\" (clicar nas bolinhas antes que sumam; a vermelha tira ponto) ou \"memória\" (achar os pares). Placar, tempo e recorde guardado no aparelho.",
+   "icone": "M6 9h4M8 7v4M15 10h.01M18 8h.01M4 6h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+   "compat": [
+    "recorde fica no aparelho (localStorage); em aba anônima zera ao fechar"
+   ],
+   "campos": [
+    [
+     "titulo",
+     "título",
+     "txt",
+     "Mini jogo"
+    ],
+    [
+     "modo",
+     "jogo",
+     "sel",
+     "alvos",
+     {
+      "alvos": "alvos (clicar rápido)",
+      "memoria": "memória (pares)"
+     }
+    ],
+    [
+     "dificuldade",
+     "dificuldade",
+     "sel",
+     "normal",
+     {
+      "facil": "fácil",
+      "normal": "normal",
+      "dificil": "difícil"
+     }
+    ],
+    [
+     "tempo",
+     "alvos: duração (s)",
+     "num",
+     30
+    ],
+    [
+     "itens",
+     "memória: figuras (emoji ou palavras, separadas por espaço)",
+     "txt",
+     "🍎 🚀 ⭐ 🎲 🐱 🎧"
+    ],
+    [
+     "botao",
+     "texto do botão",
+     "txt",
+     "Jogar"
+    ]
+   ],
+   "grupo": "jogo",
+   "regra": "É um jogo pronto e fechado (alvos ou memória): tem o próprio placar e não soma na Pontuação da página.",
+   "ajuda": [
+    "Mini jogo pronto",
+    "Um joguinho completo numa caixa: alvos (clicar rápido) ou memória (pares).",
+    [
+     "Arraste um retângulo onde fica o jogo.",
+     "Escolha o jogo e a dificuldade.",
+     "Atualizar e clicar em Jogar."
+    ],
+    "Para montar o SEU jogo com os objetos da imagem, use as outras peças deste grupo."
+   ]
+  },
+  "efeito_video": {
+   "nome": "Efeito dos vídeos",
+   "icone": "M4 5h16v14H4zM8 9l4 3-4 3z",
+   "desc": "Efeitos reproduzidos dos vídeos que você marcou para o CIS (27 hoje: abajur da cordinha, abas de vidro, partículas, carrossel 3D, Jarvis HUD, login neon...). Marque a área e escolha o efeito; cor, saturação, brilho e forma do recorte fazem as variações. Vai junto no site exportado.",
+   "compat": [
+    "cada efeito roda numa moldura própria (iframe) dentro da área marcada"
+   ],
+   "campos": [
+    [
+     "efeito",
+     "efeito",
+     "sel",
+     "abajur_fofo_cordinha",
+     {
+      "abajur_fofo_cordinha": "Cute Lamp - abajur que acende na cordinha",
+      "abas_vidro_liquido_v5": "Glassy Navigation Tabs V5 + Liquid Button",
+      "areia_particulas_sandbox": "Particle Simulator Sandbox",
+      "barra_prazo_deadline": "Deadline Loading",
+      "botao_download_paraquedas": "Download Button - paraquedas",
+      "cacar_fantasmas_corrente": "Hunting Ghosts: Chain & Jar",
+      "carrossel_3d_cartoes": "3D Carousel",
+      "cena_varias_janelas": "Multiple Window 3D Scene",
+      "circulos_neon_3d": "Círculos neon 3D",
+      "comet_survival": "Comet Survival",
+      "coracao_particulas_config": "Heart Animation Config",
+      "cortina_fios_letras": "Cortina de fios com letras",
+      "cursor_tubos_coloridos": "Colorful Cursor - tubos de luz",
+      "dijkstra_raio": "Dijkstra's Lightning Path",
+      "jarvis_hud_cerebro": "J.A.R.V.I.S - HUD com cérebro",
+      "jarvis_os_painel": "JarvisOS - painel",
+      "loader_round6_formas": "Loading Animation - formas do Round 6",
+      "login_luminaria_neon": "Neon Lamp Login Form",
+      "login_vidro_v3": "Glassy Login Form v3",
+      "micro_animacoes_css": "Microanimações CSS",
+      "neuronio_sinal": "Neuron Signal Transmission",
+      "otp_cadeado_rolos": "OTP Animation - cadeado com rolos",
+      "particulas_threejs_morph": "Partículas Three.js que mudam de forma",
+      "search_wars_labirinto": "Search Wars - Pathfinding Arena",
+      "shader_estrelas_cadentes": "Shooting Stars - WebGL puro",
+      "teia_aranha_interativa": "Interactive Spider Web",
+      "upload_basquete": "Drag & Drop Basketball Upload"
+     }
+    ],
+    [
+     "matiz",
+     "variação de cor (graus, 0-360)",
+     "num",
+     0
+    ],
+    [
+     "saturacao",
+     "saturação (%)",
+     "num",
+     100
+    ],
+    [
+     "brilho",
+     "brilho (%)",
+     "num",
+     100
+    ],
+    [
+     "recorte",
+     "forma do recorte",
+     "sel",
+     "retangulo",
+     {
+      "retangulo": "retângulo",
+      "arredondado": "arredondado",
+      "circulo": "círculo",
+      "triangulo": "triângulo",
+      "hexagono": "hexágono"
+     }
+    ],
+    [
+     "clicavel",
+     "o efeito recebe o mouse",
+     "chk",
+     true
+    ]
+   ]
+  },
+  "tilt3d": {
+   "nome": "Inclinar 3D",
+   "grupo": "3d",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O pedaço marcado da imagem (cartão, foto, botão) inclina na direção do mouse, com um brilho suave por cima.",
+   "icone": "M5 8l12-3 2 11-12 3zM9 11l6-1.5M10 15l4-1",
+   "campos": [
+    [
+     "forca",
+     "inclinação (graus)",
+     "num",
+     12
+    ],
+    [
+     "levantar",
+     "chega para a frente (%)",
+     "num",
+     4
+    ],
+    [
+     "brilho",
+     "brilho que segue o mouse",
+     "chk",
+     true
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ],
+    [
+     "texto",
+     "texto (quando não usa a imagem)",
+     "txt",
+     "Passe o mouse"
+    ]
+   ],
+   "regra": "Só inclina com o mouse em cima; sem mouse fica parado, igual à imagem.",
+   "ajuda": [
+    "Inclinar 3D",
+    "O cartão ou a foto que você marcou inclina para onde o mouse vai, como se estivesse solto na página.",
+    [
+     "Arraste um retângulo em volta do cartão, da foto ou do botão.",
+     "No painel escolha a inclinação (12 graus é suave) e se tem brilho.",
+     "Clique em Atualizar e passe o mouse no site."
+    ],
+    "Marque a peça inteira, com a borda. Em celular não tem mouse: fica parado."
+   ]
+  },
+  "virar3d": {
+   "nome": "Cartão que vira",
+   "grupo": "3d",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O pedaço marcado vira em 3D e mostra o verso (um texto seu) ao clicar ou ao passar o mouse.",
+   "icone": "M8 4h8v16H8zM4.5 9c-1 2-1 4 0 6M19.5 9c1 2 1 4 0 6M11 12h2",
+   "campos": [
+    [
+     "verso",
+     "texto do verso",
+     "area",
+     "Escreva aqui o que aparece atrás"
+    ],
+    [
+     "quando",
+     "vira",
+     "sel",
+     "clique",
+     {
+      "clique": "ao clicar",
+      "mouse": "ao passar o mouse"
+     }
+    ],
+    [
+     "eixo",
+     "gira",
+     "sel",
+     "y",
+     {
+      "y": "de lado",
+      "x": "de cima para baixo"
+     }
+    ],
+    [
+     "cor_verso",
+     "cor do verso",
+     "cor",
+     "#241d55"
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ],
+    [
+     "frente",
+     "texto da frente (quando não usa a imagem)",
+     "txt",
+     "Clique para virar"
+    ]
+   ],
+   "regra": "A frente é o desenho da imagem; o verso é só o texto que você escreveu. Clicar de novo desvira.",
+   "ajuda": [
+    "Cartão que vira",
+    "O cartão marcado gira e mostra o verso com o seu texto.",
+    [
+     "Arraste um retângulo em volta do cartão.",
+     "Escreva o texto do verso no painel.",
+     "Escolha se vira ao clicar ou ao passar o mouse.",
+     "Atualizar e testar no site."
+    ],
+    "Bom para cartas, perguntas e respostas e cartões de preço. Funciona também pelo teclado (Enter)."
+   ]
+  },
+  "camada3d": {
+   "nome": "Paralaxe por camadas",
+   "grupo": "3d",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O pedaço marcado vira uma CAMADA com profundidade: anda um pouco quando o mouse anda ou quando a página rola. Marque várias com profundidades diferentes.",
+   "icone": "M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4",
+   "campos": [
+    [
+     "profundidade",
+     "profundidade (-10 longe … 10 perto)",
+     "num",
+     4
+    ],
+    [
+     "com",
+     "anda com",
+     "sel",
+     "mouse",
+     {
+      "mouse": "o mouse",
+      "rolagem": "a rolagem da página",
+      "os_dois": "os dois"
+     }
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ],
+    [
+     "texto",
+     "texto (quando não usa a imagem)",
+     "txt",
+     ""
+    ]
+   ],
+   "regra": "Cada camada tem o SEU número: perto (positivo) anda mais, longe (negativo) anda ao contrário. Use no máximo 5 camadas por tela.",
+   "ajuda": [
+    "Paralaxe por camadas",
+    "Dá profundidade à página: as peças marcadas andam em velocidades diferentes, como planos de um cenário.",
+    [
+     "Marque a peça da frente e ponha profundidade 6.",
+     "Marque a do meio com 3 e a do fundo com -2.",
+     "Escolha se andam com o mouse, com a rolagem ou com os dois.",
+     "Atualizar e mexer o mouse no site."
+    ],
+    "Números pequenos (2 a 6) ficam elegantes; acima de 8 a peça sai do lugar."
+   ]
+  },
+  "cubo3d": {
+   "nome": "Cubo 3D",
+   "grupo": "3d",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Um cubo que gira no lugar marcado. A frente é o pedaço da imagem; os outros lados são os seus textos (um por linha).",
+   "icone": "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12L4 7.5M12 12v9",
+   "campos": [
+    [
+     "itens",
+     "lados (um por linha, até 5)",
+     "area",
+     "Lado 2\nLado 3\nLado 4"
+    ],
+    [
+     "girar",
+     "gira",
+     "sel",
+     "os_dois",
+     {
+      "sozinho": "sozinho",
+      "arrastar": "só arrastando",
+      "os_dois": "sozinho e arrastando"
+     }
+    ],
+    [
+     "tempo",
+     "tempo de uma volta (s)",
+     "num",
+     14
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ]
+   ],
+   "regra": "O cubo só gira porque está marcado aqui; o resto da página fica parado. Volta lenta (10 s ou mais) cansa menos a vista.",
+   "ajuda": [
+    "Cubo 3D",
+    "Um cubo girando com o desenho da imagem na frente e os seus textos nos outros lados.",
+    [
+     "Arraste um retângulo (de preferência quadrado) onde fica o cubo.",
+     "Escreva um texto por linha para cada lado.",
+     "Escolha se gira sozinho, arrastando ou os dois.",
+     "Atualizar; no site, arraste o cubo para girar."
+    ],
+    "Sem texto nenhum, todos os lados mostram o desenho da imagem."
+   ]
+  },
+  "anel3d": {
+   "nome": "Carrossel 3D",
+   "grupo": "3d",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Um anel de painéis girando em 3D. Marcou uma fileira da imagem: ela é cortada em partes iguais e cada parte vira um painel. Ou escreva um texto por linha.",
+   "icone": "M3 12c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4zM9 8.3v7.4M15 8.3v7.4",
+   "campos": [
+    [
+     "partes",
+     "quantos painéis (3 a 12)",
+     "num",
+     5
+    ],
+    [
+     "itens",
+     "textos (um por linha; vazio = só a imagem)",
+     "area",
+     ""
+    ],
+    [
+     "tempo",
+     "tempo de uma volta (s)",
+     "num",
+     20
+    ],
+    [
+     "arrastar",
+     "arrastar para girar",
+     "chk",
+     true
+    ],
+    [
+     "pausar",
+     "parar com o mouse em cima",
+     "chk",
+     true
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ]
+   ],
+   "regra": "Marque a fileira INTEIRA (todos os cartões juntos) e diga quantos são: o corte é em partes iguais.",
+   "ajuda": [
+    "Carrossel 3D",
+    "Transforma uma fileira de cartões da imagem num anel 3D que gira.",
+    [
+     "Arraste um retângulo em volta da fileira inteira de cartões.",
+     "Em 'quantos painéis' ponha o número de cartões da fileira.",
+     "Atualizar. No site: arraste para girar ou clique num painel para trazer para a frente."
+    ],
+    "Se os cartões têm tamanhos diferentes, use textos (um por linha) em vez da imagem."
+   ]
+  },
+  "rolagem3d": {
+   "nome": "Profundidade na rolagem",
+   "grupo": "3d",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O pedaço marcado vem do fundo (ou desdobra) conforme a página rola até ele. Em página que não rola, toca uma vez ao abrir.",
+   "icone": "M12 3v6M9 6l3-3 3 3M5 13l7-2 7 2v6l-7 2-7-2z",
+   "campos": [
+    [
+     "modo",
+     "como chega",
+     "sel",
+     "aproximar",
+     {
+      "aproximar": "vem do fundo",
+      "inclinar": "levanta (deitado → em pé)",
+      "abrir": "abre como porta"
+     }
+    ],
+    [
+     "forca",
+     "força (1 a 10)",
+     "num",
+     5
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ],
+    [
+     "texto",
+     "texto (quando não usa a imagem)",
+     "txt",
+     ""
+    ]
+   ],
+   "regra": "Um efeito de chegada por peça. Depois que chegou, fica parado no lugar exato da imagem.",
+   "ajuda": [
+    "Profundidade na rolagem",
+    "A peça marcada chega em 3D quando a pessoa rola a página até ela.",
+    [
+     "Arraste um retângulo em volta do bloco (foto, cartão, seção).",
+     "Escolha como chega: do fundo, levantando ou abrindo como porta.",
+     "Atualizar e rolar a página do site."
+    ],
+    "Fica melhor em páginas compridas. Força 3 a 6 é o suave."
+   ]
+  },
+  "jogo_botao": {
+   "nome": "Botão Jogar",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Botão que começa (e recomeça) o jogo da página: zera os pontos, devolve as vidas e liga o cronômetro.",
+   "icone": "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 9l5 3-5 3z",
+   "campos": [
+    [
+     "texto",
+     "texto",
+     "txt",
+     "Jogar"
+    ],
+    [
+     "de_novo",
+     "texto depois do fim",
+     "txt",
+     "Jogar de novo"
+    ]
+   ],
+   "regra": "Com este botão na página, o jogo só começa quando clicam nele. Sem ele, começa na primeira jogada.",
+   "ajuda": [
+    "Botão Jogar",
+    "Começa e recomeça o jogo da página.",
+    [
+     "Arraste um retângulo onde fica o botão.",
+     "Mude o texto se quiser.",
+     "Atualizar."
+    ],
+    "Use um só por página."
+   ]
+  },
+  "placar": {
+   "nome": "Pontuação",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [
+    "recorde fica no aparelho (localStorage); em aba anônima zera ao fechar"
+   ],
+   "desc": "Mostra os pontos do jogo da página. Toda peça que dá ponto (alvo, arrastar, quiz, roleta, colisão) soma aqui.",
+   "icone": "M4 6h16v12H4zM8 10v4M12 10h3v2h-3v2h3",
+   "campos": [
+    [
+     "rotulo",
+     "nome",
+     "txt",
+     "Pontos"
+    ],
+    [
+     "inicio",
+     "começa com",
+     "num",
+     0
+    ],
+    [
+     "meta",
+     "meta para vencer (0 = sem meta)",
+     "num",
+     0
+    ],
+    [
+     "recorde",
+     "guardar o recorde no aparelho",
+     "chk",
+     true
+    ]
+   ],
+   "regra": "Um placar por página. Com meta, chegar nela termina o jogo com vitória.",
+   "ajuda": [
+    "Pontuação",
+    "O placar do jogo: soma sozinho os pontos das outras peças.",
+    [
+     "Arraste um retângulo onde o número aparece.",
+     "Se quiser, ponha uma meta para vencer.",
+     "Marque as peças que dão ponto (Alvo, Arrastar, Quiz…)."
+    ],
+    "No código do site: CIS_JOGO.pontuar(5) soma 5; CIS_JOGO.estado.pontos lê."
+   ]
+  },
+  "vidas": {
+   "nome": "Vidas",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Mostra as vidas (corações). Armadilhas, erros do quiz e batidas tiram uma; sem vidas o jogo acaba.",
+   "icone": "M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.5 12 20 12 20z",
+   "campos": [
+    [
+     "quantas",
+     "quantas vidas",
+     "num",
+     3
+    ],
+    [
+     "simbolo",
+     "símbolo",
+     "txt",
+     "♥"
+    ],
+    [
+     "fim",
+     "mensagem ao acabar",
+     "txt",
+     "Fim de jogo"
+    ]
+   ],
+   "regra": "Sem a peça Vidas na página, errar só não dá ponto (ninguém perde o jogo por erro).",
+   "ajuda": [
+    "Vidas",
+    "Os corações do jogo.",
+    [
+     "Arraste um retângulo onde ficam os corações.",
+     "Escolha quantas vidas.",
+     "Marque o que tira vida: Alvo com pontos negativos, Quiz, Colisão."
+    ],
+    "No código: CIS_JOGO.perderVida()."
+   ]
+  },
+  "cronometro": {
+   "nome": "Cronômetro",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Relógio do jogo: contagem regressiva (acabou o tempo, acabou o jogo) ou tempo corrido.",
+   "icone": "M12 8v5l3 2M9 3h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",
+   "campos": [
+    [
+     "modo",
+     "conta",
+     "sel",
+     "regressiva",
+     {
+      "regressiva": "para trás (regressiva)",
+      "progressiva": "para a frente"
+     }
+    ],
+    [
+     "tempo",
+     "segundos (regressiva)",
+     "num",
+     30
+    ],
+    [
+     "comeca",
+     "começa",
+     "sel",
+     "acao",
+     {
+      "acao": "na primeira jogada (ou no botão Jogar)",
+      "abrir": "ao abrir a página"
+     }
+    ],
+    [
+     "fim",
+     "mensagem ao acabar",
+     "txt",
+     "Tempo esgotado"
+    ]
+   ],
+   "regra": "Um cronômetro por página. Ele só anda com o jogo rodando.",
+   "ajuda": [
+    "Cronômetro",
+    "O tempo do jogo.",
+    [
+     "Arraste um retângulo onde o tempo aparece.",
+     "Escolha regressiva (30 s) ou tempo corrido.",
+     "Atualizar."
+    ],
+    "Regressiva + Pontuação = jogo de fazer o máximo no tempo."
+   ]
+  },
+  "alvo": {
+   "nome": "Alvo clicável",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O objeto marcado da imagem vira um alvo: clicar nele dá pontos (ou tira, se for armadilha). Pode ficar, sumir e voltar ou pular de lugar.",
+   "icone": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
+   "campos": [
+    [
+     "pontos",
+     "pontos por clique (negativo = armadilha)",
+     "num",
+     1
+    ],
+    [
+     "depois",
+     "depois do clique",
+     "sel",
+     "some_volta",
+     {
+      "fica": "fica no lugar",
+      "some_volta": "some e volta",
+      "pula": "pula para outro lugar",
+      "some": "some de vez"
+     }
+    ],
+    [
+     "tempo_volta",
+     "volta em (s)",
+     "num",
+     1.5
+    ],
+    [
+     "tira_vida",
+     "armadilha tira uma vida",
+     "chk",
+     true
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ],
+    [
+     "texto",
+     "texto (quando não usa a imagem)",
+     "txt",
+     "🎯"
+    ]
+   ],
+   "regra": "Alvo bom = pontos positivos. Armadilha = pontos negativos (e tira vida, se a página tem Vidas).",
+   "ajuda": [
+    "Alvo clicável",
+    "Faz um objeto da imagem valer pontos no clique.",
+    [
+     "Arraste um retângulo em volta do objeto (estrela, moeda, bolinha).",
+     "Ponha quantos pontos vale; negativo vira armadilha.",
+     "Escolha o que acontece depois: fica, some e volta, pula ou some.",
+     "Ponha também a Pontuação na página."
+    ],
+    "Vários alvos iguais: marque cada um. 'Pula' leva o alvo para outro ponto da página a cada clique."
+   ]
+  },
+  "peca_arrastar": {
+   "nome": "Peça de arrastar",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O objeto marcado pode ser arrastado (mouse ou dedo). Solto no ALVO DE SOLTAR do mesmo grupo, encaixa e dá pontos; fora, volta para o lugar.",
+   "icone": "M4 4h7v7H4zM13 16h7M17 13l3 3-3 3",
+   "campos": [
+    [
+     "grupo",
+     "grupo (igual ao do alvo)",
+     "txt",
+     "A"
+    ],
+    [
+     "pontos",
+     "pontos ao encaixar",
+     "num",
+     1
+    ],
+    [
+     "erra_vida",
+     "soltar no alvo errado tira vida",
+     "chk",
+     false
+    ],
+    [
+     "usar_imagem",
+     "usar o desenho da imagem (o pedaço marcado)",
+     "chk",
+     true
+    ],
+    [
+     "texto",
+     "texto (quando não usa a imagem)",
+     "txt",
+     "peça"
+    ]
+   ],
+   "regra": "Peça e alvo se acham pelo GRUPO: mesma letra = par certo. Toda peça precisa de um alvo com a letra dela.",
+   "ajuda": [
+    "Peça de arrastar",
+    "Faz um objeto da imagem ser arrastado até um alvo.",
+    [
+     "Arraste um retângulo em volta do objeto que vai ser arrastado.",
+     "Dê um grupo (ex.: A).",
+     "Com 'Alvo de soltar', marque onde ele encaixa e ponha o mesmo grupo.",
+     "Atualizar e arrastar no site."
+    ],
+    "Encaixou tudo e não tem meta de pontos: o jogo termina com vitória."
+   ]
+  },
+  "zona_soltar": {
+   "nome": "Alvo de soltar",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "O lugar onde a peça de arrastar encaixa. Só aceita peça do mesmo grupo.",
+   "icone": "M4 4h4M10 4h4M16 4h4M4 20h4M10 20h4M16 20h4M4 8v3M4 13v3M20 8v3M20 13v3M12 8v7M9.5 12.5L12 15l2.5-2.5",
+   "campos": [
+    [
+     "grupo",
+     "grupo (igual ao da peça)",
+     "txt",
+     "A"
+    ],
+    [
+     "rotulo",
+     "texto",
+     "txt",
+     "solte aqui"
+    ],
+    [
+     "visivel",
+     "mostrar o contorno",
+     "chk",
+     true
+    ],
+    [
+     "varias",
+     "aceita várias peças",
+     "chk",
+     false
+    ]
+   ],
+   "regra": "Mesmo grupo da peça. Um alvo guarda uma peça só, a não ser que 'aceita várias' esteja marcado.",
+   "ajuda": [
+    "Alvo de soltar",
+    "Onde a peça encaixa.",
+    [
+     "Arraste um retângulo no lugar de encaixe.",
+     "Ponha o mesmo grupo da peça.",
+     "Desmarque 'mostrar o contorno' se o desenho da imagem já mostra o lugar."
+    ],
+    "Dá para ter vários alvos com grupos diferentes (A, B, C)."
+   ]
+  },
+  "colisao": {
+   "nome": "Colisão (pegar e desviar)",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Uma arena no lugar marcado: você move a bolinha (mouse, dedo ou setas); pegar as bolinhas claras dá ponto, bater nas vermelhas tira vida.",
+   "icone": "M7 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM14 9h6v6h-6zM10 11.5h4",
+   "campos": [
+    [
+     "velocidade",
+     "velocidade (1 a 10)",
+     "num",
+     5
+    ],
+    [
+     "bons",
+     "bolinhas boas por segundo",
+     "num",
+     1.2
+    ],
+    [
+     "ruins",
+     "obstáculos por segundo",
+     "num",
+     0.6
+    ],
+    [
+     "pontos",
+     "pontos por bolinha",
+     "num",
+     1
+    ],
+    [
+     "fundo",
+     "escurecer o fundo da arena",
+     "chk",
+     true
+    ]
+   ],
+   "regra": "A batida é pelo círculo de cada peça (colisão simples). Sem Vidas na página, bater tira 2 pontos.",
+   "ajuda": [
+    "Colisão",
+    "Mini jogo de pegar e desviar dentro de uma área.",
+    [
+     "Arraste um retângulo grande onde fica a arena.",
+     "Ajuste a velocidade e quantas bolinhas caem.",
+     "Ponha Pontuação e Vidas na página.",
+     "Atualizar; no site mova o mouse dentro da arena."
+    ],
+    "Velocidade 3 a 5 é confortável. No teclado: setas ou A e D."
+   ]
+  },
+  "quiz": {
+   "nome": "Quiz",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Perguntas de múltipla escolha. Uma por linha: pergunta | resposta certa | errada | errada. A ordem das respostas é embaralhada.",
+   "icone": "M4 5h16v11H9l-5 4zM10 9a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1M12 14h.01",
+   "campos": [
+    [
+     "itens",
+     "perguntas (pergunta | certa | errada | errada)",
+     "area",
+     "Qual planeta é o maior? | Júpiter | Marte | Terra\nQuantos lados tem um cubo? | 6 | 4 | 8"
+    ],
+    [
+     "pontos",
+     "pontos por acerto",
+     "num",
+     10
+    ],
+    [
+     "tira_vida",
+     "erro tira uma vida",
+     "chk",
+     true
+    ]
+   ],
+   "regra": "A PRIMEIRA resposta depois da pergunta é sempre a certa (o site embaralha na hora de mostrar).",
+   "ajuda": [
+    "Quiz",
+    "Perguntas com respostas de clicar.",
+    [
+     "Arraste um retângulo onde fica o quiz.",
+     "Escreva uma pergunta por linha: pergunta | certa | errada | errada.",
+     "Atualizar."
+    ],
+    "Com Pontuação na página os acertos somam; com Vidas, os erros tiram."
+   ]
+  },
+  "roleta": {
+   "nome": "Roleta / sorteio",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Roleta que gira e sorteia uma das fatias. Uma por linha: texto | pontos (os pontos são opcionais).",
+   "icone": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4",
+   "campos": [
+    [
+     "itens",
+     "fatias (texto | pontos)",
+     "area",
+     "10 pontos | 10\n20 pontos | 20\nNada | 0\n50 pontos | 50\nPerde 5 | -5\n5 pontos | 5"
+    ],
+    [
+     "botao",
+     "texto do botão",
+     "txt",
+     "Girar"
+    ],
+    [
+     "tempo",
+     "tempo do giro (s)",
+     "num",
+     4
+    ]
+   ],
+   "regra": "O sorteio é de verdade (todas as fatias têm a mesma chance). O resultado aparece escrito embaixo.",
+   "ajuda": [
+    "Roleta / sorteio",
+    "Uma roleta que gira e escolhe uma fatia.",
+    [
+     "Arraste um retângulo (de preferência quadrado).",
+     "Escreva uma fatia por linha: texto | pontos.",
+     "Atualizar e clicar em Girar."
+    ],
+    "Serve também só para sortear (sem pontos): nomes, prêmios, tarefas. O site solta o acontecimento 'roleta' com o resultado."
+   ]
+  },
+  "barra_jogo_prog": {
+   "nome": "Barra de progresso",
+   "grupo": "jogo",
+   "inicio": {
+    "entrada": "nenhum",
+    "reacao": "nenhuma"
+   },
+   "compat": [],
+   "desc": "Barra que enche com os pontos (até a meta), esvazia com o tempo ou mostra as vidas.",
+   "icone": "M3 10h18v4H3zM3 10h11v4H3z",
+   "campos": [
+    [
+     "de",
+     "acompanha",
+     "sel",
+     "pontos",
+     {
+      "pontos": "os pontos (até a meta)",
+      "tempo": "o tempo",
+      "vidas": "as vidas"
+     }
+    ],
+    [
+     "meta",
+     "meta de pontos",
+     "num",
+     10
+    ],
+    [
+     "rotulo",
+     "texto",
+     "txt",
+     ""
+    ]
+   ],
+   "regra": "Ela só mostra: quem muda o número são as outras peças (Pontuação, Cronômetro, Vidas).",
+   "ajuda": [
+    "Barra de progresso",
+    "Mostra em barra os pontos, o tempo ou as vidas.",
+    [
+     "Arraste um retângulo largo e baixo.",
+     "Escolha o que ela acompanha.",
+     "Atualizar."
+    ],
+    "A barra de nível recortada da imagem é outra coisa: o CIS acha sozinho (CIS_JOGO.barra)."
+   ]
+  }
+ }
+}

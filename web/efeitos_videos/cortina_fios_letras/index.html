@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cortina de fios com letras</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1569445321527704 (site artistico feito com o Cursor).
+     Pedido que aparece no video (instrucao dada a IA): "put an interactive string cloth under the China roof: top row pinned
+     so it hangs, Chinese character grid, mouse brush / drag. Canvas in that centered scene area, under the roof, above the shadow.
+     Base the physics on Liam Egan's CodePen". Stack: index.html + styles.css + script.js.
+     Tecnica: tecido de Verlet. Cada ponto guarda posicao atual e anterior; a gravidade puxa; restricoes de distancia
+     entre vizinhos mantem a malha; a primeira linha fica presa ao telhado; o mouse empurra os pontos perto dele.
+     Em cada no da malha e desenhado um caractere chines (prosperidade, paz, sorte...). -->
+<style>body{margin:0;height:100vh;background:#efe6d6;display:grid;place-items:center;font-family:Georgia,serif;color:#5a2a1a;overflow:hidden}
+.cena{position:relative;width:min(560px,94vw)}canvas{display:block;width:100%}
+.legenda{text-align:center;font-size:13px;letter-spacing:2px;margin-top:6px}</style></head><body>
+<div class="cena"><canvas id="c" width="560" height="620"></canvas><div class="legenda">SPACE BENEATH THE EAVES · passe o mouse ou arraste</div></div>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const COLS = 16, ROWS = 14, ESP = 22, X0 = 280 - (COLS - 1) * ESP / 2, Y0 = 150;
+const chars = "福安吉祥和平寿喜春龍鳳德善美爱乐财运光明月风云山水心道".split("");
+const pts = [], liga = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const x = X0 + c * ESP, y = Y0 + r * ESP; pts.push({ x, y, px: x, py: y, x0: x, preso: r === 0, ch: chars[(r * COLS + c) % chars.length] });
+  if (c) liga.push([r * COLS + c - 1, r * COLS + c]); if (r) liga.push([(r - 1) * COLS + c, r * COLS + c]); }
+const mouse = { x: -999, y: -999, px: -999, py: -999, down: false };
+function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+cv.addEventListener("pointermove", e => { const [x, y] = pos(e); if (mouse.x < -900) { mouse.x = x; mouse.y = y; } [mouse.px, mouse.py] = [mouse.x, mouse.y]; [mouse.x, mouse.y] = [x, y]; });
+cv.addEventListener("pointerleave", () => { mouse.x = mouse.y = mouse.px = mouse.py = -999; });
+cv.addEventListener("pointerdown", () => mouse.down = true); addEventListener("pointerup", () => mouse.down = false);
+function telhado() { ctx.fillStyle = "#8c2f1d"; ctx.beginPath(); ctx.moveTo(60, 140); ctx.quadraticCurveTo(280, 90, 500, 140); ctx.lineTo(470, 120); ctx.quadraticCurveTo(280, 40, 90, 120); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#b8862e"; ctx.fillRect(110, 128, 340, 10); ctx.fillStyle = "#2c3a2f"; ctx.fillRect(150, 60, 260, 10); ctx.fillRect(200, 40, 160, 8); }
+(function loop() {
+  for (const p of pts) { if (p.preso) continue; const vx = (p.x - p.px) * .985, vy = (p.y - p.py) * .985; p.px = p.x; p.py = p.y; p.x += vx + (p.x0 - p.x) * .004; p.y += vy + .35; // leve "memoria" da forma: o tecido volta a se abrir
+    const d = Math.hypot(p.x - mouse.x, p.y - mouse.y); if (d < 45) { const mx = Math.max(-12, Math.min(12, mouse.x - mouse.px)), my = Math.max(-12, Math.min(12, mouse.y - mouse.py)); p.x += mx * .5 * (1 - d / 45); p.y += my * .5 * (1 - d / 45); if (mouse.down) { p.x = mouse.x; p.y = mouse.y; } } }
+  for (let it = 0; it < 6; it++) for (const [a, b] of liga) { const A = pts[a], B = pts[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1, f = (d - ESP) / d / 2;
+    if (!A.preso) { A.x += dx * f; A.y += dy * f; } if (!B.preso) { B.x -= dx * f; B.y -= dy * f; } }
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#0001"; ctx.beginPath(); ctx.ellipse(280, 560, 190, 18, 0, 0, 7); ctx.fill(); // sombra
+  ctx.strokeStyle = "#7a3b2655"; ctx.lineWidth = 1; ctx.beginPath(); for (const [a, b] of liga) if (b - a !== 1) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); } ctx.stroke();
+  ctx.font = "15px 'Microsoft YaHei','SimSun',serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const p of pts) { ctx.fillStyle = p.preso ? "#b8862e" : "#5a2a1a"; ctx.fillText(p.ch, p.x, p.y); }
+  telhado(); requestAnimationFrame(loop);
+})();
+</script></body></html>

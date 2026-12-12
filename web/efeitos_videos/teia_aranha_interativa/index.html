@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Spider Web</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1057190599201382 (Codingsameer, "Interactive Spider Web").
+     Codigo transcrito do video (parte do titulo ondulado, filtro SVG feTurbulence animado):
+       var filter = document.querySelector("#turbulence"); var frames = 0; var rad = Math.PI / 180;
+       function freqAnimation(){ bfx = 0.005; bfy = 0.005; frames += .5;
+         bfx += 0.0025 * Math.cos(frames * rad); bfy += 0.0025 * Math.sin(frames * rad);
+         bf = bfx.toString() + " " + bfy.toString(); filter.setAttributeNS(null, "baseFrequency", bf);
+         window.requestAnimationFrame(freqAnimation); }  window.requestAnimationFrame(freqAnimation);
+     A teia: pontos espalhados; os que ficam perto do cursor ligam-se a ele e entre si com linhas (canvas). -->
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0}
+.titulo{position:fixed;top:38%;width:100%;text-align:center;color:#fff;pointer-events:none;filter:url(#onda)}
+.titulo h1{margin:0;font-size:38px}.titulo p{margin:6px 0 0;color:#aaa;font-size:14px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="onda"><feTurbulence id="turbulence" type="fractalNoise" baseFrequency="0.005 0.005" numOctaves="2" result="ruido"/><feDisplacementMap in="SourceGraphic" in2="ruido" scale="14"/></filter></svg>
+<canvas id="c"></canvas>
+<div class="titulo"><h1>Interactive Spider Web</h1><p>Move your cursor to create an intricate spider web animation.</p></div>
+<script>
+// --- titulo ondulado (codigo do video) ---
+var filter = document.querySelector("#turbulence"), frames = 0, rad = Math.PI / 180, bfx, bfy, bf;
+function freqAnimation() {
+  bfx = 0.005; bfy = 0.005; frames += .5;
+  bfx += 0.0025 * Math.cos(frames * rad); bfy += 0.0025 * Math.sin(frames * rad);
+  bf = bfx.toString() + " " + bfy.toString();
+  filter.setAttributeNS(null, "baseFrequency", bf);
+  window.requestAnimationFrame(freqAnimation);
+}
+window.requestAnimationFrame(freqAnimation);
+// --- teia ---
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let W, H, pts = [], mouse = { x: -999, y: -999 };
+function tamanho() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+  pts = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 })); }
+addEventListener("resize", tamanho); tamanho();
+addEventListener("pointermove", e => { mouse.x = e.clientX * devicePixelRatio; mouse.y = e.clientY * devicePixelRatio; });
+const R = 180 * devicePixelRatio;
+(function loop() {
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, 0, W, H);
+  const perto = [];
+  for (const p of pts) {
+    p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+    const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+    if (d < R) { perto.push(p); p.x += (mouse.x - p.x) * .004; p.y += (mouse.y - p.y) * .004; }
+    ctx.fillStyle = "#fff"; ctx.fillRect(p.x, p.y, 1.6 * devicePixelRatio, 1.6 * devicePixelRatio);
+  }
+  ctx.lineWidth = .6 * devicePixelRatio;
+  for (let i = 0; i < perto.length; i++) {
+    const a = perto[i], da = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+    ctx.strokeStyle = `rgba(255,255,255,${1 - da / R})`; ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(a.x, a.y); ctx.stroke();
+    for (let j = i + 1; j < perto.length; j++) { const b = perto[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < R * .45) { ctx.strokeStyle = `rgba(255,255,255,${.5 - d / (R * .9)})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
+  }
+  requestAnimationFrame(loop);
+})();
+</script></body></html>

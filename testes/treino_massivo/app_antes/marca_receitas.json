@@ -1,0 +1,166 @@
+{
+ "por_situacao": {
+  "forte · textura · grosso": [
+   {
+    "receita": "K:m>C:r>G:m",
+    "media_db": 21.1,
+    "n": 17,
+    "ganho_db": 2.07,
+    "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → tirar a camada (o que ainda sobrou) → grupos de pixels (a marca inteira)"
+   },
+   {
+    "receita": "O:m>C:b>G:m",
+    "media_db": 20.5,
+    "n": 35,
+    "ganho_db": 1.47,
+    "texto": "tons e cores (a marca inteira) → tirar a camada (a borda) → grupos de pixels (a marca inteira)"
+   },
+   {
+    "receita": "G:r>G:r",
+    "media_db": 19.97,
+    "n": 18,
+    "ganho_db": 0.95,
+    "texto": "grupos de pixels (o que ainda sobrou) → grupos de pixels (o que ainda sobrou)"
+   },
+   {
+    "receita": "G:r>O:r",
+    "media_db": 19.86,
+    "n": 18,
+    "ganho_db": 0.84,
+    "texto": "grupos de pixels (o que ainda sobrou) → tons e cores (o que ainda sobrou)"
+   }
+  ],
+  "média · liso · grosso": [
+   {
+    "receita": "K:m>F:o>O:m",
+    "media_db": 26.25,
+    "n": 17,
+    "ganho_db": 0.97,
+    "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → frequências (a parte opaca) → tons e cores (a marca inteira)"
+   }
+  ],
+  "média · textura · grosso": [
+   {
+    "receita": "O:r",
+    "media_db": 21.34,
+    "n": 39,
+    "ganho_db": 1.56,
+    "texto": "tons e cores (o que ainda sobrou)"
+   },
+   {
+    "receita": "C:r",
+    "media_db": 21.18,
+    "n": 25,
+    "ganho_db": 1.39,
+    "texto": "tirar a camada (o que ainda sobrou)"
+   },
+   {
+    "receita": "G:r>G:o",
+    "media_db": 21.14,
+    "n": 25,
+    "ganho_db": 1.35,
+    "texto": "grupos de pixels (o que ainda sobrou) → grupos de pixels (a parte opaca)"
+   },
+   {
+    "receita": "C:r>G:r",
+    "media_db": 21.13,
+    "n": 14,
+    "ganho_db": 1.35,
+    "texto": "tirar a camada (o que ainda sobrou) → grupos de pixels (o que ainda sobrou)"
+   }
+  ],
+  "forte · muita textura · grosso": [
+   {
+    "receita": "O:b",
+    "media_db": 17.34,
+    "n": 82,
+    "ganho_db": 0.57,
+    "texto": "tons e cores (a borda)"
+   },
+   {
+    "receita": "C:b>C:b",
+    "media_db": 17.26,
+    "n": 42,
+    "ganho_db": 0.49,
+    "texto": "tirar a camada (a borda) → tirar a camada (a borda)"
+   },
+   {
+    "receita": "C:b",
+    "media_db": 17.21,
+    "n": 129,
+    "ganho_db": 0.44,
+    "texto": "tirar a camada (a borda)"
+   }
+  ],
+  "fraca · liso · grosso": [
+   {
+    "receita": "K:m>K:r",
+    "media_db": 27.42,
+    "n": 37,
+    "ganho_db": 0.23,
+    "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → carimbo (logo achada; no resto = de novo sobre o resultado) (o que ainda sobrou)"
+   }
+  ]
+ },
+ "geral": [
+  {
+   "receita": "O:r>O:b",
+   "media_db": 18.86,
+   "n": 119,
+   "texto": "tons e cores (o que ainda sobrou) → tons e cores (a borda)",
+   "extracao_boa": 0.362
+  },
+  {
+   "receita": "X:b>O:m",
+   "media_db": 18.83,
+   "n": 240,
+   "texto": "clonagem (a borda) → tons e cores (a marca inteira)",
+   "extracao_boa": 0.323
+  },
+  {
+   "receita": "K:m>O:r",
+   "media_db": 18.78,
+   "n": 240,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira) → tons e cores (o que ainda sobrou)",
+   "extracao_boa": 0.398
+  },
+  {
+   "receita": "K:m",
+   "media_db": 18.75,
+   "n": 359,
+   "texto": "carimbo (logo achada; no resto = de novo sobre o resultado) (a marca inteira)",
+   "extracao_boa": 0.401
+  },
+  {
+   "receita": "O:m",
+   "media_db": 18.74,
+   "n": 360,
+   "texto": "tons e cores (a marca inteira)",
+   "extracao_boa": 0.332
+  },
+  {
+   "receita": "O:r",
+   "media_db": 18.69,
+   "n": 343,
+   "texto": "tons e cores (o que ainda sobrou)",
+   "extracao_boa": 0.399
+  }
+ ],
+ "votos": {
+  "média · textura · grosso": {
+   "O:r>C:r>C:b": {
+    "bom": 1,
+    "ruim": 1
+   }
+  }
+ },
+ "versao": 1,
+ "busca": {
+  "quando": "2026-11-22 15:36",
+  "geracoes": 3,
+  "cenarios": 1050360,
+  "receitas_testadas": 88,
+  "exemplos_juiz": 16658,
+  "segundos": 3647
+ }
+}

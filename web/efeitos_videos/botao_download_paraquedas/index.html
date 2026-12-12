@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download Button - paraquedas</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1025545712625997 (@codewith_muhilan, "Download Button with animated").
+     Trechos transcritos do video: .dl-parachute{width:280px;height:124px} ; .arrow{position:absolute;width:28px;height:32px;left:-80px...}
+     svg .line{stroke:var(--color-line);fill:none} ; opacity:var(--parachute-o) ; transform:scale(var(--parachute-s)) ;
+     .dl-parachute.success{--circle-opacity...; --y:var(--success-y)} ; rotate(180deg).
+     Sequencia: botao redondo com seta -> a seta sobe, abre um paraquedas, desce balancando sobre uma linha que vira
+     barra de progresso (0-100%) -> pousa -> vira um "check" de sucesso. Tudo com variaveis CSS mudadas pelo JS. -->
+<style>
+:root{--bg:#060b16;--c:#38e0ff;--linha:#1f3550}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#0d1b33,var(--bg));font-family:Georgia,serif;color:#cfe8ff}
+h1{position:fixed;top:30px;left:30px;margin:0;font-weight:400;font-size:30px;color:#9fd2ff}h1 small{display:block;font-size:14px;color:#6f8bb0}
+.dl{position:relative;width:280px;height:160px;cursor:pointer;--py:0px;--prog:0;--po:0;--ps:.2;--rot:0deg}
+.botao{position:absolute;left:50%;top:40px;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:3px solid var(--c);display:grid;place-items:center;transition:opacity .3s,transform .3s;box-shadow:0 0 20px #38e0ff44}
+.dl.ativo .botao{opacity:0;transform:scale(.6)}
+.seta{position:absolute;left:50%;top:52px;width:28px;margin-left:-14px;transform:translateY(var(--py)) rotate(var(--rot));transition:transform .25s}
+.seta svg{display:block;overflow:visible}
+.para{opacity:var(--po);transform:scale(var(--ps));transform-origin:50% 100%;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.linha{position:absolute;left:0;right:0;top:128px;height:3px;background:var(--linha);border-radius:2px;opacity:0;transition:opacity .3s}
+.linha i{display:block;height:100%;width:calc(var(--prog)*1%);background:var(--c);box-shadow:0 0 10px var(--c);border-radius:2px}
+.dl.ativo .linha{opacity:1}
+.pct{position:absolute;top:140px;width:100%;text-align:center;font:12px system-ui;color:#8fb5d8;opacity:0}.dl.ativo .pct{opacity:1}
+.ok{position:absolute;left:50%;top:84px;margin-left:-22px;opacity:0;transform:scale(.4);transition:all .4s cubic-bezier(.3,1.7,.5,1)}
+.dl.success .ok{opacity:1;transform:scale(1)}.dl.success .seta{opacity:0}
+.dl.success .pct::after{content:" — Complete"}
+</style></head><body>
+<h1>Download Button<small>with animated parachute</small></h1>
+<div class="dl" id="dl" title="clique para baixar">
+ <div class="botao"></div>
+ <div class="seta"><svg width="28" height="60" viewBox="0 -30 28 60">
+  <g class="para"><path d="M-6 -6 Q14 -40 34 -6 Z" fill="#38e0ff33" stroke="#38e0ff" stroke-width="2"/><path d="M-6 -6 L10 16 M34 -6 L18 16 M14 -22 L14 16" stroke="#38e0ff" stroke-width="1.2"/></g>
+  <path d="M14 4 V26 M6 18 L14 26 L22 18" stroke="#38e0ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="linha"><i></i></div><div class="pct" id="pct">0%</div>
+ <svg class="ok" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#38e0ff" stroke-width="3"/><path d="M13 23 L19 29 L31 16" fill="none" stroke="#38e0ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<script>
+const dl = document.getElementById("dl"), pct = document.getElementById("pct"); let rodando = false;
+const set = (k, v) => dl.style.setProperty(k, v);
+dl.addEventListener("click", () => {
+  if (rodando) return; rodando = true;
+  dl.classList.remove("success"); dl.classList.add("ativo");
+  set("--py", "-40px"); set("--po", 1); set("--ps", 1);
+  let p = 0, t0 = performance.now();
+  (function quadro(t) {
+    const s = (t - t0) / 1000; p = Math.min(100, s * 28);
+    set("--prog", p); pct.textContent = Math.round(p) + "%";
+    set("--py", (-40 + p * 0.62) + "px");                 // desce ate a linha
+    set("--rot", (Math.sin(s * 3) * 9 * (1 - p / 100)) + "deg"); // balanca ao vento
+    if (p < 100) requestAnimationFrame(quadro);
+    else { set("--po", 0); set("--ps", .2); setTimeout(() => { dl.classList.add("success"); rodando = false; }, 350); }
+  })(t0);
+});
+</script></body></html>

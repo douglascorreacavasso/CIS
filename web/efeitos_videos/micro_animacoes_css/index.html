@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microanimações CSS</title>
+<!-- Reproducao feita por Claude (15/11/2026) de 5 videos curtos de microanimacao, juntos numa pagina:
+     A) 1876098359755985 "Animated Favorite Button" (code_wars_official): botao "Favorite" cuja estrela pula, gira e
+        fica amarela; CSS transcrito: .favorite-button{-webkit-tap-highlight-color:transparent;-webkit-appearance:none;
+        border:none;background:none;display:flex;width:50%;min-width:125px;padding:12px 24px 12px 16px}
+     B) 2000043447335507 (Code with Nazia): cadastro em "pilula": icone de pessoa -> nome -> e-mail -> senha, um passo por vez.
+     C) 2058619297952181 (@codewith_muhilan): "CSS Animations" — quadrados com @keyframes bounce, rotate, pulse, shake, flip.
+     D) 1082848954264723 (serie "CSS animation"): elemento estatico ganha vida com transition cubic-bezier(0.1, 0.7, 1.2, 1).
+     E) 1472086931430499 "Animated Birthday Cake": camadas do bolo caem uma a uma, a vela aparece e acende
+        (CSS transcrito: .cake{background:...;border-radius:10px;position:absolute} .velas{width:5px;height:35px;
+        transform:translateY(-300px);backface-visibility:hidden;animation:in 500ms 6s ease-out forwards}).
+     F) 4036843176643283 "CSS Transition Property With & Without": .square-1:hover{border-radius:50%} x .square-2{transition:all 2s ease-in-out}.
+     G) 601532846317817 "All filters in css": blur(5px), brightness(0.5), grayscale(100%), hue-rotate(90deg), contrast(200%), invert(75%), opacity(35%).
+     H) 603692842103149: background-attachment: fixed x scroll (parallax so com CSS).
+     I) 687611657414031 "Sparkle Button" (@codewith_muhilan): faiscas que saltam do botao no hover.
+     J) 653042044248049 "Cyberspace Portal": o brilho segue o mouse (const x = event.clientX; const y = event.clientY; setGlowPosition, transcrito). -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1220;color:#e6e8f0;font-family:system-ui,sans-serif;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;padding:16px}
+section{background:#171b2e;border:1px solid #262c48;border-radius:12px;padding:16px;min-height:230px;position:relative;overflow:hidden}
+h2{margin:0 0 12px;font-size:14px;color:#8fa3ff}
+/* A */
+.favorite-button{-webkit-tap-highlight-color:transparent;-webkit-appearance:none;border:none;background:#fff;color:#111;display:flex;align-items:center;gap:10px;width:50%;min-width:125px;padding:12px 24px 12px 16px;border-radius:10px;cursor:pointer;font-weight:600;margin:30px auto}
+.favorite-button .estrela{width:20px;height:20px;fill:#c9cdd8;transition:fill .3s}
+.favorite-button.on .estrela{fill:#ffc531;animation:pulo .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pulo{0%{transform:translateY(0) rotate(0) scale(1)}40%{transform:translateY(-26px) rotate(200deg) scale(1.3)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
+/* B */
+.pilula{display:flex;align-items:center;gap:10px;width:250px;margin:40px auto;padding:8px 8px 8px 14px;border:2px solid #444a66;border-radius:30px;background:#0f1220;transition:width .4s}
+.pilula input{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:#fff;outline:none;padding:4px;transition:border-color .3s}.pilula input:focus{border-color:#8fa3ff}
+.pilula button{width:30px;height:30px;border-radius:50%;border:1px solid #555;background:none;color:#fff;cursor:pointer}.passo{text-align:center;font-size:12px;color:#8890b0}
+/* C */
+.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}.q{width:40px;height:40px;background:#19e3d8;border-radius:6px;box-shadow:0 0 14px #19e3d880;margin:auto}
+.bounce{animation:bounce 1s infinite}.rotate{animation:rotate 2s linear infinite}.pulse{animation:pulse 1.2s infinite}.shake{animation:shake .5s infinite}.flip{animation:flip 1.6s infinite}
+@keyframes bounce{50%{transform:translateY(-22px)}}@keyframes rotate{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(.7);opacity:.6}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes flip{50%{transform:rotateY(180deg)}}
+.rot{font-size:10px;color:#8890b0;text-align:center;margin-top:6px}
+/* D */
+.trilha{height:50px;margin:40px 0 10px;position:relative;border-bottom:1px dashed #333}.bola{position:absolute;left:0;top:5px;width:40px;height:40px;border-radius:50%;background:#ff6b8b;transition:left 1.2s cubic-bezier(0.1,0.7,1.2,1)}
+section:hover .bola,.bola.ida{left:calc(100% - 40px)}
+/* E */
+.mesa{position:absolute;left:0;right:0;bottom:0;height:150px;background:#f6a5b5}
+.cake{position:absolute;left:50%;width:150px;height:28px;margin-left:-75px;border-radius:10px;background:#7a4a3a;border-top:8px solid #f8efe6;transform:translateY(-300px);animation:cai .5s ease-out forwards}
+.c1{bottom:60px;animation-delay:.3s}.c2{bottom:88px;width:130px;margin-left:-65px;animation-delay:1s}.c3{bottom:116px;width:110px;margin-left:-55px;animation-delay:1.7s}
+.velas{position:absolute;left:50%;bottom:144px;width:5px;height:35px;margin-left:-2px;background:#fff;transform:translateY(-300px);backface-visibility:hidden;animation:cai .5s 2.4s ease-out forwards}
+.chama{position:absolute;left:50%;bottom:180px;width:12px;height:18px;margin-left:-6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(#fff6a0,#ff9a1a);opacity:0;animation:acende .4s 3s forwards,treme .3s 3.4s infinite alternate}
+@keyframes cai{to{transform:translateY(0)}}@keyframes acende{to{opacity:1}}@keyframes treme{to{transform:scaleY(1.15) rotate(3deg)}}
+.parabens{position:absolute;bottom:18px;width:100%;left:0;text-align:center;color:#7a2a3a;font-style:italic;opacity:0;animation:acende .6s 3.4s forwards}
+
+/* F */ .duo{display:flex;gap:30px;justify-content:center;margin-top:20px}.sq{width:80px;height:80px;background:#d0105a}.sq-2{transition:all 2s ease-in-out}.sq:hover,.duo.auto .sq{border-radius:50%}.leg{font:11px Georgia;color:#aab;text-align:center;margin-top:6px}
+/* G */ .filtros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.filtros div{height:56px;border-radius:6px;background:linear-gradient(135deg,#ff7a59,#ffd23f 50%,#2ec4b6);font-size:9px;display:flex;align-items:flex-end;justify-content:center;color:#fff;text-shadow:0 1px 2px #000}
+/* H */ .paral{height:150px;overflow:auto;border-radius:8px}.paral .faixa{height:120px;background:repeating-linear-gradient(45deg,#2b3a7a 0 20px,#1b2550 20px 40px);background-attachment:fixed;display:grid;place-items:center;font-weight:700}.paral .meio{height:90px;background:#171b2e;display:grid;place-items:center;font-size:12px;color:#8890b0}
+/* I */ .spk{position:relative;display:block;margin:50px auto;padding:12px 26px;border-radius:30px;border:0;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:700;cursor:pointer}.spk i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none;animation:faisca .8s ease-out forwards}
+@keyframes faisca{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+/* J */ .portal{height:170px;border-radius:12px;background:#05060f;position:relative;overflow:hidden;--gx:50%;--gy:50%}.portal::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx) var(--gy),#00f0ff66,transparent 40%),radial-gradient(circle at calc(100% - var(--gx)) calc(100% - var(--gy)),#ff00e544,transparent 45%)}
+.portal span{position:absolute;inset:0;display:grid;place-items:center;letter-spacing:6px;font-weight:700;color:#bff}
+</style></head><body>
+<section><h2>A · Animated Favorite Button</h2><button class="favorite-button" id="fav"><svg class="estrela" viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.4L12 17.8 5.4 21.8l1.8-7.4L1.5 9.5 9 8.9z"/></svg>Favorite</button></section>
+<section><h2>B · Cadastro em pílula</h2><div class="pilula"><span id="ico">👤</span><input id="campo" placeholder="Name"><button id="prox">›</button></div><div class="passo" id="passo">passo 1 de 3</div></section>
+<section><h2>C · CSS Animations (@keyframes)</h2><div class="grade"><div><div class="q bounce"></div><div class="rot">bounce</div></div><div><div class="q rotate"></div><div class="rot">rotate</div></div><div><div class="q pulse"></div><div class="rot">pulse</div></div><div><div class="q shake"></div><div class="rot">shake</div></div><div><div class="q flip"></div><div class="rot">flip</div></div></div></section>
+<section id="secD"><h2>D · cubic-bezier(0.1, 0.7, 1.2, 1) (passa do ponto e volta)</h2><div class="trilha"><div class="bola" id="bola"></div></div><div class="rot">passe o mouse ou espere</div></section>
+<section style="background:#fbd3db"><h2 style="color:#7a2a3a">E · Animated Birthday Cake</h2><div class="mesa"></div><div class="cake c1"></div><div class="cake c2"></div><div class="cake c3"></div><div class="velas"></div><div class="chama"></div><div class="parabens">happy birthday!</div></section>
+<script>
+const fav = document.getElementById("fav"); fav.onclick = () => { fav.classList.remove("on"); void fav.offsetWidth; fav.classList.toggle("on", !fav.dataset.on); fav.dataset.on = fav.dataset.on ? "" : "1"; };
+const passos = [["👤", "Name", "text"], ["✉️", "Email", "email"], ["🔒", "Password", "password"]]; let p = 0;
+const campo = document.getElementById("campo"), ico = document.getElementById("ico");
+document.getElementById("prox").onclick = () => { if (!campo.value) { campo.focus(); return; } p++;
+  if (p >= passos.length) { document.getElementById("passo").textContent = "cadastro concluído ✓"; campo.disabled = true; return; }
+  const [i, ph, tp] = passos[p]; ico.textContent = i; campo.value = ""; campo.placeholder = ph; campo.type = tp; campo.focus(); document.getElementById("passo").textContent = `passo ${p + 1} de 3`; };
+setInterval(() => document.getElementById("bola").classList.toggle("ida"), 1800);
+</script><section><h2>F · transition: com e sem</h2><div class="duo" id="duo"><div><div class="sq"></div><div class="leg">Without Transition</div></div><div><div class="sq sq-2"></div><div class="leg">With Transition</div></div></div></section>
+<section><h2>G · Todos os filtros CSS</h2><div class="filtros"><div style="filter:blur(2px)">blur</div><div style="filter:brightness(.5)">brightness</div><div style="filter:grayscale(100%)">grayscale</div><div style="filter:hue-rotate(90deg)">hue-rotate</div><div style="filter:contrast(200%)">contrast</div><div style="filter:invert(75%)">invert</div><div style="filter:opacity(35%)">opacity</div><div style="filter:sepia(1)">sepia</div></div></section>
+<section><h2>H · background-attachment: fixed (role a caixa)</h2><div class="paral"><div class="faixa">FIXED</div><div class="meio">conteúdo rola por cima</div><div class="faixa">FIXED</div><div class="meio">fim</div></div></section>
+<section><h2>I · Sparkle Button</h2><button class="spk" id="spk">✨ Hover me</button></section>
+<section><h2>J · Cyberspace Portal (brilho segue o mouse)</h2><div class="portal" id="portal"><span>CYBERSPACE</span></div></section>
+<script>
+setInterval(() => document.getElementById("duo").classList.toggle("auto"), 2500);
+const spk = document.getElementById("spk"); let fz = 0;
+spk.addEventListener("pointermove", e => { if (++fz % 3) return; const r = spk.getBoundingClientRect(), i = document.createElement("i");
+  i.style.left = (e.clientX - r.left) + "px"; i.style.top = (e.clientY - r.top) + "px"; i.style.setProperty("--dx", (Math.random() - .5) * 80 + "px"); i.style.setProperty("--dy", (Math.random() - .8) * 70 + "px");
+  spk.appendChild(i); setTimeout(() => i.remove(), 800); });
+const portal = document.getElementById("portal");
+function setGlowPosition(x, y) { const r = portal.getBoundingClientRect(); portal.style.setProperty("--gx", ((x - r.left) / r.width * 100) + "%"); portal.style.setProperty("--gy", ((y - r.top) / r.height * 100) + "%"); }
+portal.addEventListener("pointermove", event => { const x = event.clientX; const y = event.clientY; setGlowPosition(x, y); });
+</script>
+</body></html>

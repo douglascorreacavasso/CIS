@@ -1,0 +1,45 @@
+{
+ "rodada": 3,
+ "cenarios": 5000,
+ "debate": 5000,
+ "segundos": 689,
+ "resumo": {
+  "A1": {
+   "total": 2020,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.002
+  },
+  "A2": {
+   "total": 2020,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.391,
+   "ligou_linhas": 245
+  },
+  "A3": {
+   "total": 2020,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.829
+  },
+  "A4": {
+   "total": 1980,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.009
+  },
+  "A5": {
+   "total": 1960,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.1,
+   "conhecido_marcado_desconhecido": 19
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "nome": "purpurina",
+ "titulo": "Purpurina e linhas brancas",
+ "fitas": [
+  {
+   "arq": "fita_0.png",
+   "comprimento": 181,
+   "largura": 61,
+   "angulo": -142.3
+  },
+  {
+   "arq": "fita_1.png",
+   "comprimento": 440,
+   "largura": 57,
+   "angulo": -179.6
+  },
+  {
+   "arq": "fita_2.png",
+   "comprimento": 275,
+   "largura": 57,
+   "angulo": -43.6
+  },
+  {
+   "arq": "fita_3.png",
+   "comprimento": 362,
+   "largura": 37,
+   "angulo": 1.2
+  },
+  {
+   "arq": "fita_4.png",
+   "comprimento": 282,
+   "largura": 49,
+   "angulo": -128.7
+  },
+  {
+   "arq": "fita_5.png",
+   "comprimento": 332,
+   "largura": 37,
+   "angulo": 179.0
+  },
+  {
+   "arq": "fita_6.png",
+   "comprimento": 156,
+   "largura": 53,
+   "angulo": -45.8
+  },
+  {
+   "arq": "fita_7.png",
+   "comprimento": 162,
+   "largura": 51,
+   "angulo": -49.7
+  }
+ ],
+ "largura_ref": 1672,
+ "saturacao": 177.9,
+ "matizes": [
+  13,
+  40,
+  156
+ ],
+ "quantas": 8,
+ "area": 0.1353
+}

@@ -1,0 +1,1094 @@
+{
+ "versao": "tipos_site 1.0 (27/11/2026)",
+ "pesos_extra": {
+  "portfolio": {
+   "_correcoes": 3
+  },
+  "restaurante": {
+   "_correcoes": 1
+  },
+  "loja": {
+   "_correcoes": 2
+  },
+  "servico": {
+   "_correcoes": 1
+  }
+ },
+ "proibicoes": [],
+ "faltou": [
+  {
+   "tipo_site": "simples",
+   "efeito": "destaque_botao",
+   "n": 40,
+   "exemplos": [
+    "botao landing page ",
+    "botao watch demo",
+    "botao",
+    "botao",
+    "botao ",
+    "botao",
+    "botao",
+    "cada desneho era um botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "area cheia de botçoes ",
+    "dois botoa seprados ",
+    "varios botaos",
+    "4 boteos que faltou",
+    "area de texto e botao ",
+    "botao",
+    "botao",
+    "botao",
+    "botao ",
+    "botao",
+    "botao",
+    "cada desneho era um botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "area cheia de botçoes ",
+    "dois botoa seprados ",
+    "varios botaos",
+    "4 boteos que faltou",
+    "area de texto e botao ",
+    "botao"
+   ]
+  },
+  {
+   "tipo_site": "simples",
+   "efeito": "respirar",
+   "n": 3,
+   "exemplos": [
+    "item que poe ser animado leve movimento ",
+    "uma animaçõa de movimento aki seria bom ",
+    "faltou animação de moviento aki t e luz "
+   ]
+  },
+  {
+   "tipo_site": "landing",
+   "efeito": "destaque_botao",
+   "n": 22,
+   "exemplos": [
+    "botao create account",
+    "botao para deixar senha vizivel ou invizivel ",
+    "varios botçes cada palavra é um  botao  dest epadroa de site ",
+    "4 botores aki ",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "area clicavel e dentor dela paavras com ink portoa botoes ! ",
+    "area clicavel e dentor dela paavras com ink portoa botoes ! ",
+    "area clicavel e dentor dela paavras com ink portoa botoes ! ",
+    "varios botçes cada palavra é um  botao  dest epadroa de site ",
+    "4 botores aki ",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "area clicavel e dentor dela paavras com ink portoa botoes ! ",
+    "area clicavel e dentor dela paavras com ink portoa botoes ! ",
+    "area clicavel e dentor dela paavras com ink portoa botoes ! "
+   ]
+  },
+  {
+   "tipo_site": "landing",
+   "efeito": "respirar",
+   "n": 1,
+   "exemplos": [
+    "poderia ter aplciaod efeito leve de movimento seria algo criativo "
+   ]
+  },
+  {
+   "tipo_site": "loja",
+   "efeito": "destaque_botao",
+   "n": 22,
+   "exemplos": [
+    "botao para o carrinho de compras",
+    "botao solutions",
+    "botoa watch demo",
+    "botao",
+    "botao",
+    "botao",
+    "botoa reserve a teble ",
+    "botao ",
+    "faltou botoa especifico de coraçao ",
+    "faltou botoa especifico de coraçao ",
+    "faltou botoa especifico de coraçao ",
+    "faltou botoa especifico de lupa",
+    "botao",
+    "botao",
+    "varios botoa ignorados em imagem e texto ",
+    "faltou botoa especifico de coraçao ",
+    "faltou botoa especifico de coraçao ",
+    "faltou botoa especifico de coraçao ",
+    "faltou botoa especifico de lupa",
+    "botao",
+    "botao",
+    "varios botoa ignorados em imagem e texto "
+   ]
+  },
+  {
+   "tipo_site": "loja",
+   "efeito": "outro",
+   "n": 6,
+   "exemplos": [
+    "get started",
+    "item do cardapio ",
+    "item do cardapio ",
+    "item do cardapio ",
+    "area de link para produto ignorado !  cad aimages nest epadroa é area d eprocuro",
+    "area de link para produto ignorado !  cad aimages nest epadroa é area d eprocuro"
+   ]
+  },
+  {
+   "tipo_site": "loja",
+   "efeito": "respirar",
+   "n": 1,
+   "exemplos": [
+    "poderia ter feito uma animação aki "
+   ]
+  },
+  {
+   "tipo_site": "arte",
+   "efeito": "destaque_botao",
+   "n": 47,
+   "exemplos": [
+    "foto botoa que expande esta foto",
+    "botao carrinho",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao proximo do carrosel",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "area toda como botao  + efeito com seta sobre ",
+    "area toda como botao  + efeito com seta sobre ",
+    "area toda como botao  + efeito com seta sobre ",
+    "botao",
+    "botao para acessar item botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao carrinho",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "botao proximo do carrosel",
+    "botao",
+    "botao",
+    "botao",
+    "botao",
+    "area toda como botao  + efeito com seta sobre ",
+    "area toda como botao  + efeito com seta sobre ",
+    "area toda como botao  + efeito com seta sobre ",
+    "botao",
+    "botao para acessar item botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item ",
+    "botao para acessar item "
+   ]
+  },
+  {
+   "tipo_site": "portfolio",
+   "efeito": "destaque_botao",
+   "n": 8,
+   "exemplos": [
+    "botao foto",
+    "botao foto",
+    "botao foto",
+    "botao porxima foto",
+    "botao foto",
+    "botao foto",
+    "botao foto",
+    "botao porxima foto"
+   ]
+  },
+  {
+   "tipo_site": "arte",
+   "efeito": "outro",
+   "n": 8,
+   "exemplos": [
+    "faltou efeito de luz ",
+    "list de favoritos ",
+    "lista por ano ",
+    "cada letra é um  item para um alista da mesma letra e a primeiroa é a  lista com",
+    "faltou efeito de luz ",
+    "list de favoritos ",
+    "lista por ano ",
+    "cada letra é um  item para um alista da mesma letra e a primeiroa é a  lista com"
+   ]
+  },
+  {
+   "tipo_site": "arte",
+   "efeito": "respirar",
+   "n": 2,
+   "exemplos": [
+    "faltou animação em celular ",
+    "faltou animação em celular "
+   ]
+  },
+  {
+   "tipo_site": "simples",
+   "efeito": "outro",
+   "n": 17,
+   "exemplos": [
+    "text box emailarea nome",
+    "text box ",
+    "lista de itens gerados",
+    "area de texto",
+    "lista items check box ",
+    "area clicavel",
+    "cada u m é clicavel ",
+    "faltou efeito aki",
+    "campo de nome",
+    "campo para email",
+    "text box emailarea nome",
+    "text box ",
+    "lista de itens gerados",
+    "area de texto",
+    "lista items check box ",
+    "area clicavel",
+    "cada u m é clicavel "
+   ]
+  },
+  {
+   "tipo_site": "painel",
+   "efeito": "destaque_botao",
+   "n": 8,
+   "exemplos": [
+    "botao",
+    "botao",
+    "2 botões aki ",
+    "neste padrao cada palavra ou conjunto era um botoao ",
+    "botao",
+    "botao",
+    "2 botões aki ",
+    "neste padrao cada palavra ou conjunto era um botoao "
+   ]
+  },
+  {
+   "tipo_site": "painel",
+   "efeito": "outro",
+   "n": 16,
+   "exemplos": [
+    "formulario de seletor de cores ",
+    "formulario de configuralçoes na pagia vira exmeplo para o triangulo ppr exemplos",
+    "check box ",
+    "check box ",
+    "check box ",
+    "textt box",
+    "area text",
+    "list text",
+    "formulario de seletor de cores ",
+    "formulario de configuralçoes na pagia vira exmeplo para o triangulo ppr exemplos",
+    "check box ",
+    "check box ",
+    "check box ",
+    "textt box",
+    "area text",
+    "list text"
+   ]
+  }
+ ],
+ "tipos_novos": {
+  "grupo_auto_1": {
+   "nome": "grupo automático 1 (sem nome: diga o tipo na descrição do site)",
+   "sites": [
+    "20261116_101549_site_Area17",
+    "20261116_101906_site_DN_Production",
+    "20261116_103613_site_Onlines",
+    "20261116_103945_site_Upperquad",
+    "20261116_104113_site_Ustwo",
+    "20261116_114404_site_Grilli_Type",
+    "20261116_115934_site_CodeSandbox",
+    "20261116_120053_site_Motion",
+    "20261116_121921_site_HTML_Review",
+    "20261116_122816_site_Brilliant",
+    "20261116_125828_site_Isopolis_SF",
+    "20261116_130815_site_Bruno_Simon",
+    "20261116_132237_site_Julian_Shapiro"
+   ],
+   "centro": {
+    "telas": 4.975,
+    "botoes": 17.154,
+    "imagens": 6.77,
+    "campos": 0.0,
+    "palavras": 129.77,
+    "esferas": 0.077,
+    "area_imagens": 0.285
+   },
+   "palavras": [],
+   "parecido_com": "indefinido",
+   "criado": "2026-11-27",
+   "origem": "CIS agrupou 13 sites que não cabiam em nenhum tipo"
+  },
+  "grupo_auto_2": {
+   "nome": "grupo automático 2 (sem nome: diga o tipo na descrição do site)",
+   "sites": [
+    "20261116_120002_site_GSAP_gallery",
+    "20261116_120026_site_Galeria_infinita_GSAP",
+    "20261116_121737_site_Emerging_Patterns",
+    "20261116_122423_site_Ordinary_Abundance",
+    "20261116_125945_site_RIP",
+    "20261116_131623_site_Sandspiel",
+    "20261116_132150_site_Emil_Kowalski",
+    "20261116_132210_site_Jhey_Tompkins"
+   ],
+   "centro": {
+    "telas": 3.784,
+    "botoes": 17.625,
+    "imagens": 0.125,
+    "campos": 0.0,
+    "palavras": 124.375,
+    "esferas": 0.0,
+    "area_imagens": 0.003
+   },
+   "palavras": [],
+   "parecido_com": "indefinido",
+   "criado": "2026-11-27",
+   "origem": "CIS agrupou 8 sites que não cabiam em nenhum tipo"
+  },
+  "grupo_auto_3": {
+   "nome": "grupo automático 3 (sem nome: diga o tipo na descrição do site)",
+   "sites": [
+    "20261124_132604_v7_Copy_3_of_Imagem_do_ChatGPT_11_de_nov",
+    "20261124_134421_v7_RECORTE_SITE_20_03",
+    "20261124_135714_v7_RECORTE_SITE_18_05",
+    "20261124_141933_v7_RECORTE_SITE_04_09",
+    "20261124_142118_v7_RECORTE_SITE_09_09",
+    "20261116_130518_site_Tiny_Valencia",
+    "20261116_133728_site_Shader_Lab"
+   ],
+   "centro": {
+    "telas": 1.257,
+    "botoes": 19.429,
+    "imagens": 0.143,
+    "campos": 0.857,
+    "palavras": 45.857,
+    "esferas": 2.143,
+    "area_imagens": 0.0
+   },
+   "palavras": [],
+   "parecido_com": "indefinido",
+   "criado": "2026-11-27",
+   "origem": "CIS agrupou 7 sites que não cabiam em nenhum tipo"
+  },
+  "grupo_auto_4": {
+   "nome": "grupo automático 4 (sem nome: diga o tipo na descrição do site)",
+   "sites": [
+    "20261124_124520_v7_RECORTE_SITE_11_01",
+    "20261124_133840_v7_RECORTE_SITE_03_03",
+    "20261124_134655_v7_RECORTE_SITE_09_04",
+    "20261116_120453_site_ASM_Bots",
+    "20261116_131324_site_Radio_Garden"
+   ],
+   "centro": {
+    "telas": 1.98,
+    "botoes": 24.0,
+    "imagens": 1.2,
+    "campos": 0.0,
+    "palavras": 76.2,
+    "esferas": 1.4,
+    "area_imagens": 0.421
+   },
+   "palavras": [],
+   "parecido_com": "indefinido",
+   "criado": "2026-11-27",
+   "origem": "CIS agrupou 5 sites que não cabiam em nenhum tipo"
+  },
+  "cadastro_emao": {
+   "nome": "cadastro emao",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "simples",
+   "criado": "2026-11-30"
+  },
+  "cadastro_e_mail": {
+   "nome": "cadastro e-mail",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "cadastro_emao",
+   "criado": "2026-11-30"
+  },
+  "cadastro_e_mail_z": {
+   "nome": "cadastro e-mail  Z",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "cadastro_emao",
+   "criado": "2026-11-30"
+  },
+  "cadastro_e_mail_e": {
+   "nome": "cadastro e-mail  e",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "cadastro_emao",
+   "criado": "2026-11-30"
+  },
+  "cadastro_e_mail_e_desmos": {
+   "nome": "cadastro e-mail  e  desmos",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "cadastro_emao",
+   "criado": "2026-11-30"
+  },
+  "cadastro_e_mail_e_desmostrati": {
+   "nome": "cadastro e-mail  e  desmostrati",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "cadastro_emao",
+   "criado": "2026-11-30"
+  },
+  "cadastro_e_mail_e_desmostrativo_de_livro": {
+   "nome": "cadastro e-mail  e  desmostrativo de livro novo",
+   "sites": [
+    "20261128_035319_v8_RECORTE_SITE_09_01"
+   ],
+   "centro": {
+    "telas": 1.36,
+    "botoes": 6.0,
+    "imagens": 2.0,
+    "campos": 2.0,
+    "palavras": 77.0,
+    "esferas": 0.0,
+    "area_imagens": 0.091
+   },
+   "palavras": [],
+   "parecido_com": "cadastro_emao",
+   "criado": "2026-11-30"
+  },
+  "site_comple": {
+   "nome": "site comple",
+   "sites": [
+    "20261128_035523_v8_RECORTE_SITE_14_01"
+   ],
+   "centro": {
+    "telas": 0.9,
+    "botoes": 19.0,
+    "imagens": 3.0,
+    "campos": 1.0,
+    "palavras": 66.0,
+    "esferas": 0.0,
+    "area_imagens": 0.305
+   },
+   "palavras": [],
+   "parecido_com": "loja",
+   "criado": "2026-11-30"
+  },
+  "site_compras": {
+   "nome": "site compras",
+   "sites": [
+    "20261128_035523_v8_RECORTE_SITE_14_01"
+   ],
+   "centro": {
+    "telas": 0.9,
+    "botoes": 19.0,
+    "imagens": 3.0,
+    "campos": 1.0,
+    "palavras": 66.0,
+    "esferas": 0.0,
+    "area_imagens": 0.305
+   },
+   "palavras": [],
+   "parecido_com": "loja",
+   "criado": "2026-11-30"
+  }
+ },
+ "descricoes": {
+  "20261128_035216_v8_RECORTE_SITE_06_01": {
+   "texto": "galeria de fotos",
+   "tipo_cis": "simples",
+   "quando": "2026-11-30 13:41:15"
+  },
+  "20261128_035239_v8_RECORTE_SITE_07_01": {
+   "texto": "cardapio restaurante",
+   "tipo_cis": "loja",
+   "quando": "2026-11-30 13:43:05"
+  },
+  "20261128_035300_v8_RECORTE_SITE_08_01": {
+   "texto": "loja online",
+   "tipo_cis": "loja",
+   "quando": "2026-11-30 13:44:06"
+  },
+  "20261128_035319_v8_RECORTE_SITE_09_01": {
+   "texto": "cadastro e-mail  e  desmostrativo de livro novo",
+   "tipo_cis": "cadastro_emao",
+   "quando": "2026-11-30 13:51:55"
+  },
+  "20261128_035337_v8_RECORTE_SITE_10_01": {
+   "texto": "loja produtos",
+   "tipo_cis": "cadastro_emao",
+   "quando": "2026-11-30 13:52:49"
+  },
+  "20261128_035354_v8_RECORTE_SITE_11_01": {
+   "texto": "site serviços",
+   "tipo_cis": "grupo_auto_4",
+   "quando": "2026-11-30 13:54:17"
+  },
+  "20261128_035422_v8_RECORTE_SITE_12_01": {
+   "texto": "loja gamer",
+   "tipo_cis": "loja",
+   "quando": "2026-11-30 13:56:42"
+  },
+  "20261128_035453_v8_RECORTE_SITE_13_01": {
+   "texto": "galeria de fotos",
+   "tipo_cis": "portfolio",
+   "quando": "2026-11-30 13:59:52"
+  },
+  "20261128_035523_v8_RECORTE_SITE_14_01": {
+   "texto": "site compras",
+   "tipo_cis": "loja",
+   "quando": "2026-11-30 14:02:34"
+  },
+  "20261128_035541_v8_RECORTE_SITE_15_01": {
+   "texto": "apresentação de produto",
+   "tipo_cis": "portfolio",
+   "quando": "2026-11-30 14:05:50"
+  }
+ },
+ "_semeado": [
+  [
+   "20261124_124052_v7_RECORTE_SITE_01_01",
+   "[0.0751, 0.7568, 0.4, 0.1285]"
+  ],
+  [
+   "20261124_124052_v7_RECORTE_SITE_01_01",
+   "[0.2485, 0.9424, 0.5772, 0.0498]"
+  ],
+  [
+   "20261124_124052_v7_RECORTE_SITE_01_01",
+   "[0.537, 0.3319, 0.3839, 0.0433]"
+  ],
+  [
+   "20261124_124217_v7_RECORTE_SITE_02_01",
+   "[0.1085, 0.4838, 0.7555, 0.0454]"
+  ],
+  [
+   "20261124_124217_v7_RECORTE_SITE_02_01",
+   "[0.5358, 0.7879, 0.4322, 0.1224]"
+  ],
+  [
+   "20261124_124217_v7_RECORTE_SITE_02_01",
+   "[0.7439, 0.4219, 0.0842, 0.032]"
+  ],
+  [
+   "20261124_124234_v7_RECORTE_SITE_03_01",
+   "[0.8541, 0.1104, 0.0817, 0.032]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.0429, 0.7252, 0.919, 0.1865]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.0515, 0.5824, 0.2787, 0.1121]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.0627, 0.4357, 0.4062, 0.0437]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.2423, 0.0731, 0.1907, 0.0208]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.3674, 0.5807, 0.27, 0.1125]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.6696, 0.0671, 0.2836, 0.0342]"
+  ],
+  [
+   "20261124_124325_v7_RECORTE_SITE_05_01",
+   "[0.6758, 0.5802, 0.2762, 0.1147]"
+  ],
+  [
+   "20261124_124343_v7_RECORTE_SITE_06_01",
+   "[0.0453, 0.7049, 0.4446, 0.1432]"
+  ],
+  [
+   "20261124_124406_v7_RECORTE_SITE_07_01",
+   "[0.0367, 0.6335, 0.8756, 0.077]"
+  ],
+  [
+   "20261124_124406_v7_RECORTE_SITE_07_01",
+   "[0.0466, 0.7823, 0.8732, 0.0532]"
+  ],
+  [
+   "20261124_124406_v7_RECORTE_SITE_07_01",
+   "[0.0478, 0.7217, 0.867, 0.0511]"
+  ],
+  [
+   "20261124_124406_v7_RECORTE_SITE_07_01",
+   "[0.4652, 0.3016, 0.3901, 0.0407]"
+  ],
+  [
+   "20261124_124425_v7_RECORTE_SITE_08_01",
+   "[0.0924, 0.9532, 0.4384, 0.0134]"
+  ],
+  [
+   "20261124_124444_v7_RECORTE_SITE_09_01",
+   "[0.0045, 0.6023, 0.4248, 0.1069]"
+  ],
+  [
+   "20261124_124444_v7_RECORTE_SITE_09_01",
+   "[0.0887, 0.7503, 0.8249, 0.0394]"
+  ],
+  [
+   "20261124_124444_v7_RECORTE_SITE_09_01",
+   "[0.0924, 0.7005, 0.8249, 0.0424]"
+  ],
+  [
+   "20261124_124444_v7_RECORTE_SITE_09_01",
+   "[0.6262, 0.5374, 0.2019, 0.08]"
+  ],
+  [
+   "20261124_124444_v7_RECORTE_SITE_09_01",
+   "[0.7699, 0.421, 0.1796, 0.0991]"
+  ],
+  [
+   "20261124_124502_v7_RECORTE_SITE_10_01",
+   "[0.08, 0.4089, 0.5375, 0.045]"
+  ],
+  [
+   "20261124_124502_v7_RECORTE_SITE_10_01",
+   "[0.8033, 0.8173, 0.1325, 0.0411]"
+  ],
+  [
+   "20261124_124547_v7_RECORTE_SITE_12_01",
+   "[0.036, 0.8021, 0.2395, 0.1708]"
+  ],
+  [
+   "20261124_124547_v7_RECORTE_SITE_12_01",
+   "[0.2731, 0.8169, 0.2493, 0.1436]"
+  ],
+  [
+   "20261124_124547_v7_RECORTE_SITE_12_01",
+   "[0.526, 0.8095, 0.2481, 0.1535]"
+  ],
+  [
+   "20261124_124547_v7_RECORTE_SITE_12_01",
+   "[0.7765, 0.8145, 0.2043, 0.1559]"
+  ],
+  [
+   "20261124_124547_v7_RECORTE_SITE_12_01",
+   "[0.8252, 0.1165, 0.0511, 0.1089]"
+  ],
+  [
+   "20261124_124620_v7_RECORTE_SITE_13_01",
+   "[0.7753, 0.6473, 0.2006, 0.1939]"
+  ],
+  [
+   "20261124_124620_v7_RECORTE_SITE_13_01",
+   "[0.7814, 0.2104, 0.1909, 0.215]"
+  ],
+  [
+   "20261124_124620_v7_RECORTE_SITE_13_01",
+   "[0.7826, 0.437, 0.1909, 0.2173]"
+  ],
+  [
+   "20261124_124620_v7_RECORTE_SITE_13_01",
+   "[0.8142, 0.8599, 0.1617, 0.0818]"
+  ],
+  [
+   "20261124_124649_v7_RECORTE_SITE_14_01",
+   "[0.5127, 0.3809, 0.0413, 0.0886]"
+  ],
+  [
+   "20261124_124649_v7_RECORTE_SITE_14_01",
+   "[0.7279, 0.3857, 0.0389, 0.0671]"
+  ],
+  [
+   "20261124_124649_v7_RECORTE_SITE_14_01",
+   "[0.7996, 0.2444, 0.0255, 0.0623]"
+  ],
+  [
+   "20261124_124649_v7_RECORTE_SITE_14_01",
+   "[0.9346, 0.3904, 0.0377, 0.0886]"
+  ],
+  [
+   "20261124_124707_v7_RECORTE_SITE_15_01",
+   "[0.5431, 0.0001, 0.4195, 0.9805]"
+  ],
+  [
+   "20261124_124707_v7_RECORTE_SITE_15_01",
+   "[0.8069, 0.4335, 0.2408, 0.5576]"
+  ],
+  [
+   "20261124_124724_v7_RECORTE_SITE_16_01",
+   "[0.0305, 0.5176, 0.9239, 0.0634]"
+  ],
+  [
+   "20261124_124742_v7_RECORTE_SITE_17_01",
+   "[0.9322, 0.8404, 0.0486, 0.0651]"
+  ],
+  [
+   "20261124_124800_v7_RECORTE_SITE_18_01",
+   "[0.0664, 0.5607, 0.8893, 0.0473]"
+  ],
+  [
+   "20261124_124817_v7_RECORTE_SITE_19_01",
+   "[0.0165, 0.4879, 0.0535, 0.0956]"
+  ],
+  [
+   "20261124_124817_v7_RECORTE_SITE_19_01",
+   "[0.6379, 0.1055, 0.0328, 0.0735]"
+  ],
+  [
+   "20261124_124817_v7_RECORTE_SITE_19_01",
+   "[0.937, 0.483, 0.0571, 0.098]"
+  ],
+  [
+   "20261124_124847_v7_RECORTE_SITE_20_01",
+   "[0.0961, 0.9131, 0.8645, 0.0693]"
+  ],
+  [
+   "20261124_124847_v7_RECORTE_SITE_20_01",
+   "[0.0986, 0.6392, 0.2675, 0.126]"
+  ],
+  [
+   "20261124_124847_v7_RECORTE_SITE_20_01",
+   "[0.3835, 0.6387, 0.2725, 0.1309]"
+  ],
+  [
+   "20261124_124847_v7_RECORTE_SITE_20_01",
+   "[0.4838, 0.1216, 0.1672, 0.021]"
+  ],
+  [
+   "20261124_124847_v7_RECORTE_SITE_20_01",
+   "[0.6708, 0.6343, 0.265, 0.1406]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.0974, 0.3959, 0.4446, 0.0407]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.0974, 0.6593, 0.14, 0.032]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.0986, 0.6927, 0.0743, 0.0335]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.0986, 0.7641, 0.4521, 0.0509]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.0986, 0.8252, 0.4508, 0.0553]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.0998, 0.4745, 0.4533, 0.1121]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.1048, 0.6113, 0.0533, 0.0451]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.4367, 0.1092, 0.1115, 0.0335]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.4764, 0.4061, 0.2044, 0.4206]"
+  ],
+  [
+   "20261124_124951_v7_16f059_7980d95d923d41d08a6346c158cfd7",
+   "[0.5767, 0.1005, 0.3356, 0.5617]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.1333, 0.0632, 0.7478, 0.0484]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.1442, 0.2042, 0.0985, 0.2609]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.1479, 0.5367, 0.1666, 0.2294]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.2476, 0.1979, 0.0912, 0.282]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.3157, 0.5325, 0.1617, 0.2336]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.3473, 0.1895, 0.0936, 0.2778]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.4847, 0.5409, 0.1556, 0.2125]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.5467, 0.2021, 0.0973, 0.2715]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.6719, 0.1495, 0.1958, 0.5093]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.6768, 0.2926, 0.1824, 0.1136]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.6841, 0.4189, 0.1824, 0.1073]"
+  ],
+  [
+   "20261124_125030_v7_Captura_de_tela_2026_11_15_020353",
+   "[0.6877, 0.7093, 0.1617, 0.1957]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.002, 0.3946, 0.2444, 0.1307]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.0093, 0.2319, 0.1228, 0.0493]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.0153, 0.3478, 0.0511, 0.0296]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.0652, 0.3379, 0.0973, 0.0444]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.1321, 0.2294, 0.1179, 0.0493]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.2245, 0.0839, 0.0255, 0.0444]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.2914, 0.0519, 0.383, 0.7224]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.329, 0.8877, 0.0255, 0.0789]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.3315, 0.8828, 0.3295, 0.0838]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.6294, 0.9074, 0.0292, 0.037]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.7267, 0.005, 0.0839, 0.0493]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.74, 0.1283, 0.2468, 0.3033]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.74, 0.4809, 0.2383, 0.0888]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.8093, 0.0124, 0.0778, 0.0493]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.8957, 0.01, 0.0693, 0.0419]"
+  ],
+  [
+   "20261124_125118_v7_Captura_de_tela_2026_11_15_020415",
+   "[0.9407, 0.5105, 0.0328, 0.0345]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.1916, 0.4053, 0.2262, 0.1744]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.1916, 0.6386, 0.2529, 0.1498]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.1929, 0.8302, 0.2493, 0.1621]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.2002, 0.1548, 0.5764, 0.0344]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.4373, 0.0247, 0.2943, 0.027]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.6707, 0.3931, 0.1338, 0.0639]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.6756, 0.8498, 0.1386, 0.0442]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.6829, 0.6337, 0.1204, 0.0442]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.7084, 0.4618, 0.0681, 0.0442]"
+  ],
+  [
+   "20261124_125139_v7_Captura_de_tela_2026_11_15_020443",
+   "[0.7109, 0.6828, 0.0705, 0.0614]"
+  ],
+  [
+   "20261124_125154_v7_Captura_de_tela_2026_11_15_020500",
+   "[-0.0053, 0.1241, 0.0863, 0.8804]"
+  ],
+  [
+   "20261124_125154_v7_Captura_de_tela_2026_11_15_020500",
+   "[0.8495, 0.3357, 0.1082, 0.0486]"
+  ],
+  [
+   "20261124_125209_v7_Captura_de_tela_2026_11_15_020527",
+   "[0.0944, 0.2924, 0.135, 0.4249]"
+  ],
+  [
+   "20261124_125209_v7_Captura_de_tela_2026_11_15_020527",
+   "[0.1758, 0.0099, 0.259, 0.0491]"
+  ],
+  [
+   "20261124_125209_v7_Captura_de_tela_2026_11_15_020527",
+   "[0.7558, 0.0689, 0.0438, 0.0614]"
+  ],
+  [
+   "20261124_125209_v7_Captura_de_tela_2026_11_15_020527",
+   "[0.8203, 0.0787, 0.0499, 0.0639]"
+  ],
+  [
+   "20261124_125244_v7_Captura_de_tela_2026_11_15_020548",
+   "[0.002, 0.3478, 0.0195, 0.2145]"
+  ],
+  [
+   "20261124_125244_v7_Captura_de_tela_2026_11_15_020548",
+   "[0.0032, 0.9493, 0.0997, 0.0345]"
+  ],
+  [
+   "20261124_125244_v7_Captura_de_tela_2026_11_15_020548",
+   "[0.1053, 0.9296, 0.079, 0.074]"
+  ],
+  [
+   "20261124_125244_v7_Captura_de_tela_2026_11_15_020548",
+   "[0.2062, 0.0297, 0.1483, 0.8851]"
+  ],
+  [
+   "20261124_125244_v7_Captura_de_tela_2026_11_15_020548",
+   "[0.2062, 0.9272, 0.6797, 0.0592]"
+  ],
+  [
+   "20261124_125258_v7_Copy_10_of_Imagem_do_ChatGPT_15_de_no",
+   "[0.1135, 0.3262, 0.3877, 0.0401]"
+  ]
+ ]
+}

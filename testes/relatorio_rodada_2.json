@@ -1,0 +1,60 @@
+{
+ "rodada": 2,
+ "cenarios": 3000,
+ "debate": 3000,
+ "segundos": 420,
+ "resumo": {
+  "A1": {
+   "total": 1200,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.002
+  },
+  "A2": {
+   "total": 1200,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.402,
+   "ligou_linhas": 150
+  },
+  "A3": {
+   "total": 1200,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.866
+  },
+  "A4": {
+   "total": 1200,
+   "com_falha": 0,
+   "tipos": {},
+   "exemplos": [],
+   "tempo_medio": 0.008
+  },
+  "A5": {
+   "total": 1200,
+   "com_falha": 1,
+   "tipos": {
+    "listras (desconhecido) passaram como conhecidas (29.4 dB)": 1
+   },
+   "exemplos": [
+    {
+     "seed": 2002895,
+     "mut": null,
+     "info": {
+      "desconhecido": true,
+      "nota": 29.4,
+      "conhecido_falso": false
+     },
+     "falhas": [
+      "listras (desconhecido) passaram como conhecidas (29.4 dB)"
+     ]
+    }
+   ],
+   "tempo_medio": 0.101,
+   "conhecido_marcado_desconhecido": 15
+  }
+ }
+}

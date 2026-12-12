@@ -1,0 +1,29 @@
+{
+ "n": 30,
+ "res": {
+  "atual (2 passadas)": {
+   "boa": 0.7112,
+   "db": 28.07,
+   "piores": 0.555,
+   "s": 29
+  },
+  "3 passadas": {
+   "boa": 0.7086,
+   "db": 27.98,
+   "piores": 0.555,
+   "s": 45
+  },
+  "4 passadas": {
+   "boa": 0.7058,
+   "db": 27.9,
+   "piores": 0.555,
+   "s": 59
+  },
+  "4 passadas resto 8": {
+   "boa": 0.698,
+   "db": 27.81,
+   "piores": 0.555,
+   "s": 63
+  }
+ }
+}

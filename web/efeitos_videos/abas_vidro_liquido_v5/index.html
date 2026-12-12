@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassy Navigation Tabs V5 + Liquid Button</title>
+<!-- Reproducao feita por Claude (15/11/2026) de dois videos de interface de vidro:
+     1169089658979277 "Glassy Navigation Tabs V5" (barra de vidro com uma "bolha" que desliza e sobe na aba ativa) e
+     1111188207906695 "Liquid Button" (capsulas de vidro que se enchem de luz colorida ao ligar).
+     O codigo dos videos nao fica legivel (no do Liquid Button o editor mostra outro codigo, um teste de heap sort);
+     esta e a reproducao do efeito. Tecnicas: backdrop-filter, sombras internas, um indicador absoluto que anda com
+     transform + transicao elastica (cubic-bezier com valores > 1), e "liquido" = gradiente que sobe com scaleY. -->
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#eaf6f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;
+background:radial-gradient(circle at 30% 20%,#45606a,#1b2629 60%),#1b2629}
+h1{margin:0;font-weight:500;font-size:26px;text-align:center}h1 span{display:block;color:#ff7a2f;font-size:20px}
+.tabs{position:relative;display:flex;gap:4px;padding:10px;border-radius:26px;background:#ffffff1c;backdrop-filter:blur(16px);border:1px solid #ffffff40;box-shadow:inset 0 1px 0 #ffffff50,0 20px 40px #0006}
+.tab{position:relative;z-index:1;width:74px;height:58px;border:0;background:none;color:#cfe;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;cursor:pointer;transition:transform .45s cubic-bezier(.3,1.8,.5,1),color .3s}
+.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.tab.on{transform:translateY(-16px);color:#fff}
+.bolha{position:absolute;top:6px;left:10px;width:74px;height:66px;border-radius:20px;background:linear-gradient(180deg,#5ef0d6,#1a8f7e);box-shadow:0 0 24px #5ef0d688,inset 0 2px 0 #ffffff80;
+  transition:transform .55s cubic-bezier(.3,1.5,.4,1);transform:translate(var(--x,0),-16px)}
+.botoes{display:flex;gap:26px}
+.liq{position:relative;width:70px;height:170px;border-radius:40px;border:1px solid #ffffff60;background:linear-gradient(90deg,#ffffff30,#ffffff10 40%,#ffffff35);box-shadow:inset 0 0 18px #ffffff30,0 18px 30px #0007;cursor:pointer;overflow:hidden}
+.liq::before{content:"";position:absolute;inset:6px;border-radius:34px;background:radial-gradient(circle at 50% 80%,var(--c),transparent 70%),linear-gradient(0deg,var(--c),transparent);
+  transform-origin:bottom;transform:scaleY(0);opacity:.95;filter:blur(2px);transition:transform .7s cubic-bezier(.5,1.6,.4,1)}
+.liq.on::before{transform:scaleY(1)}.liq.on{box-shadow:inset 0 0 18px #ffffff30,0 0 40px var(--c),0 18px 30px #0007}
+.liq::after{content:"";position:absolute;left:50%;bottom:24px;width:14px;height:14px;margin-left:-9px;border:2px solid #fffc;border-top-color:transparent;border-radius:50%}
+.dica{font-size:13px;color:#9bb}
+</style></head><body>
+<h1>Glassy Navigation Tabs<span>V5</span></h1>
+<nav class="tabs" id="tabs"><div class="bolha" id="bolha"></div></nav>
+<div class="botoes"><div class="liq" style="--c:#3d8bff"></div><div class="liq" style="--c:#ff3b3b"></div><div class="liq" style="--c:#ff9d2e"></div></div>
+<div class="dica">clique nas abas e nas cápsulas (Liquid Button)</div>
+<script>
+const icones = { Home: "M3 11l9-8 9 8v10H3z", Search: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM21 21l-5-5", Create: "M12 5v14M5 12h14", Inbox: "M3 13l3-8h12l3 8v6H3zM3 13h6l1 3h4l1-3h6",
+  Saved: "M12 21l-8-8a5 5 0 0 1 8-6a5 5 0 0 1 8 6z", Profile: "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", Alerts: "M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" };
+const nav = document.getElementById("tabs"), bolha = document.getElementById("bolha");
+Object.entries(icones).forEach(([nome, d], i) => {
+  const b = document.createElement("button"); b.className = "tab" + (i ? "" : " on"); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>${nome}`;
+  b.onclick = () => { nav.querySelectorAll(".tab").forEach(t => t.classList.remove("on")); b.classList.add("on"); bolha.style.setProperty("--x", (i * 78) + "px"); };
+  nav.appendChild(b);
+});
+document.querySelectorAll(".liq").forEach(l => l.onclick = () => l.classList.toggle("on"));
+</script></body></html>

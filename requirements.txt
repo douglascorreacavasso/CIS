@@ -1,0 +1,7 @@
+# CIS - Clone Imagem Site: bibliotecas de Python (o instalador e o verificar.py instalam sozinhos)
+numpy>=1.19
+opencv-python>=4.5
+# desenha as letras da ferramenta de texto (fontes_cis.py)
+Pillow>=8.0
+# opcional: pareamento melhor na nota de semelhança (sem ele o CIS usa um pareamento simples)
+scipy>=1.5

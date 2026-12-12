@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS – Redirecionador</title>
+<link rel="icon" href="/web/cis.ico">
+<style>
+:root{--fundo:#0d0f1a;--painel:#141236;--painel2:#1c1946;--linha:#352f73;--texto:#ecebff;--fraco:#a7a0dc;--acento:#8b5cff;--ok:#5ee0a0;--erro:#ff6b81;--amarelo:#ffcf5a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1100px 600px at 80% -10%,#3a1d8a44,transparent),var(--fundo);color:var(--texto);font:14px/1.4 'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--painel2);border:1px solid var(--linha);border-radius:8px;padding:5px 10px}
+button:hover:not(:disabled){border-color:var(--acento);background:#241f5c}button:disabled{opacity:.35;cursor:default}
+input,select,textarea{background:#0f0d26;border:1px solid var(--linha);border-radius:7px;padding:5px 8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 2px #8b5cff33}
+input[type=number]{width:72px}
+#topo{display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(180deg,#14163a,#0f1130);border-bottom:1px solid var(--linha);flex-wrap:wrap}
+#topo img{width:28px;height:28px}#topo b.t{font-size:18px}#topo .sub{color:var(--fraco);font-size:12.5px}
+#topo .esp{flex:1}#topo a.volta{color:var(--fraco);text-decoration:none;border:1px solid var(--linha);border-radius:8px;padding:5px 10px}#topo a.volta:hover{color:#fff;border-color:var(--acento)}
+.prim{background:linear-gradient(180deg,#7a45f0,#5b2bd0);border-color:#b48aff;color:#fff}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid}.chip.ok{color:var(--ok);border-color:#2f7a58}.chip.tmp{color:var(--amarelo);border-color:#7a6430}
+#corpo{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+#fluxo{overflow:auto;padding:18px 22px 60px}
+#lado{border-left:1px solid var(--linha);background:var(--painel);display:flex;flex-direction:column;min-height:0}
+.ini,.no{max-width:760px;margin:0 auto;border:1px solid var(--linha);border-radius:14px;background:var(--painel2);padding:12px 14px}
+.ini{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;border-color:#46e0c088;background:#123236}.ini small{color:var(--fraco);font-size:12.5px;flex-basis:100%;padding-left:28px}
+.senao{text-align:center;color:var(--fraco);font-size:12px;padding:7px 0;position:relative}
+.no{transition:box-shadow .2s,border-color .2s}
+.no.bate{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 26px #5ee0a055}
+.no.desl{opacity:.5}
+.no.fim{border-color:#ffc06188;background:#2a2340}
+.no-cab{display:flex;align-items:center;gap:6px}
+.num{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--acento);font-weight:700}
+.no.fim .num{background:#c08a2a}
+.no-cab .nome{flex:1;font-weight:600;font-size:15px;background:transparent;border-color:transparent}.no-cab .nome:hover,.no-cab .nome:focus{border-color:var(--linha)}
+.no-cab button{padding:3px 8px}.liga{color:var(--fraco);font-size:12.5px;display:flex;gap:4px;align-items:center;margin-right:4px}
+.x{color:#ff9aa8}
+.se,.entao{margin:10px 0 6px;color:var(--fraco)}.se b,.entao b{color:#fff;letter-spacing:.04em;margin-right:4px}
+.cond{border:1px solid #2f2b66;background:#16133a;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.cab-cond{display:flex;gap:6px;align-items:center;margin-bottom:6px}.cab-cond .esp{flex:1}.cab-cond .x{padding:1px 7px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip-op{border-radius:999px;padding:3px 11px;font-size:13px;color:var(--fraco)}
+.chip-op.on{background:#3b2a86;border-color:#b48aff;color:#fff}
+.txt input{width:100%}.sug{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.mini-sug{font-size:11.5px;padding:1px 7px;color:var(--fraco);border-radius:999px}
+.lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lin small{color:var(--fraco)}
+.vazio-c{color:var(--fraco);font-size:13px;padding:6px 2px}
+.add-cond{display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:var(--fraco);font-size:12.5px;margin-top:4px}.add-cond button{font-size:12px;padding:2px 8px;border-style:dashed}
+.add-cond select{font-size:12px;padding:2px 6px}
+.dest{display:flex;align-items:center;gap:6px;margin-bottom:5px}.dest .seta{color:var(--ok);font-size:18px}
+.dest .url{flex:1;font-family:Consolas,monospace;font-size:13px}.url.ruim{border-color:var(--erro);box-shadow:0 0 0 2px #ff6b8133}
+.peso{width:62px}.pct{color:var(--fraco);font-size:12px;width:38px}
+.link-b{background:transparent;border:0;color:#b9a6ff;padding:2px 0;font-size:12.5px}.link-b:hover:not(:disabled){background:transparent;text-decoration:underline}
+.no.fim small{color:var(--fraco);font-size:12px}
+.add-cam{max-width:760px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px;border:1px dashed var(--linha);border-radius:14px}
+.add-cam button{font-size:12.5px}
+.abas-d{display:flex;border-bottom:1px solid var(--linha)}.abas-d button{flex:1;border:0;border-radius:0;background:transparent;color:var(--fraco);padding:10px 4px;border-bottom:2px solid transparent}
+.abas-d button.on{color:#fff;border-bottom-color:var(--acento)}
+.aba-d{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.aba-d[hidden]{display:none}
+.aba-d label{display:flex;flex-direction:column;gap:3px;color:var(--fraco);font-size:12.5px}
+.aba-d .dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aba-d label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--texto)}
+#sim-res .det{color:var(--fraco);font-size:12.5px;margin-bottom:6px}
+#sim-res .vai{border:1px solid #2f7a58;background:#12302a;border-radius:10px;padding:10px;word-break:break-all}#sim-res .vai.erro{border-color:var(--erro);background:#3a1622}
+#sim-res a{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:12px}td{border-top:1px solid #2c2860;padding:4px 3px;vertical-align:top}td.u{color:var(--fraco);word-break:break-all;font-family:Consolas,monospace;font-size:11px}
+h4{margin:6px 0 0;font-size:13px}
+#codigo{flex:1;min-height:320px;width:100%;font:12px/1.4 Consolas,monospace;white-space:pre;resize:none}
+.dica{color:var(--fraco);font-size:12px}
+#link-salvo{font-size:12.5px;color:var(--fraco);padding:0 14px 8px;word-break:break-all}#link-salvo a{color:#b9a6ff}
+.aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#12302a;border:1px solid #2f7a58;color:#fff;padding:9px 16px;border-radius:10px;transition:.2s;z-index:9}
+.aviso.on{opacity:1;transform:translateX(-50%)}.aviso.erro{background:#3a1622;border-color:var(--erro)}
+@media (max-width:980px){#corpo{grid-template-columns:1fr}#lado{border-left:0;border-top:1px solid var(--linha);min-height:520px}#fluxo{padding:14px 12px 30px}}
+</style>
+</head>
+<body>
+<header id="topo">
+  <img src="/web/cis.png" alt=""><b class="t">Redirecionador</b><span class="sub">um link só que leva cada aparelho para o lugar certo</span>
+  <span class="esp"></span>
+  <input id="o-nome" placeholder="nome do redirecionador" style="width:190px" title="nome (vira o nome da pasta)">
+  <span class="chip ok" id="st-salvo">✓ salvo</span>
+  <select id="abrir" title="abrir um redirecionador salvo"><option value="">abrir salvo…</option></select>
+  <button id="b-novo" title="começar outro do zero">＋ Novo</button>
+  <button id="b-baixar" title="baixar o index.html pronto para pôr na hospedagem">⤓ Baixar index.html</button>
+  <button id="b-salvar" class="prim" title="salvar na pasta saidas\redirecionadores do CIS (Ctrl+S)">💾 Salvar</button>
+  <a class="volta" href="/" title="voltar para o editor do CIS">↩ CIS</a>
+</header>
+<div id="corpo">
+  <main id="fluxo"></main>
+  <aside id="lado">
+    <div class="abas-d"><button data-aba="sim" class="on">🧪 Simulador</button><button data-aba="cod">&lt;/&gt; Código</button><button data-aba="opc">⚙ Opções</button></div>
+    <div id="link-salvo"></div>
+    <section class="aba-d" id="aba-sim">
+      <label>Fingir que o visitante é
+        <select id="sim-ap"></select></label>
+      <div class="dois">
+        <label>Idioma (vazio = o do aparelho)<input id="sim-idioma" placeholder="ex.: en-US"></label>
+        <label>Hora (vazio = agora)<input id="sim-hora" type="number" min="0" max="23" placeholder="agora"></label>
+        <label>Dia<select id="sim-dia"></select></label>
+        <label>Veio do site<input id="sim-origem" placeholder="ex.: https://instagram.com"></label>
+      </div>
+      <label>Parâmetros no link<input id="sim-busca" placeholder="ex.: utm_source=instagram"></label>
+      <div id="sim-res"></div>
+      <h4>Teste rápido: para onde vai cada aparelho (agora)</h4>
+      <table><tbody id="sim-todos"></tbody></table>
+      <p class="dica">O cartão que acende em verde no fluxo é o caminho que esse visitante pega. No site de verdade, abra o link com <code>?cis_teste=1</code> no fim para ver o que o celular detectou sem ser levado embora.</p>
+    </section>
+    <section class="aba-d" id="aba-cod" hidden>
+      <p class="dica">Este é o <b>index.html</b> completo que o CIS escreve a partir dos cartões. Ele se atualiza sozinho a cada mudança. Basta colocar esse arquivo em qualquer hospedagem (GitHub Pages, Netlify, Hostinger…) e divulgar o endereço.</p>
+      <div style="display:flex;gap:6px"><button id="b-copiar">⧉ Copiar código</button><button id="b-baixar2">⤓ Baixar index.html</button></div>
+      <textarea id="codigo" readonly spellcheck="false"></textarea>
+    </section>
+    <section class="aba-d" id="aba-opc" hidden>
+      <label>Título da aba do navegador<input id="o-titulo"></label>
+      <label>Mensagem enquanto redireciona<input id="o-msg"></label>
+      <label>Esperar antes de ir (segundos)<input id="o-espera" type="number" min="0" step="0.5"></label>
+      <label class="ck"><input type="checkbox" id="o-repassar"> Repassar os parâmetros do link para o destino (utm_source, etc.)</label>
+      <p class="dica">Com 0 segundos o visitante quase nem vê a tela. Robôs de prévia (WhatsApp, Facebook) não rodam o JavaScript, então a prévia do link mostra o título desta página; quem estiver com o JavaScript desligado vai para o link padrão.</p>
+      <p class="dica">“País (pelo idioma)” e “Fuso horário” são aproximados: vêm das configurações do aparelho, não da localização real (isso exigiria um servidor).</p>
+    </section>
+  </aside>
+</div>
+<div id="aviso" class="aviso"></div>
+<script src="/web/redirecionador_motor.js"></script>
+<script src="/web/redirecionador.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NERAEL — Editor de Esfera V3</title>
+<style>
+:root{
+  --bg:#08111c;--panel:#0e1726;--panel2:#111d31;--line:rgba(255,255,255,.10);
+  --text:#eef5ff;--muted:#9fb0ca;--accent:#70dcff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Segoe UI,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#08111c 0%, #040912 100%);color:var(--text)}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr}
+.topbar{padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(7,12,20,.88);backdrop-filter:blur(10px)}
+.topbar h1{margin:0 0 4px;font-size:1.15rem;letter-spacing:.06em}.topbar p{margin:0;color:var(--muted);font-size:.92rem}
+.layout{min-height:0;display:grid;grid-template-columns:minmax(440px,1fr) minmax(460px,560px);gap:18px;padding:18px;overflow:hidden}
+.panel{min-height:0;background:rgba(11,17,28,.88);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.03)}
+.preview-panel{display:grid;grid-template-rows:auto 1fr auto}
+.header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.02)}
+.header small{color:var(--muted)}
+.preview{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 20% 16%, rgba(122,89,255,.16), transparent 18%),radial-gradient(circle at 80% 12%, rgba(0,200,255,.12), transparent 16%),radial-gradient(circle at 70% 80%, rgba(0,255,160,.06), transparent 18%),linear-gradient(180deg,#07101a 0%, #03070e 100%)}
+.preview:before{content:"";position:absolute;inset:0;opacity:.20;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.7px), radial-gradient(circle,rgba(154,214,255,.65) 0 1px,transparent 1.8px);background-size:120px 120px, 180px 180px;background-position:0 0, 38px 26px;pointer-events:none}
+.stage{width:100%;height:100%;position:relative;display:grid;place-items:center;padding:24px}
+.status{padding:10px 14px 14px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+.controls{min-height:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.toolbar{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.02)}
+button{appearance:none;border:none;border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));color:var(--text);border:1px solid rgba(255,255,255,.12);cursor:pointer;font-weight:600;transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 10px 18px rgba(0,0,0,.18);border-color:rgba(112,220,255,.35)}
+.primary{background:linear-gradient(180deg,rgba(112,220,255,.18),rgba(112,220,255,.07));border-color:rgba(112,220,255,.34)}
+.success{background:linear-gradient(180deg,rgba(118,255,191,.18),rgba(118,255,191,.07));border-color:rgba(118,255,191,.30)}
+.scroller{min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px}
+.scroller::-webkit-scrollbar{width:12px}.scroller::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}.scroller::-webkit-scrollbar-thumb{border-radius:999px;background:linear-gradient(180deg,rgba(112,220,255,.72),rgba(112,220,255,.28));border:2px solid rgba(7,12,20,.55)}
+.group{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,.02)}
+.group h3{margin:0 0 10px;font-size:.95rem}.hint{font-size:.77rem;line-height:1.36;color:#91a6c1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}
+label{font-size:.83rem;color:var(--muted)}
+input[type=text],input[type=number],input[type=color],select,textarea{width:100%;background:#0c1423;color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 10px;font:inherit}
+textarea{min-height:120px;resize:vertical} input[type=range]{width:100%}
+.range-line{display:grid;grid-template-columns:1fr 74px;gap:8px;align-items:center}
+.sat-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,.03)}
+.sat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.sat-actions{display:flex;gap:6px;flex-wrap:wrap}
+.small{padding:7px 9px;border-radius:10px;font-size:.82rem}
+.preview-wrap{position:relative;display:grid;place-items:center}
+.orbit{position:absolute;border-radius:50%;pointer-events:none;animation:spin linear infinite;border:none!important;outline:none!important;box-shadow:none!important;background:none!important}
+.sat-holder{position:absolute}
+.sat-core{position:relative;border-radius:50%;box-sizing:border-box}
+.sat-core:before{content:"";position:absolute;left:14%;top:10%;width:54%;height:28%;border-radius:50%;background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0));filter:blur(.7px);opacity:.88;pointer-events:none}
+.sphere{position:relative;border-radius:50%;overflow:hidden;display:grid;place-items:center;box-sizing:border-box}
+.layer{position:absolute;border-radius:50%;pointer-events:none}.labelTxt{position:relative;z-index:20;user-select:none}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (max-width:1060px){html,body{overflow:auto}.app{height:auto;min-height:100vh}.layout{grid-template-columns:1fr;overflow:visible}.controls{min-height:720px}.preview-panel{min-height:560px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>NERAEL — Editor de Esfera V3</h1>
+    <p>Atualizado com dissolução branca para dentro e para fora, faixa colorida interna reforçando a borda e 4 mini esferas caóticas.</p>
+  </div>
+  <div class="layout">
+    <section class="panel preview-panel">
+      <div class="header">
+        <div><strong>Pré-visualização fixa</strong><br><small>A esfera fica parada. Só as configurações rolam.</small></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="success" id="copyJsonBtnTop">Copiar JSON</button>
+          <button class="primary" id="copyCodeBtnTop">Copiar estilo</button>
+        </div>
+      </div>
+      <div class="preview" id="preview"><div class="stage"><div id="mount" class="preview-wrap"></div></div></div>
+      <div class="status" id="status">Pronto.</div>
+    </section>
+    <section class="panel controls">
+      <div class="toolbar">
+        <button class="primary" id="addSatBtn">Adicionar mini esfera</button>
+        <button id="resetBtn">Resetar</button>
+        <button id="saveBtn">Salvar local</button>
+        <button id="loadBtn">Carregar local</button>
+      </div>
+      <div class="scroller">
+        <div class="group">
+          <h3>Esfera principal</h3>
+          <div class="hint">Aqui você ajusta a esfera grande. O branco agora dissolve para dentro e para fora, e existe uma faixa colorida interna para destacar a borda branca.</div>
+          <div class="grid" id="sphereFields"></div>
+        </div>
+        <div class="group">
+          <h3>Mini esferas / órbitas</h3>
+          <div class="hint">As mini esferas são caóticas: cada uma pode ter tamanho, rotação, direção e duração diferentes. Sem rastro branco feio.</div>
+          <div id="satList"></div>
+        </div>
+        <div class="group">
+          <h3>Exportação</h3>
+          <div class="field full"><label>JSON</label><textarea id="jsonOut"></textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="success" id="copyJsonBtn">Copiar JSON</button><button id="importBtn">Importar JSON</button></div>
+          <div class="field full"><label>Estilo resumido</label><textarea id="codeOut"></textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="success" id="copyCodeBtn">Copiar estilo</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+const defaults = {
+  sphere:{
+    labelText:'A', sphereSize:222, labelSize:86, labelWeight:500,
+    colorMain:'#34d96b', colorLight:'#c0ffd0', colorDeep:'#09160d', colorWhite:'#ffffff', labelColor:'#ffffff', bgColor:'#060d18',
+    borderWidth:3.9, borderOpacity:0.87,
+    whiteInnerGlow:16.7, whiteOuterGlow:31.1, whiteInnerBlur:1.7, whiteOuterBlur:4,
+    innerColorStrength:100, outerColorStrength:92.4, innerColorBlur:7.4, outerColorBlur:9.7,
+    mainGlow:93.3, highlightOpacity:1, highlightBlur:3.8,
+    labelGlow:34, darkCoreStop:28, colorRampStop:83,
+    whiteFrontSpread:9, whiteBackSpread:11, colorInnerBand:52, colorInnerBandBlur:5.2
+  },
+  satellites:[
+    {id:idGen(), anchor:'right', orbitWidth:150, orbitHeight:260, orbitRotate:-30, duration:9.8, direction:'reverse', phase:30, size:13, color:'#7cda9b', light:'#d9ffe5', border:'#bff8ec', glow:18, opacity:0.24, zIndex:25, offsetX:0, offsetY:0},
+    {id:idGen(), anchor:'right', orbitWidth:260, orbitHeight:260, orbitRotate:-30, duration:12.8, direction:'reverse', phase:140, size:4, color:'#34d96b', light:'#d9ffe5', border:'#ffffff', glow:18, opacity:0.2, zIndex:25, offsetX:0, offsetY:0},
+    {id:idGen(), anchor:'right', orbitWidth:290, orbitHeight:170, orbitRotate:3, duration:2, direction:'normal', phase:0, size:8, color:'#34d96b', light:'#d9ffe5', border:'#ffffff', glow:26, opacity:0.2, zIndex:2, offsetX:1, offsetY:3},
+    {id:idGen(), anchor:'bottom', orbitWidth:160, orbitHeight:250, orbitRotate:11, duration:4.5, direction:'normal', phase:220, size:16, color:'#36d95e', light:'#d9ffe5', border:'#ffffff', glow:16, opacity:0.28, zIndex:35, offsetX:0, offsetY:0}
+  ]
+};
+let state = clone(defaults);
+const sphereFieldDefs = [
+  ['Texto central','labelText','text'],['Tamanho da esfera','sphereSize','number',80,420,1],['Tamanho da letra','labelSize','number',10,180,1],['Peso da letra','labelWeight','number',100,900,100],
+  ['Cor principal','colorMain','color'],['Cor clara','colorLight','color'],['Cor profunda','colorDeep','color'],['Cor branca','colorWhite','color'],['Cor da letra','labelColor','color'],['Fundo do preview','bgColor','color'],
+  ['Espessura da borda branca','borderWidth','range',0,8,0.1],['Opacidade da borda','borderOpacity','range',0,1,0.01],
+  ['Glow branco interno','whiteInnerGlow','range',0,60,0.1],['Glow branco externo','whiteOuterGlow','range',0,80,0.1],['Blur branco interno','whiteInnerBlur','range',0,20,0.1],['Blur branco externo','whiteOuterBlur','range',0,20,0.1],
+  ['Faixa colorida interna','innerColorStrength','range',0,140,0.1],['Faixa colorida externa','outerColorStrength','range',0,140,0.1],['Blur faixa interna','innerColorBlur','range',0,20,0.1],['Blur faixa externa','outerColorBlur','range',0,24,0.1],
+  ['Glow geral','mainGlow','range',0,160,0.1],['Opacidade do vidro','highlightOpacity','range',0,1,0.01],['Blur do vidro','highlightBlur','range',0,10,0.1],['Glow da letra','labelGlow','range',0,80,0.1],
+  ['Núcleo escuro (%)','darkCoreStop','range',0,60,0.1],['Transição de cor (%)','colorRampStop','range',30,95,0.1],
+  ['Dissolução branca para dentro','whiteFrontSpread','range',0,30,0.1],['Dissolução branca para fora','whiteBackSpread','range',0,30,0.1],['Faixa colorida entre branco e núcleo','colorInnerBand','range',0,100,0.1],['Blur da faixa colorida interna','colorInnerBandBlur','range',0,20,0.1]
+];
+function idGen(){return 'id-'+Math.random().toString(36).slice(2,10)}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+const $ = id=>document.getElementById(id);
+function setStatus(t){$('status').textContent=t}
+function rgb(hex){let h=hex.replace('#','').trim(); if(h.length===3) h=[...h].map(c=>c+c).join(''); const n=parseInt(h,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+function rgba(hex,a){const c=rgb(hex); return `rgba(${c.r}, ${c.g}, ${c.b}, ${a})`}
+function mix(a,b,t){const ca=rgb(a), cb=rgb(b); const r=Math.round(ca.r*(1-t)+cb.r*t), g=Math.round(ca.g*(1-t)+cb.g*t), bl=Math.round(ca.b*(1-t)+cb.b*t); return '#'+[r,g,bl].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function lighten(c,t){return mix(c,'#ffffff',t)}
+function initSphereFields(){
+  const host = $('sphereFields'); host.innerHTML='';
+  sphereFieldDefs.forEach(([label,key,type,min,max,step])=>{
+    const field=document.createElement('div'); field.className='field';
+    if(type==='range'){
+      field.innerHTML=`<label>${label}</label><div class="range-line"><input type="range" id="f-${key}" min="${min}" max="${max}" step="${step}"><input type="number" id="n-${key}" min="${min}" max="${max}" step="${step}"></div>`;
+    }else{
+      field.innerHTML=`<label>${label}</label><input type="${type}" id="f-${key}" ${type==='number'?`min="${min}" max="${max}" step="${step}"`:''}>`;
+    }
+    host.appendChild(field);
+  });
+}
+function syncSphereFields(){
+  const s=state.sphere;
+  sphereFieldDefs.forEach(([_,key,type])=>{
+    const f=$('f-'+key); if(!f) return; f.value=s[key];
+    const n=$('n-'+key); if(n) n.value=s[key];
+  });
+}
+function bindSphereEvents(){
+  sphereFieldDefs.forEach(([_,key,type])=>{
+    const f=$('f-'+key); const n=$('n-'+key);
+    if(type==='range'){
+      f.addEventListener('input',()=>{sSet(key,parseFloat(f.value)); n.value=f.value});
+      n.addEventListener('input',()=>{sSet(key,parseFloat(n.value)); f.value=n.value});
+    }else if(type==='number'){
+      f.addEventListener('input',()=>sSet(key,parseFloat(f.value)));
+    }else{
+      f.addEventListener('input',()=>sSet(key,f.value));
+    }
+  });
+}
+function sSet(k,v){state.sphere[k]=v; render(false)}
+function renderPreviewBg(){
+  const c = state.sphere.bgColor;
+  $('preview').style.background = `radial-gradient(circle at 20% 16%, rgba(122,89,255,.16), transparent 18%),radial-gradient(circle at 80% 12%, rgba(0,200,255,.12), transparent 16%),radial-gradient(circle at 70% 80%, rgba(0,255,160,.06), transparent 18%),linear-gradient(180deg, ${rgba(c,.98)} 0%, #03070e 100%)`;
+}
+function orbitPos(anchor,w,h,size,ox,oy){const half=size/2; switch(anchor){case 'top': return {left:'50%',top:(-half+oy)+'px',transform:`translateX(-50%) translateX(${ox}px)`}; case 'bottom': return {left:'50%',bottom:(-half-oy)+'px',transform:`translateX(-50%) translateX(${ox}px)`}; case 'left': return {left:(-half+ox)+'px',top:'50%',transform:`translateY(-50%) translateY(${oy}px)`}; case 'right': return {right:(-half-ox)+'px',top:'50%',transform:`translateY(-50%) translateY(${oy}px)`}; default:return {left:'50%',top:(-half+oy)+'px',transform:`translateX(-50%) translateX(${ox}px)`};}}
+function makeSatellite(sat){
+  const orbit=document.createElement('div'); orbit.className='orbit'; orbit.style.width=sat.orbitWidth+'px'; orbit.style.height=sat.orbitHeight+'px'; orbit.style.animationDuration=sat.duration+'s'; orbit.style.animationDirection=sat.direction==='reverse'?'reverse':'normal'; orbit.style.transform=`rotate(${sat.orbitRotate}deg)`; orbit.style.opacity=sat.opacity; orbit.style.zIndex=sat.zIndex;
+  const hold=document.createElement('div'); hold.className='sat-holder'; Object.assign(hold.style, orbitPos(sat.anchor,sat.orbitWidth,sat.orbitHeight,sat.size,sat.offsetX,sat.offsetY)); hold.style.transform=(hold.style.transform||'')+` rotate(${sat.phase}deg)`;
+  const core=document.createElement('div'); core.className='sat-core'; core.style.width=sat.size+'px'; core.style.height=sat.size+'px'; core.style.border=`1px solid ${rgba(sat.border,.95)}`; core.style.background=`radial-gradient(circle at 32% 28%, ${rgba('#ffffff',1)} 0 8%, ${rgba(sat.light,.98)} 24%, ${rgba(lighten(sat.color,.15),.95)} 48%, ${rgba(mix(sat.color,'#020309',.42),.96)} 74%, ${rgba(mix('#020309',sat.color,.18),1)} 100%)`; core.style.boxShadow=`0 0 ${Math.max(1.5,sat.glow*.12)}px ${rgba('#ffffff',.95)}, 0 0 ${Math.max(3,sat.glow*.26)}px ${rgba('#ffffff',.45)}, 0 0 ${Math.max(5,sat.glow*.56)}px ${rgba(sat.color,.65)}, inset 0 0 ${Math.max(1,sat.glow*.1)}px ${rgba('#ffffff',.10)}`;
+  hold.appendChild(core); orbit.appendChild(hold); return orbit;
+}
+function renderSphere(){
+  const s=state.sphere, mount=$('mount'); mount.innerHTML='';
+  const wrap=document.createElement('div'); wrap.className='preview-wrap'; wrap.style.width=(s.sphereSize+260)+'px'; wrap.style.height=(s.sphereSize+260)+'px';
+  [...state.satellites].sort((a,b)=>a.zIndex-b.zIndex).forEach(sat=>wrap.appendChild(makeSatellite(sat)));
+  const sphere=document.createElement('div'); sphere.className='sphere'; sphere.style.width=s.sphereSize+'px'; sphere.style.height=s.sphereSize+'px'; sphere.style.border=`${s.borderWidth}px solid ${rgba(s.colorWhite,s.borderOpacity)}`; sphere.style.background=`radial-gradient(circle at 50% 53%, #000103 0 ${s.darkCoreStop}%, ${mix(s.colorMain,'#020309',.10)} ${Math.min(100,s.darkCoreStop+12)}%, ${mix(s.colorMain,'#020309',.34)} ${Math.min(100,s.darkCoreStop+25)}%, ${mix(s.colorMain,'#020309',.65)} ${Math.min(100,s.colorRampStop-12)}%, ${mix(s.colorMain,'#03050a',.88)} ${s.colorRampStop}%, ${s.colorLight} 94%, ${s.colorWhite} 100%)`; sphere.style.boxShadow=`0 0 12px ${rgba(s.colorWhite,.96)}, 0 0 28px ${rgba(s.colorWhite,.28)}, 0 0 ${Math.max(18,s.mainGlow*.36)}px ${rgba(s.colorLight,.52)}, 0 0 ${Math.max(28,s.mainGlow*.72)}px ${rgba(s.colorMain,.62)}, 0 0 ${Math.max(44,s.mainGlow*1.08)}px ${rgba(s.colorMain,.36)}, inset 0 0 18px ${rgba(s.colorWhite,.08)}, inset 0 0 38px ${rgba(s.colorMain,.24)}`;
+
+  const outerColor=document.createElement('span'); outerColor.className='layer'; outerColor.style.inset='-3px'; outerColor.style.filter=`blur(${s.outerColorBlur}px)`; outerColor.style.boxShadow=`0 0 ${Math.max(2,s.outerColorStrength*.08)}px ${rgba(s.colorLight,.55)}, 0 0 ${Math.max(4,s.outerColorStrength*.18)}px ${rgba(s.colorMain,.78)}, 0 0 ${Math.max(8,s.outerColorStrength*.32)}px ${rgba(s.colorMain,.34)}`; outerColor.style.zIndex='1';
+
+  const innerBand=document.createElement('span'); innerBand.className='layer'; innerBand.style.inset='8px'; innerBand.style.filter=`blur(${s.colorInnerBandBlur}px)`; innerBand.style.background=`radial-gradient(circle at 50% 54%, transparent 0 56%, ${rgba(s.colorMain,s.colorInnerBand/380)} 67%, ${rgba(s.colorMain,s.colorInnerBand/220)} 76%, ${rgba(s.colorLight,s.colorInnerBand/250)} 84%, transparent 96%)`; innerBand.style.zIndex='2';
+
+  const innerColor=document.createElement('span'); innerColor.className='layer'; innerColor.style.inset='11px'; innerColor.style.filter=`blur(${s.innerColorBlur}px)`; innerColor.style.boxShadow=`inset 0 0 ${Math.max(1,s.innerColorStrength*.18)}px ${rgba(s.colorMain,.28)}, inset 0 0 ${Math.max(2,s.innerColorStrength*.42)}px ${rgba(s.colorMain,.22)}, inset 0 0 ${Math.max(4,s.innerColorStrength*.65)}px ${rgba(s.colorLight,.12)}`; innerColor.style.zIndex='3';
+
+  const whiteDissolveIn=document.createElement('span'); whiteDissolveIn.className='layer'; whiteDissolveIn.style.inset='1px'; whiteDissolveIn.style.filter=`blur(${s.whiteInnerBlur}px)`; whiteDissolveIn.style.boxShadow=`inset 0 0 0 ${Math.max(.5,s.borderWidth*.75)}px ${rgba(s.colorWhite,Math.min(1,s.borderOpacity))}, inset 0 0 ${Math.max(0,s.whiteInnerGlow)}px ${rgba(s.colorWhite,.72)}, inset 0 0 ${Math.max(0,s.whiteFrontSpread)}px ${rgba(s.colorWhite,.45)}, inset 0 0 ${Math.max(0,s.whiteFrontSpread*2.2)}px ${rgba(s.colorWhite,.18)}`; whiteDissolveIn.style.zIndex='4';
+
+  const whiteDissolveOut=document.createElement('span'); whiteDissolveOut.className='layer'; whiteDissolveOut.style.inset='-2px'; whiteDissolveOut.style.filter=`blur(${s.whiteOuterBlur}px)`; whiteDissolveOut.style.boxShadow=`0 0 ${Math.max(0,s.whiteOuterGlow*.20)}px ${rgba(s.colorWhite,.96)}, 0 0 ${Math.max(0,s.whiteOuterGlow*.42)}px ${rgba(s.colorWhite,.58)}, 0 0 ${Math.max(0,s.whiteBackSpread)}px ${rgba(s.colorWhite,.34)}, 0 0 ${Math.max(0,s.whiteBackSpread*2.4)}px ${rgba(s.colorWhite,.14)}`; whiteDissolveOut.style.zIndex='5';
+
+  const gloss=document.createElement('span'); gloss.className='layer'; gloss.style.top='7%'; gloss.style.left='14%'; gloss.style.width='70%'; gloss.style.height='27%'; gloss.style.background=`linear-gradient(180deg, ${rgba('#ffffff',s.highlightOpacity)} 0%, ${rgba('#ffffff',s.highlightOpacity*.42)} 38%, transparent 100%)`; gloss.style.filter=`blur(${s.highlightBlur}px)`; gloss.style.zIndex='7';
+
+  const label=document.createElement('span'); label.className='labelTxt'; label.textContent=s.labelText; label.style.fontSize=s.labelSize+'px'; label.style.fontWeight=s.labelWeight; label.style.color=s.labelColor; label.style.textShadow=`0 0 10px ${rgba(s.colorWhite,.96)}, 0 0 ${Math.max(8,s.labelGlow*.42)}px ${rgba(s.colorLight,.84)}, 0 0 ${Math.max(10,s.labelGlow)}px ${rgba(s.colorMain,.82)}`;
+
+  sphere.append(outerColor,innerBand,innerColor,whiteDissolveIn,whiteDissolveOut,gloss,label); wrap.appendChild(sphere); mount.appendChild(wrap);
+}
+function satField(label,id,val,type='number',min='',max='',step=''){ return `<div class="field"><label>${label}</label><input type="${type}" id="${id}" value="${esc(val)}" ${min!==''?`min="${min}"`:''} ${max!==''?`max="${max}"`:''} ${step!==''?`step="${step}"`:''}></div>` }
+function satSelect(label,id,val,opts){ return `<div class="field"><label>${label}</label><select id="${id}">${opts.map(o=>`<option value="${o}" ${o===val?'selected':''}>${o}</option>`).join('')}</select></div>` }
+function renderSatControls(){
+  const host=$('satList'); host.innerHTML='';
+  state.satellites.forEach((sat,idx)=>{
+    const card=document.createElement('div'); card.className='sat-card';
+    card.innerHTML=`<div class="sat-top"><strong>Mini esfera ${idx+1}</strong><div class="sat-actions"><button class="small" data-a="up" data-id="${sat.id}">↑</button><button class="small" data-a="down" data-id="${sat.id}">↓</button><button class="small" data-a="dup" data-id="${sat.id}">duplicar</button><button class="small" data-a="del" data-id="${sat.id}">remover</button></div></div><div class="grid">${satSelect('Âncora',`sat-${sat.id}-anchor`,sat.anchor,['top','bottom','left','right'])}${satField('Largura órbita',`sat-${sat.id}-orbitWidth`,sat.orbitWidth,'number',20,600,1)}${satField('Altura órbita',`sat-${sat.id}-orbitHeight`,sat.orbitHeight,'number',20,600,1)}${satField('Rotação órbita',`sat-${sat.id}-orbitRotate`,sat.orbitRotate,'number',-360,360,1)}${satField('Duração (s)',`sat-${sat.id}-duration`,sat.duration,'number',0.2,60,0.1)}${satSelect('Direção',`sat-${sat.id}-direction`,sat.direction,['normal','reverse'])}${satField('Fase',`sat-${sat.id}-phase`,sat.phase,'number',-360,360,1)}${satField('Tamanho',`sat-${sat.id}-size`,sat.size,'number',2,60,1)}${satField('Glow',`sat-${sat.id}-glow`,sat.glow,'number',0,120,0.1)}${satField('Opacidade',`sat-${sat.id}-opacity`,sat.opacity,'number',0,1,0.01)}${satField('Z-index',`sat-${sat.id}-zIndex`,sat.zIndex,'number',-20,120,1)}${satField('Offset X',`sat-${sat.id}-offsetX`,sat.offsetX,'number',-160,160,1)}${satField('Offset Y',`sat-${sat.id}-offsetY`,sat.offsetY,'number',-160,160,1)}${satField('Cor',`sat-${sat.id}-color`,sat.color,'color')}${satField('Cor clara',`sat-${sat.id}-light`,sat.light,'color')}${satField('Borda',`sat-${sat.id}-border`,sat.border,'color')}</div>`;
+    host.appendChild(card);
+    ['anchor','orbitWidth','orbitHeight','orbitRotate','duration','direction','phase','size','glow','opacity','zIndex','offsetX','offsetY','color','light','border'].forEach(k=>{ const el=$(`sat-${sat.id}-${k}`); el.addEventListener('input',()=>{sat[k]=el.type==='number'?parseFloat(el.value):el.value; render(false)}) });
+  });
+  host.querySelectorAll('button[data-a]').forEach(btn=>btn.addEventListener('click',()=>satAction(btn.dataset.a,btn.dataset.id)));
+}
+function satAction(a,id){ const i=state.satellites.findIndex(s=>s.id===id); if(i<0) return; if(a==='del') state.satellites.splice(i,1); else if(a==='dup'){ const c=clone(state.satellites[i]); c.id=idGen(); state.satellites.splice(i+1,0,c)} else if(a==='up'&&i>0){ [state.satellites[i-1],state.satellites[i]]=[state.satellites[i],state.satellites[i-1]] } else if(a==='down'&&i<state.satellites.length-1){ [state.satellites[i+1],state.satellites[i]]=[state.satellites[i],state.satellites[i+1]] } render() }
+function exportStyle(){
+  const s=state.sphere; let txt=`/* ESFERA PRINCIPAL */\nsphere {\n  size: ${s.sphereSize}px;\n  color-main: ${s.colorMain};\n  color-light: ${s.colorLight};\n  color-deep: ${s.colorDeep};\n  border-white: ${s.colorWhite};\n  border-width: ${s.borderWidth}px;\n  border-opacity: ${s.borderOpacity};\n  white-inner-glow: ${s.whiteInnerGlow}px;\n  white-outer-glow: ${s.whiteOuterGlow}px;\n  white-inner-blur: ${s.whiteInnerBlur}px;\n  white-outer-blur: ${s.whiteOuterBlur}px;\n  inner-color-strength: ${s.innerColorStrength};\n  outer-color-strength: ${s.outerColorStrength};\n  inner-color-blur: ${s.innerColorBlur}px;\n  outer-color-blur: ${s.outerColorBlur}px;\n  main-glow: ${s.mainGlow}px;\n  highlight-opacity: ${s.highlightOpacity};\n  highlight-blur: ${s.highlightBlur}px;\n  label: "${s.labelText}";\n  label-size: ${s.labelSize}px;\n  label-weight: ${s.labelWeight};\n  label-glow: ${s.labelGlow}px;\n  white-front-spread: ${s.whiteFrontSpread}px;\n  white-back-spread: ${s.whiteBackSpread}px;\n  color-inner-band: ${s.colorInnerBand};\n  color-inner-band-blur: ${s.colorInnerBandBlur}px;\n}\n\n`;
+  state.satellites.forEach((sat,idx)=>{ txt += `satellite-${idx+1} {\n  anchor: ${sat.anchor};\n  orbit-width: ${sat.orbitWidth}px;\n  orbit-height: ${sat.orbitHeight}px;\n  orbit-rotate: ${sat.orbitRotate}deg;\n  duration: ${sat.duration}s;\n  direction: ${sat.direction};\n  phase: ${sat.phase}deg;\n  size: ${sat.size}px;\n  color: ${sat.color};\n  light: ${sat.light};\n  border: ${sat.border};\n  glow: ${sat.glow}px;\n  opacity: ${sat.opacity};\n  z-index: ${sat.zIndex};\n  offset-x: ${sat.offsetX}px;\n  offset-y: ${sat.offsetY}px;\n}\n`; });
+  return txt.trim();
+}
+function renderExports(){ $('jsonOut').value=JSON.stringify(state,null,2); $('codeOut').value=exportStyle() }
+function render(sync=true){ if(sync) syncSphereFields(); renderPreviewBg(); renderSphere(); renderSatControls(); renderExports(); }
+function addSat(){ const c=state.sphere.colorMain; state.satellites.push({id:idGen(),anchor:'top',orbitWidth:220,orbitHeight:180,orbitRotate:Math.round(Math.random()*180-90),duration:Math.round((2+Math.random()*10)*10)/10,direction:Math.random()>.5?'normal':'reverse',phase:Math.round(Math.random()*360),size:10,color:c,light:lighten(c,.62),border:'#ffffff',glow:18,opacity:.24,zIndex:18,offsetX:0,offsetY:0}); render() }
+function saveLocal(){localStorage.setItem('nerael_editor_v3',JSON.stringify(state)); setStatus('Salvo localmente.')}
+function loadLocal(){const raw=localStorage.getItem('nerael_editor_v3'); if(!raw){setStatus('Nada salvo localmente.'); return;} try{state=JSON.parse(raw); render(); setStatus('Carregado.')}catch(e){console.error(e); setStatus('Falha ao carregar.') }}
+function resetAll(){ state=clone(defaults); render(); setStatus('Resetado com a configuração atual de referência.') }
+async function copyTxt(t,msg){ try{await navigator.clipboard.writeText(t); setStatus(msg)}catch(e){console.error(e); setStatus('Não consegui copiar automaticamente.')} }
+function importJson(){ try{state=JSON.parse($('jsonOut').value); render(); setStatus('JSON importado.')}catch(e){console.error(e); setStatus('JSON inválido.')} }
+function bindButtons(){ $('addSatBtn').addEventListener('click',addSat); $('resetBtn').addEventListener('click',resetAll); $('saveBtn').addEventListener('click',saveLocal); $('loadBtn').addEventListener('click',loadLocal); $('copyJsonBtn').addEventListener('click',()=>copyTxt($('jsonOut').value,'JSON copiado.')); $('copyCodeBtn').addEventListener('click',()=>copyTxt($('codeOut').value,'Estilo copiado.')); $('copyJsonBtnTop').addEventListener('click',()=>copyTxt($('jsonOut').value,'JSON copiado.')); $('copyCodeBtnTop').addEventListener('click',()=>copyTxt($('codeOut').value,'Estilo copiado.')); $('importBtn').addEventListener('click',importJson) }
+initSphereFields(); bindSphereEvents(); bindButtons(); render();
+</script>
+</body>
+</html>

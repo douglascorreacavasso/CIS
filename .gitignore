@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Saídas e estado local
+saidas/
+logs/*
+!logs/.gitkeep
+config/*.ok
+*.log
+*.tmp
+
+# Cópias históricas e arquivos de editor
+_backup*/
+*.antes*
+*.old
+*.bak
+.DS_Store
+Thumbs.db
+
+# Modelos pesados baixados localmente
+modelos/big-lama.pt
+
+# Resultados volumosos de bancadas
+testes/treino_massivo/ciclos/
+testes/ciclos_receitas/
+

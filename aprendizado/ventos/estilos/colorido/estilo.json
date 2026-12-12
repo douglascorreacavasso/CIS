@@ -1,0 +1,63 @@
+{
+ "nome": "colorido",
+ "titulo": "Correntes coloridas",
+ "fitas": [
+  {
+   "arq": "fita_0.png",
+   "comprimento": 224,
+   "largura": 53,
+   "angulo": -151.9
+  },
+  {
+   "arq": "fita_1.png",
+   "comprimento": 308,
+   "largura": 63,
+   "angulo": -178.4
+  },
+  {
+   "arq": "fita_2.png",
+   "comprimento": 179,
+   "largura": 51,
+   "angulo": -11.8
+  },
+  {
+   "arq": "fita_3.png",
+   "comprimento": 148,
+   "largura": 45,
+   "angulo": -168.4
+  },
+  {
+   "arq": "fita_4.png",
+   "comprimento": 238,
+   "largura": 63,
+   "angulo": -24.5
+  },
+  {
+   "arq": "fita_5.png",
+   "comprimento": 299,
+   "largura": 55,
+   "angulo": -154.8
+  },
+  {
+   "arq": "fita_6.png",
+   "comprimento": 164,
+   "largura": 49,
+   "angulo": -150.2
+  },
+  {
+   "arq": "fita_7.png",
+   "comprimento": 174,
+   "largura": 61,
+   "angulo": -165.2
+  }
+ ],
+ "largura_ref": 1672,
+ "saturacao": 194.3,
+ "matizes": [
+  10,
+  39,
+  139
+ ],
+ "quantas": 8,
+ "area": 0.113
+}

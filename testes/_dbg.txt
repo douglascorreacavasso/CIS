@@ -1,0 +1,5 @@
+rc 0 exists True
+
+[177356:187120:1109/230340.911:ERROR:components\edge_ess\vbs_encoder.cc:100] LoadEnclaveImageW failed, error code 577
+[177356:187120:1109/230341.837:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+51646 bytes written to file C:\Users\Douglas\AppData\Local\Temp\_x.png

@@ -1,0 +1,326 @@
+{
+ "sobre": "Efeitos dos vídeos marcados para o CIS (15/11). Cada um é uma página própria; o componente 'Efeito dos vídeos' põe ela dentro do site numa área marcada.",
+ "efeitos": [
+  {
+   "nome": "abajur_fofo_cordinha",
+   "titulo": "Cute Lamp - abajur que acende na cordinha",
+   "videos": [
+    "1074962677829656"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1074962677829656 (@the_coding_wizard, \"Cute Lamp\"). CSS transcrito do video: .lamp{height:40vmin; overflow:visible!important; cursor:pointer} .lamp__tongue{fill:var(--tongue); stroke:var(--cord)} .lamp__light{opacity:var(--on,0)} A ideia: UMA variavel CSS (--on: 0 ou 1) liga tudo (luz, cor da cupula, olhos, lingua). Puxar a cordinha alterna --on.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "abas_vidro_liquido_v5",
+   "titulo": "Glassy Navigation Tabs V5 + Liquid Button",
+   "videos": [],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) de dois videos de interface de vidro: 1169089658979277 \"Glassy Navigation Tabs V5\" (barra de vidro com uma \"bolha\" que desliza e sobe na aba ativa) e 1111188207906695 \"Liquid Button\" (capsulas de vidro que se enchem de luz colorida ao ligar). O codigo dos videos nao fica legivel (no do Liquid Button o editor mostra outro codigo, um teste de heap sort); esta e a reproducao do efeito. Tecnicas: backdrop-filter, sombras internas, um indicador absoluto que anda com transform + transicao elastica (cubic-bezier com valores > 1), e \"liquido\" = gradiente que sobe com scaleY.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "areia_particulas_sandbox",
+   "titulo": "Particle Simulator Sandbox",
+   "videos": [
+    "1008259507983737",
+    "1029844306480703"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1008259507983737 (\"Particle Simulator Sandbox\", Claude 4 x GPT-5) e da ideia do video 1029844306480703 (sandbox 2D onde \"cada pixel e real\"). Regras lidas na tela do video: \"Sand: Falls and piles up | Water: Flows and spreads | Wall: Blocks movement | Stone: Heavy, falls fast — Particles interact according to real physics\". Botoes: Sand, Water, Wall, Stone, Brush size, Clear. Tecnica (automato celular \"falling sand\"): grade de celulas; a cada quadro, de baixo para cima, cada grao tenta cair; se nao der, escorrega na diagonal; a agua tambem anda para os lados; areia afunda na agua (troca de lugar).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "barra_prazo_deadline",
+   "titulo": "Deadline Loading",
+   "videos": [
+    "1142552094445178"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1142552094445178 (@the_coding_wizard, \"Deadline Loading\"). JS transcrito do video (jQuery): var deadlineText = function(){ var $el = $('.deadline-days'); var html = '<div class=\"mask-red\"><div class=\"inner\">' + ... ; $el.html(html); } deadlineText(); deadlineAnimation(); timer(animationTime, days); setInterval(function(){ timer(animationTime, days); deadlineAnimation(); console.log('begin interval', animationTime * 1000); }, animationTime * 1000); Efeito: a barra vermelha (prazo) avanca da esquerda, um bonequinho corre na frente dela e o texto \"Deadline N\" tem uma mascara vermelha que cobre o branco conforme o tempo passa. Aqui sem jQuery (JS puro).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "botao_download_paraquedas",
+   "titulo": "Download Button - paraquedas",
+   "videos": [
+    "1025545712625997"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1025545712625997 (@codewith_muhilan, \"Download Button with animated\"). Trechos transcritos do video: .dl-parachute{width:280px;height:124px} ; .arrow{position:absolute;width:28px;height:32px;left:-80px...} svg .line{stroke:var(--color-line);fill:none} ; opacity:var(--parachute-o) ; transform:scale(var(--parachute-s)) ; .dl-parachute.success{--circle-opacity...; --y:var(--success-y)} ; rotate(180deg). Sequencia: botao redondo com seta -> a seta sobe, abre um paraquedas, desce balancando sobre uma linha que vira barra de progresso (0-100%) -> pousa -> vira um \"check\" de sucesso. Tudo com variaveis CSS mudadas pelo JS.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "cacar_fantasmas_corrente",
+   "titulo": "Hunting Ghosts: Chain & Jar",
+   "videos": [
+    "1148781257576013"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1148781257576013 (\"hunting_ghosts_chain_jar.html\", um HTML so). Funcao drawChain TRANSCRITA do video (linhas 552-575 do editor): const dx = x2 - x1, dy = y2 - y1, length = Math.hypot(dx, dy); if (length < 2) return; const angle = Math.atan2(dy, dx); ctx.strokeStyle = \"rgba(0,0,0,.55)\"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = \"rgba(123,154,171,.76)\"; ctx.lineWidth = 2.25; for (let d = 0, i = 0; d < length - 2; d += 8, i++) { const x = x1 + Math.cos(angle) * d, y = y1 + Math.sin(angle) * d; const wobble = Math.sin(now * .8) * .09; ... ctx.ellipse(0, 0, 4, 2.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } ctx.translate(x2, y2); ctx.rotate(angle); ctx.strokeStyle = \"#e8f8ff\"; ctx.lineWidth = 2; (gancho na ponta) Jogo: clique num fantasma -> a corrente sai do pote, prend",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "carrossel_3d_cartoes",
+   "titulo": "3D Carousel",
+   "videos": [
+    "1371627313942331"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1371627313942331 (@codewith_muhilan / lightswind.com, \"3d Carousel\"). Trechos transcritos do video: .carousel{position:relative; transform-style:preserve-3d; transition:transform 0.5s ease} titulo com background:linear-gradient(90deg,var(--primary),var(--secondary)); background-clip:text; color:transparent; text-shadow:0 0 15px rgba(157,0,255,0.5); animation:pulse 3s infinite alternate. O fundo do video e a \"WebGL Fluid Simulation\" (config transcrita: SIM_RESOLUTION:128, DYE_RESOLUTION:1440, CAPTURE_RESOLUTION:512, DENSITY_DISSIPATION:3.5, VELOCITY_DISSIPATION:2, PRESSURE:0.1, PRESSURE_ITERATIONS:20, CURL:10, SPLAT_RADIUS:0.5, SPLAT_FORCE:6000, SHADING:true, COLOR_UPDATE_SPEED:10, TRANSPARENT:true). Aqui o fundo e um substituto leve em canvas (manchas de cor que seguem o mouse); o carrossel e fiel ao video.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "cena_varias_janelas",
+   "titulo": "Multiple Window 3D Scene",
+   "videos": [
+    "1280780477555001"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1280780477555001 (\"Multiple Window 3d Scene\"). Codigo TRANSCRITO do video (script.js, linhas 1-13): function init() { initialized = true; setTimeout(() => { setupScene(); setupWindowManager(); resize(); updateWindowShape(false); render(); window.addEventListener(\"resize\", resize); }, 500); } Ideia: cada janela aberta se registra no localStorage com sua posicao NA TELA (window.screenX/screenY) e tamanho. Toda janela desenha TODAS as esferas em coordenadas da tela do monitor, convertidas para as suas coordenadas locais; por isso a cena \"continua\" de uma janela para outra e, quando duas janelas se aproximam, uma ponte de particulas liga as esferas. Abra este arquivo em 2 ou 3 janelas e arraste-as. (Desenho em canvas 2D com projecao 3D propria.)",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "circulos_neon_3d",
+   "titulo": "Círculos neon 3D",
+   "videos": [
+    "1357106878889036"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1357106878889036 (\"Create animation effect with HTML & CSS\", Codingsameer). HTML e CSS TRANSCRITOS do video (corrigidos onde o OCR errou: \"e/div\"->\"</div>\", \"aspect-ratto\"->\"aspect-ratio\", \"rgb(e,255,13)\"->\"rgb(0,255,13)\"): <div class=\"circle\" style=\"--i:0;\"></div> ... ate --i:20 .circle{position:absolute;background:transparent;width:calc(var(--i)*2.5vmin);aspect-ratio:1;border-radius:50%; border:3px solid rgb(0,255,13);transform-style:preserve-3d;transform:rotateX(70deg) translateZ(50px); animation:animate 3s ease-in-out calc(var(--i)*0.08s) infinite;box-shadow:0 0 15px rgb(124,124,124),inset 0 0 15px rgb(124,124,124)} @keyframes animate{0%,100%{transform:rotateX(70deg) translateZ(50px);filter:hue-rotate(0deg)} 50%{transform:rotateX(70deg) translateZ(-50px);filter:hue-rotate(360deg)}}",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "comet_survival",
+   "titulo": "Comet Survival",
+   "videos": [
+    "1009251778164699"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1009251778164699 (\"Comet Survival\", HTML+CSS+JS). Trechos TRANSCRITOS do video (classe do cometa): update(dt){ ... if (atingiu o chao) { this.state = \"rolling\"; this.vy = -this.vy * this.bounce * 0.1; this.rollDir = Math.random() < .5 ? -1 : 1; this.vx = this.rollDir * rand(100, 220) * (this.r / 20); this.heat = 1; this.flash = 1; } } impact(){ const power = clamp(this.r / 8, 2, 5.5); game.onCometImpact(this.x, GROUND_Y, power, this.r); } draw(ctx){ this.drawTrail(ctx); ctx.translate(this.x, this.y); ctx.rotate(this.rotation); ... ctx.globalCompositeOperation = \"lighter\"; } HUD visto: SCORE, TIME, LEVEL, \"SURVIVE // DODGE // CHAIN\", \"A/D MOVE\", \"W/SPACE JUMP\", tela \"MISSION FAILED / GAME OVER\".",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "coracao_particulas_config",
+   "titulo": "Heart Animation Config",
+   "videos": [
+    "2134352160756646"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) dos videos 2134352160756646 e 1824836045041401 (\"Heart Animation Config\"). Funcao TRANSCRITA do video (OCR corrigido: \"1e\" -> 10, \"5-Math\" -> 5 * Math): function initHeartPath() { heartPath = []; const PI2 = 6.28318; // 2*PI approximation const steps = Math.max(32, config.particleCount); for (let i = 0; i < steps; i++) { const t = (i / steps) * PI2; heartPath.push([ canvasWidth / 2 + 180 * Math.pow(Math.sin(t), 3), canvasHeight / 2 + 10 * -(15 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) ]); } } (curva do coracao classica: x = 16 sen^3 t, y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t, com escalas do video). Particulas perseguem pontos do caminho deixando rastro; painel com Cor, Tamanho, Particulas, Velocidade e Rastro.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "cortina_fios_letras",
+   "titulo": "Cortina de fios com letras",
+   "videos": [
+    "1569445321527704"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1569445321527704 (site artistico feito com o Cursor). Pedido que aparece no video (instrucao dada a IA): \"put an interactive string cloth under the China roof: top row pinned so it hangs, Chinese character grid, mouse brush / drag. Canvas in that centered scene area, under the roof, above the shadow. Base the physics on Liam Egan's CodePen\". Stack: index.html + styles.css + script.js. Tecnica: tecido de Verlet. Cada ponto guarda posicao atual e anterior; a gravidade puxa; restricoes de distancia entre vizinhos mantem a malha; a primeira linha fica presa ao telhado; o mouse empurra os pontos perto dele. Em cada no da malha e desenhado um caractere chines (prosperidade, paz, sorte...).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "cursor_tubos_coloridos",
+   "titulo": "Colorful Cursor - tubos de luz",
+   "videos": [
+    "1158170800210003"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1158170800210003 (\"Colorful Cursor\"). Codigo TRANSCRITO do video (script.js): const app = TubesCursor(canvas, { tubes: { colors: [\"#f967fb\", \"#53bc28\", \"#6958d5\"], lights: { intensity: 200, colors: [\"#83f36e\", \"#fe8a2e\", \"#ff008a\", \"#60aed5\"] } } }); document.body.addEventListener(\"click\", () => { const colors = randomColors(3); const lightsColors = randomColors(4); console.log(colors, lightsColors); app.tubes.setColors(colors); app.tubes.setLightsColors(lightsColors); }); TubesCursor vem da biblioteca aberta \"threejs-components\" (Kevin Levron), carregada pela CDN jsDelivr. Se a CDN nao carregar (sem internet), entra um substituto proprio em canvas 2D com o mesmo comportamento.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "dijkstra_raio",
+   "titulo": "Dijkstra's Lightning Path",
+   "videos": [
+    "2128980601006543"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 2128980601006543 (\"Dijkstra's Lightning Path\"). Funcao TRANSCRITA do video (linhas 99-125; OCR corrigido): function runDijkstra(graph, source, target) { const n = graph.nodes.length; const dist = new Float64Array(n).fill(Infinity); const prev = new Int32Array(n).fill(-1); const visited = new Uint8Array(n); const events = []; dist[source] = 0; const pq = [[0, source]]; while (pq.length) { pq.sort((a, b) => a[0] - b[0]); const [d, u] = pq.shift(); if (visited[u]) continue; visited[u] = 1; events.push({ time: d, type: \"settle\", node: u }); if (u === target) break; for (const { to: v, edge } of graph.adj[u]) { if (visited[v]) continue; const nd = d + edge.weight; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; pq.push([nd, v]); events.push({ time: d, endTime: nd, type: \"relax\", from: u, to: v, edge }); } } } return { dist, prev, events }; } De",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "jarvis_hud_cerebro",
+   "titulo": "J.A.R.V.I.S - HUD com cérebro",
+   "videos": [
+    "864754025995129"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) da interface do video 864754025995129 (\"Isso muda completamente o jeito que voce usa IA\", conversa com o \"Jarvis\"). Elementos vistos no video e refeitos aqui so com codigo (canvas 2D + HTML/CSS, sem imagem): - cerebro holografico azul em malha de pontos girando, com um feixe ate a rede de conhecimento embaixo (\"Obsidian Brain\"); - rede de nos em perspectiva (grafo) com nos amarelos piscando; - painel SYSTEMS (relogio, temperatura, servidor online, aneis de CPU/GPU/RAM); - painel AI MODELS e grade de \"skills\" (MIDX-CORE); painel METRICS com equalizador de voz e REC; botoes QUICK. O cerebro e um elipsoide de pontos deformado por \"sulcos\" (ruido senoidal) e com a fenda entre os hemisferios.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "jarvis_os_painel",
+   "titulo": "JarvisOS - painel",
+   "videos": [
+    "2605902233169421"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do painel \"JarvisOS\" do video 2605902233169421 (\"Do Pinterest ao app\"). No video o autor NAO mostra codigo: ele gera a tela num modelo de imagem, anima num modelo de video e pede ao Claude Code para montar o app. Aqui o mesmo visual e feito 100% em codigo (canvas 2D + CSS), sem imagem nem video: - orbe central tipo buraco negro com anel de acrecao dourado (particulas em elipse com brilho aditivo \"lighter\"); - orbitas finas com nos que piscam e linhas que ligam os nos aos cartoes do painel direito; - listas, relogio, linha do tempo v1..v5 e chat que \"digita\" sozinho (efeito maquina de escrever).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "loader_round6_formas",
+   "titulo": "Loading Animation - formas do Round 6",
+   "videos": [
+    "1018326687080606"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1018326687080606 (@the_coding_wizard). CSS transcrito do video: .loader{width:44px;height:44px;position:relative} .loader svg{display:block;width:100%;height:100%} .loader svg rect, .loader svg polygon, .loader svg circle{fill:none;stroke:var(--path);stroke-width:10px;stroke-linejoin:round;stroke-linecap:round} Tecnica: o contorno de cada forma e \"comido\" e \"redesenhado\" com stroke-dasharray/stroke-dashoffset em @keyframes, e um ponto (::before) percorre a forma em sincronia.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "login_luminaria_neon",
+   "titulo": "Neon Lamp Login Form",
+   "videos": [
+    "1662402818562457"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1662402818562457 (\"Neon Lamp Login Form\", code_wars_official). CSS transcrito do video (trechos legiveis): .hidden{pointer-events:none} ; .scene-container{align-items:center;gap:2rem; min-height:100vh;max-width:1160px;margin:0 auto;z-index:10} ; #dustCanvas{position:fixed;inset:0;width:100%;height:100%; display:none !important;z-index:2} ; .quick-controls{position:fixed;top:24px;right:28px;display:flex;gap:12px;z-index:50} Efeito: luminaria de mesa; clicar acende, o cone de luz ilumina a cena e o formulario \"Welcome\" aparece; os botoes de cor trocam a cor da luz (azul, verde, rosa, laranja), e o botao do formulario acompanha a cor (variavel CSS --luz).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "login_vidro_v3",
+   "titulo": "Glassy Login Form v3",
+   "videos": [
+    "1086431674156122"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1086431674156122 (\"Glassy Login Form v3\"). Efeitos vistos: cartao de vidro (backdrop-filter: blur + borda clara + brilho), fundo com faixas de luz diagonais em movimento, e troca \"Welcome Back\" <-> \"Create Account\" com o cartao girando em 3D (transform-style: preserve-3d + backface-visibility: hidden). O codigo do video nao fica legivel por inteiro; esta e a reproducao do mesmo efeito.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "micro_animacoes_css",
+   "titulo": "Microanimações CSS",
+   "videos": [],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) de 5 videos curtos de microanimacao, juntos numa pagina: A) 1876098359755985 \"Animated Favorite Button\" (code_wars_official): botao \"Favorite\" cuja estrela pula, gira e fica amarela; CSS transcrito: .favorite-button{-webkit-tap-highlight-color:transparent;-webkit-appearance:none; border:none;background:none;display:flex;width:50%;min-width:125px;padding:12px 24px 12px 16px} B) 2000043447335507 (Code with Nazia): cadastro em \"pilula\": icone de pessoa -> nome -> e-mail -> senha, um passo por vez. C) 2058619297952181 (@codewith_muhilan): \"CSS Animations\" — quadrados com @keyframes bounce, rotate, pulse, shake, flip. D) 1082848954264723 (serie \"CSS animation\"): elemento estatico ganha vida com transition cubic-bezier(0.1, 0.7, 1.2, 1). E) 1472086931430499 \"Animated Birthday Cake\": camadas do bolo caem uma a uma, a vela aparece e acende (CSS transcrito",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "neuronio_sinal",
+   "titulo": "Neuron Signal Transmission",
+   "videos": [
+    "1765695284421258"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) de 3 videos de neuronio/rede neural: 1765695284421258 (\"Neuron Animation\"), 2077373372873947 (\"Neuron Signal Transmission\") e 1554384036173127 (\"Quantum Neural Network\"). Funcao TRANSCRITA do video 1765695284421258 (Three.js, linhas 1-19; OCR corrigido): function createWanderingPath(start, dir, length, segments, jitterScale, endPoint) { let pts = [start.clone()]; let curr = start.clone(); let cDir = dir.clone().normalize(); for (let s = 0; s < segments; s++) { cDir.x += (Math.random() - 0.5) * jitterScale; cDir.y += (Math.random() - 0.5) * jitterScale; cDir.z += (Math.random() - 0.5) * jitterScale; cDir.normalize(); curr = curr.clone().add(cDir.clone().multiplyScalar(length / segments)); pts.push(curr); } if (endPoint) { const approach = endPoint.clone().add(new THREE.Vector3(-1.5, 0, 0)); pts[pts.length - 1] = approach; pts.push(endPoint.clone())",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "otp_cadeado_rolos",
+   "titulo": "OTP Animation - cadeado com rolos",
+   "videos": [
+    "1094681573410024",
+    "4620542611559462"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do efeito do video 1094681573410024 (\"otp.js by Muhammad Anees\"). Logica transcrita do video: reels = [...querySelectorAll('.reel')]; keydown -> se nao for digito, ignora; reels[code.length].roll(tecla); quando junta 4 digitos -> api.check(code).then(ok => ok ? lock.open() : lock.shake()). Aqui a \"api\" e simulada localmente (codigo certo = 2580). O mesmo autor tem uma 2a versao (video 4620542611559462, \"OTP vault\": 4 aneis travam um digito por vez, codigo errado o cofre treme, certo os ferrolhos recuam e abre) — mesma logica de teclado e verificacao desta reproducao.",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "particulas_threejs_morph",
+   "titulo": "Partículas Three.js que mudam de forma",
+   "videos": [
+    "1253533747292136",
+    "1506007727338970"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) de 3 videos da mesma serie (Three.js Animation): 1006675808636112 (morph entre formas), 1253533747292136 (esfera com aneis de particulas) e 1447719503840311 (segue o mouse). Codigo TRANSCRITO dos videos: for (let j = 0; j < particleCount; j++) { const angle = (j / particleCount) * Math.PI * 2; const radiusVariation = radius + (Math.random() - 0.5) * thickness; const x = Math.cos(angle) * radiusVariation; ... positions.push(x, y, z); colors.push(color.r, color.g, color.b); } function triggerMorph(direction) { if (!isTransitioning) { targetShape = (currentShape + direction + TOTAL_SHAPES) % TOTAL_SHAPES; isTransitioning = true; morphProgress = 0; updateInfo(targetShape); } } btnNext.addEventListener('click', () => triggerMorph(1)); const delta = clock.getDelta(); mouse.x += (targetMouse.x - mouse.x) * delta * 2.8; mouse.y += (targetMouse.y - mouse.y",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "search_wars_labirinto",
+   "titulo": "Search Wars - Pathfinding Arena",
+   "videos": [
+    "1519736026224311"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1519736026224311 (\"Search Wars: Pathfinding Arena\"). Codigo TRANSCRITO do video (linhas 565-587 do editor): function stepAgent(agent) { if (!gameState.running || gameState.finished || agent.finished) return; if (agent.id === \"dijkstra\") stepDijkstra(agent); else if (agent.id === \"astar\") stepAStar(agent); else if (agent.id === \"dfs\") stepDFS(agent); else stepSentinel(agent); } function updatePathAnimations() { for (let i = 0; i < agents.length; i++) { const agent = agents[i]; if (!agent.found || agent.pathAnimationDone) continue; const nextIndex = agent.animPath.length; if (nextIndex < agent.finalPath.length) { agent.animPath.push(agent.finalPath[nextIndex]); if (nextIndex % 2 === 0) { const node = agent.finalPath[nextIndex]; agent.pulses.push(makePulse(node.x, node.y, agent.color, 1.5)); } } else agent.pathAnimationDone = true; } } Labir",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "shader_estrelas_cadentes",
+   "titulo": "Shooting Stars - WebGL puro",
+   "videos": [],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) de 3 videos de shader WebGL: 1813527676292431 \"Shooting Stars\": shader de fragmento num <script type=\"x-shader/x-fragment\">, renderer = new Renderer(canvas, dpr), evento \"shader-error\" no canvas (codigo transcrito: const source = document.querySelector(\"script[type='x-shader/x-fragment']\")). 1475884407597224 \"Loading Spin\": funcao TRANSCRITA: function createShader(gl, type, source) { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { alert(\"shader compile error: \" + gl.getShaderInfoLog(shader)); gl.deleteShader(shader); return null; } return shader; } 1499126941132069: uniforms animados entre minimo e maximo (TRANSCRITO): const val = def.min + (def.max - def.min) * t; mat.uniforms[def.key].value = val; animTime += delta * ANIM_SPEED; mat.uniforms",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "teia_aranha_interativa",
+   "titulo": "Interactive Spider Web",
+   "videos": [
+    "1057190599201382"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1057190599201382 (Codingsameer, \"Interactive Spider Web\"). Codigo transcrito do video (parte do titulo ondulado, filtro SVG feTurbulence animado): var filter = document.querySelector(\"#turbulence\"); var frames = 0; var rad = Math.PI / 180; function freqAnimation(){ bfx = 0.005; bfy = 0.005; frames += .5; bfx += 0.0025 * Math.cos(frames * rad); bfy += 0.0025 * Math.sin(frames * rad); bf = bfx.toString() + \" \" + bfy.toString(); filter.setAttributeNS(null, \"baseFrequency\", bf); window.requestAnimationFrame(freqAnimation); } window.requestAnimationFrame(freqAnimation); A teia: pontos espalhados; os que ficam perto do cursor ligam-se a ele e entre si com linhas (canvas).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  },
+  {
+   "nome": "upload_basquete",
+   "titulo": "Drag & Drop Basketball Upload",
+   "videos": [
+    "1712634017104881"
+   ],
+   "tecnica": "Reproducao feita por Claude (15/11/2026) do video 1712634017104881 (\"Drag & Drop Basketball Upload Animation\", Code By Gaurav). CSS transcrito do video (camada da animacao): .dock{position:absolute;left:0;right:0;bottom:0;z-index:4;pointer-events:none; padding-top:0;padding-bottom:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px)); display:flex;flex-direction:column;align-items:center;gap:10px} Efeito: o arquivo vira uma \"bola\" que e arremessada em arco (parabola) ate a cesta \"Drop files here\"; ao entrar, a cesta balanca, aparece \"Uploaded\" e o arquivo entra na lista com barra de progresso. Funciona arrastando arquivo de verdade ou pelo botao \"Take the shot\" (simula um arquivo).",
+   "precisa_internet": false,
+   "bibliotecas": [],
+   "testado": true,
+   "autor": "reprodução escrita pelo Claude a partir do vídeo (15/11)"
+  }
+ ]
+}

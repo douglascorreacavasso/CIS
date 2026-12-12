@@ -1,0 +1,46 @@
+{
+ "quando": "2026-11-17 12:59:53",
+ "sites": 162,
+ "sites_teste": 32,
+ "amostras_treino": 56267,
+ "recall_das_propostas": 0.568,
+ "por_classe": {
+  "botao": {
+   "precisao": 0.254,
+   "revocacao": 0.175,
+   "f1": 0.207,
+   "exemplos_teste": 166
+  },
+  "campo": {
+   "precisao": 1.0,
+   "revocacao": 0.115,
+   "f1": 0.207,
+   "exemplos_teste": 26
+  },
+  "imagem": {
+   "precisao": 0.404,
+   "revocacao": 0.124,
+   "f1": 0.189,
+   "exemplos_teste": 170
+  },
+  "link": {
+   "precisao": 0.14,
+   "revocacao": 0.038,
+   "f1": 0.059,
+   "exemplos_teste": 799
+  },
+  "icone": {
+   "precisao": 0.0,
+   "revocacao": 0.0,
+   "f1": 0.0,
+   "exemplos_teste": 57
+  }
+ },
+ "limiar": {
+  "botao": 0.35,
+  "campo": 0.3,
+  "imagem": 0.3,
+  "link": 0.3,
+  "icone": 0.3
+ }
+}

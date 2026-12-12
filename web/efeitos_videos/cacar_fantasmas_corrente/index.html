@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hunting Ghosts: Chain & Jar</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1148781257576013 ("hunting_ghosts_chain_jar.html", um HTML so).
+     Funcao drawChain TRANSCRITA do video (linhas 552-575 do editor):
+       const dx = x2 - x1, dy = y2 - y1, length = Math.hypot(dx, dy); if (length < 2) return; const angle = Math.atan2(dy, dx);
+       ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+       ctx.strokeStyle = "rgba(123,154,171,.76)"; ctx.lineWidth = 2.25;
+       for (let d = 0, i = 0; d < length - 2; d += 8, i++) { const x = x1 + Math.cos(angle) * d, y = y1 + Math.sin(angle) * d;
+         const wobble = Math.sin(now * .8) * .09; ... ctx.ellipse(0, 0, 4, 2.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+       ctx.translate(x2, y2); ctx.rotate(angle); ctx.strokeStyle = "#e8f8ff"; ctx.lineWidth = 2; (gancho na ponta)
+     Jogo: clique num fantasma -> a corrente sai do pote, prende e puxa para dentro. Placar SCORE / TIME / CAUGHT e Pause. -->
+<style>body{margin:0;background:#16181c;color:#e8ecf2;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center}
+header{display:flex;justify-content:space-between;align-items:center;width:min(640px,96vw);padding:10px 0;font-family:system-ui;font-size:12px;color:#9aa}
+header b{display:block;font-size:20px;color:#fff}h1{font-style:italic;font-size:18px;margin:0;color:#fff}button{background:#2a2e36;color:#fff;border:1px solid #444;border-radius:8px;padding:6px 10px;cursor:pointer}
+canvas{background:radial-gradient(circle at 50% 40%,#2a2e35,#14161a);border-radius:10px;cursor:crosshair;width:min(640px,96vw)}</style></head><body>
+<header><div>SCORE<b id="sc">000</b></div><div style="text-align:center">TIME<b id="tm">15</b></div><h1>Hunting Ghosts: Chain &amp; Jar</h1><div style="text-align:right">CAUGHT<b id="cg">0</b></div><button id="pa">II Pause</button></header>
+<canvas id="c" width="640" height="460"></canvas>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"), JAR = { x: 320, y: 360 };
+let ghosts = [], chain = null, score = 0, caught = 0, tempo = 15, pausado = false, fim = false, ultT = performance.now();
+function novo() { return { x: 60 + Math.random() * 520, y: 40 + Math.random() * 200, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 40, fase: Math.random() * 6, preso: false, noPote: false }; }
+for (let i = 0; i < 6; i++) ghosts.push(novo());
+function drawChain(x1, y1, x2, y2, now) {
+  const dx = x2 - x1, dy = y2 - y1, length = Math.hypot(dx, dy); if (length < 2) return; const angle = Math.atan2(dy, dx);
+  ctx.save(); ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = "rgba(123,154,171,.76)"; ctx.fillStyle = "#354855"; ctx.lineWidth = 2.25;
+  for (let d = 0, i = 0; d < length - 2; d += 8, i++) { const x = x1 + Math.cos(angle) * d, y = y1 + Math.sin(angle) * d;
+    const wobble = Math.sin(now * .008 + i * .8) * .09; ctx.save(); ctx.translate(x, y); ctx.rotate(angle + (i % 2 ? Math.PI / 2 : 0) + wobble);
+    ctx.beginPath(); ctx.ellipse(0, 0, 4, 2.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  ctx.restore(); ctx.save(); ctx.translate(x2, y2); ctx.rotate(angle); ctx.strokeStyle = "#e8f8ff"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(3, 0); ctx.lineTo(-2, 4); ctx.stroke(); ctx.restore(); }
+function fantasma(g, t) { ctx.save(); ctx.translate(g.x, g.y + Math.sin(t / 300 + g.fase) * 4); ctx.fillStyle = g.preso ? "#dff" : "#fff"; ctx.shadowColor = "#bff"; ctx.shadowBlur = g.preso ? 18 : 8;
+  ctx.beginPath(); ctx.arc(0, 0, 11, Math.PI, 0); ctx.lineTo(11, 12); for (let k = 0; k < 4; k++) ctx.lineTo(11 - (k + .5) * 5.5, 12 - (k % 2 ? 0 : 4)); ctx.lineTo(-11, 12); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = "#111"; ctx.fillRect(-5, -3, 3, 4); ctx.fillRect(2, -3, 3, 4); ctx.restore(); }
+function pote() { ctx.save(); ctx.translate(JAR.x, JAR.y); ctx.fillStyle = "#9fd8ff22"; ctx.strokeStyle = "#cfe8ff"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-55, -50, 110, 110, 22); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#3b4350"; ctx.fillRect(-30, -66, 60, 16); ctx.restore(); }
+cv.addEventListener("click", e => { if (pausado || fim || chain) return; const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * cv.width / r.width, my = (e.clientY - r.top) * cv.height / r.height;
+  const alvo = ghosts.find(g => !g.noPote && Math.hypot(g.x - mx, g.y - my) < 24); chain = { tx: mx, ty: my, ext: 0, alvo, volta: false }; });
+document.getElementById("pa").onclick = () => { pausado = !pausado; document.getElementById("pa").textContent = pausado ? "▶ Play" : "II Pause"; };
+(function loop(t) { const dt = Math.min(.05, (t - ultT) / 1000); ultT = t;
+  if (!pausado && !fim) { tempo -= dt; if (tempo <= 0) { tempo = 0; fim = true; }
+    ghosts.forEach(g => { if (g.noPote) { if (g.jx === undefined) { g.jx = JAR.x + (Math.random() - .5) * 70; g.jy = JAR.y + (Math.random() - .3) * 60; } g.x += (g.jx + Math.sin(t / 500 + g.fase) * 6 - g.x) * .05; g.y += (g.jy - g.y) * .05; return; } if (g.preso) return;
+      g.x += g.vx * dt; g.y += g.vy * dt; if (g.x < 20 || g.x > 620) g.vx *= -1; if (g.y < 20 || g.y > 270) g.vy *= -1; });
+    if (chain) { const sx = JAR.x, sy = JAR.y - 66, L = Math.hypot(chain.tx - sx, chain.ty - sy);
+      if (!chain.volta) { chain.ext += 900 * dt; if (chain.alvo) { chain.tx = chain.alvo.x; chain.ty = chain.alvo.y; }
+        if (chain.ext >= L) { chain.ext = L; chain.volta = true; if (chain.alvo) chain.alvo.preso = true; } }
+      else { chain.ext -= 600 * dt; if (chain.alvo) { const a = Math.atan2(chain.ty - sy, chain.tx - sx); chain.alvo.x = sx + Math.cos(a) * chain.ext; chain.alvo.y = sy + Math.sin(a) * chain.ext; }
+        if (chain.ext <= 0) { if (chain.alvo) { chain.alvo.preso = false; chain.alvo.noPote = true; caught++; score += 10; ghosts.push(novo()); } chain = null; } } } }
+  ctx.clearRect(0, 0, cv.width, cv.height); ghosts.filter(g => g.noPote).forEach(g => fantasma(g, t)); pote(); ghosts.filter(g => !g.noPote).forEach(g => fantasma(g, t));
+  if (chain) { const sx = JAR.x, sy = JAR.y - 66, a = Math.atan2(chain.ty - sy, chain.tx - sx); drawChain(sx, sy, sx + Math.cos(a) * chain.ext, sy + Math.sin(a) * chain.ext, t); }
+  if (fim) { ctx.fillStyle = "#000a"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = "#fff"; ctx.font = "28px Georgia"; ctx.textAlign = "center"; ctx.fillText(`Tempo! Você pegou ${caught} fantasmas`, 320, 220); }
+  document.getElementById("sc").textContent = String(score).padStart(3, "0"); document.getElementById("tm").textContent = Math.ceil(tempo); document.getElementById("cg").textContent = caught;
+  requestAnimationFrame(loop); })(ultT);
+</script></body></html>

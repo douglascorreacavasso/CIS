@@ -1,0 +1,592 @@
+{
+ "testes": 779775,
+ "ciclos": 58,
+ "rodadas": [
+  {
+   "boa": 0.38573776878693344,
+   "db": 19.75686876660393,
+   "boa_atual_motor": 0.3961146252239695,
+   "boa_logo_real": 0.533554411317436,
+   "db_logo_real": 22.053025772191866,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.3973,
+     "db": 19.43
+    },
+    "logo": {
+     "boa": 0.2174,
+     "db": 17.05
+    },
+    "mosaico": {
+     "boa": 0.3794,
+     "db": 20.33
+    },
+    "contorno": {
+     "boa": 0.3144,
+     "db": 18.25
+    },
+    "sujo": {
+     "boa": 0.2222,
+     "db": 17.54
+    },
+    "logo_real": {
+     "boa": 0.5336,
+     "db": 22.05
+    },
+    "TODOS": {
+     "boa": 0.3857,
+     "db": 19.76
+    }
+   },
+   "quando": "2026-11-22 15:59",
+   "ficou": true
+  },
+  {
+   "boa": 0.2945661563424672,
+   "db": 19.37161672165633,
+   "boa_atual_motor": 0.3122414519422506,
+   "boa_logo_real": 0.42472213027952904,
+   "db_logo_real": 21.827338549124086,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.2977,
+     "db": 18.91
+    },
+    "logo": {
+     "boa": 0.153,
+     "db": 15.46
+    },
+    "mosaico": {
+     "boa": 0.2902,
+     "db": 19.77
+    },
+    "contorno": {
+     "boa": 0.2307,
+     "db": 18.2
+    },
+    "sujo": {
+     "boa": 0.1508,
+     "db": 17.91
+    },
+    "logo_real": {
+     "boa": 0.4247,
+     "db": 21.83
+    },
+    "TODOS": {
+     "boa": 0.2946,
+     "db": 19.37
+    }
+   },
+   "quando": "2026-11-23 01:49",
+   "motivo": "não subiu",
+   "ficou": false
+  },
+  {
+   "boa": 0.2904138407303327,
+   "db": 19.586768247799203,
+   "boa_atual_motor": 0.3122414519422506,
+   "boa_logo_real": 0.4232573986224123,
+   "db_logo_real": 22.120817775082287,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.3096,
+     "db": 19.67
+    },
+    "logo": {
+     "boa": 0.1573,
+     "db": 15.98
+    },
+    "mosaico": {
+     "boa": 0.2739,
+     "db": 19.84
+    },
+    "contorno": {
+     "boa": 0.2093,
+     "db": 17.84
+    },
+    "sujo": {
+     "boa": 0.1444,
+     "db": 17.79
+    },
+    "logo_real": {
+     "boa": 0.4233,
+     "db": 22.12
+    },
+    "TODOS": {
+     "boa": 0.2904,
+     "db": 19.59
+    }
+   },
+   "quando": "2026-11-23 05:51",
+   "motivo": "não subiu",
+   "ficou": false
+  },
+  {
+   "boa": 0.2798141407752631,
+   "db": 19.414948474007307,
+   "boa_atual_motor": 0.3122414519422506,
+   "boa_logo_real": 0.4139905118479296,
+   "db_logo_real": 22.139779680335646,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.3017,
+     "db": 19.34
+    },
+    "logo": {
+     "boa": 0.1519,
+     "db": 15.24
+    },
+    "mosaico": {
+     "boa": 0.2797,
+     "db": 19.99
+    },
+    "contorno": {
+     "boa": 0.1722,
+     "db": 17.52
+    },
+    "sujo": {
+     "boa": 0.1324,
+     "db": 17.64
+    },
+    "logo_real": {
+     "boa": 0.414,
+     "db": 22.14
+    },
+    "TODOS": {
+     "boa": 0.2798,
+     "db": 19.41
+    }
+   },
+   "quando": "2026-11-23 09:43",
+   "motivo": "um tipo caiu mais de 3 pontos: {'contorno': 0.0548}",
+   "ficou": false
+  },
+  {
+   "boa": 0.2759286956551014,
+   "db": 19.2409922809469,
+   "boa_atual_motor": 0.3122414519422506,
+   "boa_logo_real": 0.392175960945855,
+   "db_logo_real": 21.24209768634494,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.2765,
+     "db": 19.32
+    },
+    "logo": {
+     "boa": 0.17,
+     "db": 16.09
+    },
+    "mosaico": {
+     "boa": 0.2603,
+     "db": 19.41
+    },
+    "contorno": {
+     "boa": 0.2129,
+     "db": 18.24
+    },
+    "sujo": {
+     "boa": 0.1469,
+     "db": 17.76
+    },
+    "logo_real": {
+     "boa": 0.3922,
+     "db": 21.24
+    },
+    "TODOS": {
+     "boa": 0.2759,
+     "db": 19.24
+    }
+   },
+   "quando": "2026-11-23 13:32",
+   "motivo": "um tipo caiu mais de 3 pontos: {'texto': 0.0312, 'logo_real': 0.0389}",
+   "ficou": false
+  },
+  {
+   "boa": 0.29715763414950636,
+   "db": 19.451409117465293,
+   "boa_atual_motor": 0.3122414519422506,
+   "boa_logo_real": 0.4204793717984875,
+   "db_logo_real": 22.11148744454051,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.299,
+     "db": 18.61
+    },
+    "logo": {
+     "boa": 0.1664,
+     "db": 15.67
+    },
+    "mosaico": {
+     "boa": 0.2872,
+     "db": 19.15
+    },
+    "contorno": {
+     "boa": 0.2371,
+     "db": 18.22
+    },
+    "sujo": {
+     "boa": 0.1641,
+     "db": 18.44
+    },
+    "logo_real": {
+     "boa": 0.4205,
+     "db": 22.11
+    },
+    "TODOS": {
+     "boa": 0.2972,
+     "db": 19.45
+    }
+   },
+   "quando": "2026-11-23 17:23",
+   "motivo": "o total ficou igual e o tipo mais fraco (sujo) subiu",
+   "ficou": true
+  },
+  {
+   "boa": 0.2781609041040376,
+   "db": 19.553838971663243,
+   "boa_atual_motor": 0.3122414519422506,
+   "boa_logo_real": 0.3982371591149963,
+   "db_logo_real": 22.532797527099042,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.2938,
+     "db": 18.85
+    },
+    "logo": {
+     "boa": 0.1575,
+     "db": 15.82
+    },
+    "mosaico": {
+     "boa": 0.2533,
+     "db": 19.31
+    },
+    "contorno": {
+     "boa": 0.2107,
+     "db": 17.8
+    },
+    "sujo": {
+     "boa": 0.1521,
+     "db": 17.98
+    },
+    "logo_real": {
+     "boa": 0.3982,
+     "db": 22.53
+    },
+    "TODOS": {
+     "boa": 0.2782,
+     "db": 19.55
+    }
+   },
+   "quando": "2026-11-23 21:09",
+   "motivo": "um tipo caiu mais de 3 pontos: {'mosaico': 0.0339}",
+   "ficou": false
+  },
+  {
+   "boa": 0.30598125343582133,
+   "db": 19.579590393580368,
+   "boa_atual_motor": 0.40560435038618525,
+   "boa_logo_real": 0.4297829227877885,
+   "db_logo_real": 22.134987598287044,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.2888,
+     "db": 18.48
+    },
+    "logo": {
+     "boa": 0.1901,
+     "db": 16.63
+    },
+    "mosaico": {
+     "boa": 0.3011,
+     "db": 19.87
+    },
+    "contorno": {
+     "boa": 0.2483,
+     "db": 17.65
+    },
+    "sujo": {
+     "boa": 0.1682,
+     "db": 18.39
+    },
+    "logo_real": {
+     "boa": 0.4298,
+     "db": 22.13
+    },
+    "TODOS": {
+     "boa": 0.306,
+     "db": 19.58
+    }
+   },
+   "quando": "2026-11-24 01:45",
+   "motivo": "o total subiu",
+   "ficou": true
+  },
+  {
+   "boa": 0.4224789202487263,
+   "db": 20.413336923838205,
+   "boa_atual_motor": 0.4224789202487263,
+   "boa_logo_real": 0.5483291367005884,
+   "db_logo_real": 23.570279083417915,
+   "por_tipo": {
+    "texto": {
+     "boa": 0.454,
+     "db": 19.22
+    },
+    "logo": {
+     "boa": 0.2809,
+     "db": 16.94
+    },
+    "mosaico": {
+     "boa": 0.4454,
+     "db": 20.97
+    },
+    "contorno": {
+     "boa": 0.3927,
+     "db": 18.45
+    },
+    "sujo": {
+     "boa": 0.2006,
+     "db": 17.99
+    },
+    "logo_real": {
+     "boa": 0.5483,
+     "db": 23.57
+    },
+    "TODOS": {
+     "boa": 0.4225,
+     "db": 20.41
+    }
+   },
+   "quando": "2026-11-24 06:41",
+   "motivo": "o total subiu",
+   "ficou": true
+  }
+ ],
+ "antes": {
+  "boa": 0.2970943942520184,
+  "db": 19.75686876660393,
+  "boa_atual_motor": 0.3122414519422506,
+  "boa_logo_real": 0.43108812584965495,
+  "db_logo_real": 22.053025772191866,
+  "por_tipo": {
+   "texto": {
+    "boa": 0.3077,
+    "db": 19.43
+   },
+   "logo": {
+    "boa": 0.1695,
+    "db": 17.05
+   },
+   "mosaico": {
+    "boa": 0.2826,
+    "db": 20.33
+   },
+   "contorno": {
+    "boa": 0.227,
+    "db": 18.25
+   },
+   "sujo": {
+    "boa": 0.1379,
+    "db": 17.54
+   },
+   "logo_real": {
+    "boa": 0.4311,
+    "db": 22.05
+   },
+   "TODOS": {
+    "boa": 0.2971,
+    "db": 19.76
+   }
+  },
+  "quando": "2026-11-22 23:40"
+ },
+ "melhor": {
+  "boa": 0.4224789202487263,
+  "db": 20.413336923838205,
+  "boa_atual_motor": 0.4224789202487263,
+  "boa_logo_real": 0.5483291367005884,
+  "db_logo_real": 23.570279083417915,
+  "por_tipo": {
+   "texto": {
+    "boa": 0.454,
+    "db": 19.22
+   },
+   "logo": {
+    "boa": 0.2809,
+    "db": 16.94
+   },
+   "mosaico": {
+    "boa": 0.4454,
+    "db": 20.97
+   },
+   "contorno": {
+    "boa": 0.3927,
+    "db": 18.45
+   },
+   "sujo": {
+    "boa": 0.2006,
+    "db": 17.99
+   },
+   "logo_real": {
+    "boa": 0.5483,
+    "db": 23.57
+   },
+   "TODOS": {
+    "boa": 0.4225,
+    "db": 20.41
+   }
+  },
+  "quando": "2026-11-24 06:41",
+  "motivo": "o total subiu"
+ },
+ "criado": "2026-11-22 11:13",
+ "orcamento": 3000000,
+ "reguas_antigas": [
+  {
+   "regua": "10_tons",
+   "antes": {
+    "boa": 0.36168488573449636,
+    "db": 18.3383911027916,
+    "boa_atual_motor": 0.3961146252239695,
+    "boa_logo_real": 0.5011767024723671,
+    "db_logo_real": 19.751479834252464,
+    "por_tipo": {
+     "texto": {
+      "boa": 0.3786,
+      "db": 18.82
+     },
+     "logo": {
+      "boa": 0.2089,
+      "db": 15.6
+     },
+     "mosaico": {
+      "boa": 0.3411,
+      "db": 18.57
+     },
+     "contorno": {
+      "boa": 0.288,
+      "db": 17.85
+     },
+     "sujo": {
+      "boa": 0.2164,
+      "db": 17.05
+     },
+     "logo_real": {
+      "boa": 0.5012,
+      "db": 19.75
+     },
+     "TODOS": {
+      "boa": 0.3617,
+      "db": 18.34
+     }
+    },
+    "quando": "2026-11-22 11:43"
+   },
+   "melhor": {
+    "boa": 0.38573776878693344,
+    "db": 19.75686876660393,
+    "boa_atual_motor": 0.3961146252239695,
+    "boa_logo_real": 0.533554411317436,
+    "db_logo_real": 22.053025772191866,
+    "por_tipo": {
+     "texto": {
+      "boa": 0.3973,
+      "db": 19.43
+     },
+     "logo": {
+      "boa": 0.2174,
+      "db": 17.05
+     },
+     "mosaico": {
+      "boa": 0.3794,
+      "db": 20.33
+     },
+     "contorno": {
+      "boa": 0.3144,
+      "db": 18.25
+     },
+     "sujo": {
+      "boa": 0.2222,
+      "db": 17.54
+     },
+     "logo_real": {
+      "boa": 0.5336,
+      "db": 22.05
+     },
+     "TODOS": {
+      "boa": 0.3857,
+      "db": 19.76
+     }
+    },
+    "quando": "2026-11-22 15:59"
+   },
+   "testes": 102800,
+   "ciclos": 8
+  }
+ ],
+ "regua": "olho_v1",
+ "pesos_foco": {
+  "texto": 0.1525,
+  "logo": 0.1878,
+  "mosaico": 0.1541,
+  "contorno": 0.1644,
+  "sujo": 0.2058,
+  "logo_real": 0.1354
+ },
+ "notas_doug": {
+  "logo_real": {
+   "reprovados": 10,
+   "aprovados": 0
+  },
+  "mosaico": {
+   "reprovados": 1,
+   "aprovados": 0
+  },
+  "contorno": {
+   "reprovados": 5,
+   "aprovados": 0
+  },
+  "sujo": {
+   "reprovados": 5,
+   "aprovados": 0
+  },
+  "texto": {
+   "reprovados": 5,
+   "aprovados": 0
+  },
+  "logo": {
+   "reprovados": 2,
+   "aprovados": 0
+  }
+ },
+ "doug_no_grafo": [
+  "900000|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura",
+  "900001|revisar|mancha escura,borrão,fantasma/contorno,emenda,mexeu fora da marca",
+  "900002|revisar|borrão,fantasma/contorno,sobrou marca",
+  "900003|reprovado|fantasma/contorno",
+  "900004|revisar|fantasma/contorno,sobrou marca",
+  "900005|revisar|fantasma/contorno",
+  "900006|revisar|sobrou marca,fantasma/contorno,borrão",
+  "900007|reprovado|fantasma/contorno,sobrou marca,borrão,mancha escura,mexeu fora da marca,cor errada,cópia cortada na borda",
+  "900008|reprovado|fantasma/contorno,mancha escura,emenda",
+  "900009|revisar|borrão,mancha escura",
+  "900010|revisar|fantasma/contorno,borrão,mancha escura",
+  "900011|reprovado|fantasma/contorno,borrão,sobrou marca,mancha escura,mexeu fora da marca,cor errada,textura falsa",
+  "900012|reprovado|fantasma/contorno,borrão,mancha escura",
+  "900013|revisar|borrão,mancha escura",
+  "900014|reprovado|fantasma/contorno,borrão,mancha escura,mexeu fora da marca",
+  "900015|reprovado|fantasma/contorno,borrão,mancha escura",
+  "900016|revisar|fantasma/contorno,cor errada,emenda,mancha escura,borrão",
+  "900017|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura,mexeu fora da marca,cor errada,textura falsa,emenda",
+  "900018|reprovado|fantasma/contorno,borrão,mancha escura,mexeu fora da marca,cor errada,textura falsa",
+  "900019|revisar|fantasma/contorno,borrão,mancha escura,mexeu fora da marca,cor errada,textura falsa",
+  "900020|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura,mexeu fora da marca,cor errada,textura falsa",
+  "900021|reprovado|fantasma/contorno,sobrou marca,borrão,mexeu fora da marca,mancha escura,cor errada,textura falsa,emenda",
+  "900022|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura,mexeu fora da marca,cor errada",
+  "900023|revisar|fantasma/contorno,borrão,mancha escura",
+  "900024|reprovado|fantasma/contorno,borrão,mexeu fora da marca,mancha escura,emenda",
+  "900025|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura,mexeu fora da marca,cor errada,emenda",
+  "900026|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura,emenda",
+  "900027|reprovado|sobrou marca,fantasma/contorno,borrão,mancha escura,cor errada,mexeu fora da marca"
+ ]
+}

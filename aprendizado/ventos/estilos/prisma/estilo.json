@@ -1,0 +1,63 @@
+{
+ "nome": "prisma",
+ "titulo": "Aura prisma",
+ "fitas": [
+  {
+   "arq": "fita_0.png",
+   "comprimento": 341,
+   "largura": 61,
+   "angulo": -63.4
+  },
+  {
+   "arq": "fita_1.png",
+   "comprimento": 295,
+   "largura": 59,
+   "angulo": -44.9
+  },
+  {
+   "arq": "fita_2.png",
+   "comprimento": 144,
+   "largura": 63,
+   "angulo": -178.6
+  },
+  {
+   "arq": "fita_3.png",
+   "comprimento": 322,
+   "largura": 63,
+   "angulo": -164.2
+  },
+  {
+   "arq": "fita_4.png",
+   "comprimento": 307,
+   "largura": 37,
+   "angulo": -1.5
+  },
+  {
+   "arq": "fita_5.png",
+   "comprimento": 173,
+   "largura": 41,
+   "angulo": -120.9
+  },
+  {
+   "arq": "fita_6.png",
+   "comprimento": 152,
+   "largura": 57,
+   "angulo": -130.0
+  },
+  {
+   "arq": "fita_7.png",
+   "comprimento": 189,
+   "largura": 43,
+   "angulo": -36.6
+  }
+ ],
+ "largura_ref": 1672,
+ "saturacao": 146.1,
+ "matizes": [
+  6,
+  25,
+  167
+ ],
+ "quantas": 8,
+ "area": 0.0971
+}

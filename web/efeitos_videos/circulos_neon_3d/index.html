@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Círculos neon 3D</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1357106878889036 ("Create animation effect with HTML & CSS", Codingsameer).
+     HTML e CSS TRANSCRITOS do video (corrigidos onde o OCR errou: "e/div"->"</div>", "aspect-ratto"->"aspect-ratio", "rgb(e,255,13)"->"rgb(0,255,13)"):
+     <div class="circle" style="--i:0;"></div> ... ate --i:20
+     .circle{position:absolute;background:transparent;width:calc(var(--i)*2.5vmin);aspect-ratio:1;border-radius:50%;
+       border:3px solid rgb(0,255,13);transform-style:preserve-3d;transform:rotateX(70deg) translateZ(50px);
+       animation:animate 3s ease-in-out calc(var(--i)*0.08s) infinite;box-shadow:0 0 15px rgb(124,124,124),inset 0 0 15px rgb(124,124,124)}
+     @keyframes animate{0%,100%{transform:rotateX(70deg) translateZ(50px);filter:hue-rotate(0deg)}
+                        50%{transform:rotateX(70deg) translateZ(-50px);filter:hue-rotate(360deg)}} -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{display:flex;justify-content:center;align-items:center;height:100vh;background:#000;overflow:hidden}
+.container{position:absolute;top:20%;height:90%;display:flex;justify-content:center;align-items:center;width:100%}
+.circle{position:absolute;background:transparent;width:calc(var(--i)*2.5vmin);aspect-ratio:1;border-radius:50%;border:3px solid rgb(0,255,13);
+  transform-style:preserve-3d;transform:rotateX(70deg) translateZ(50px);animation:animate 3s ease-in-out calc(var(--i)*0.08s) infinite;
+  box-shadow:0 0 15px rgb(124,124,124),inset 0 0 15px rgb(124,124,124)}
+@keyframes animate{0%,100%{transform:rotateX(70deg) translateZ(50px);filter:hue-rotate(0deg)}50%{transform:rotateX(70deg) translateZ(-50px);filter:hue-rotate(360deg)}}
+</style></head><body>
+<div class="container" id="c"></div>
+<script>
+// gera os 21 circulos (o video escreve um por um no HTML; aqui o laco faz o mesmo)
+const c = document.getElementById("c");
+for (let i = 0; i <= 20; i++) { const d = document.createElement("div"); d.className = "circle"; d.style.setProperty("--i", i); c.appendChild(d); }
+</script></body></html>

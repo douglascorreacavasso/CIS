@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS - Clone Imagem Site</title>
+<link rel="icon" type="image/x-icon" href="/web/cis.ico"><link rel="apple-touch-icon" href="/web/cis.png">
+<style>
+:root{--fundo:#0d0f1a;--painel:#151827;--painel2:#1c2034;--linha:#2a2f4a;--texto:#e8eaf6;--fraco:#9aa0c3;--acento:#7c8cff;--ok:#3ecf8e;--erro:#ff6b81}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--linha);background:var(--painel)}
+header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.02em}
+header h1 span{color:var(--acento)}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--linha);color:var(--fraco)}
+.chip.ok{color:var(--ok);border-color:#2d6b52}.chip.nao{color:#e0b050;border-color:#6b5a2d}
+header .esp{flex:1}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;border-bottom:1px solid var(--linha);background:var(--painel)}
+.barra label{display:flex;align-items:center;gap:6px;color:var(--fraco);font-size:13px}
+select,input[type=text]{background:var(--painel2);color:var(--texto);border:1px solid var(--linha);border-radius:8px;padding:5px 8px;font:inherit}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--linha);background:var(--painel2);color:var(--texto);padding:6px 12px}
+button:hover{border-color:var(--acento)}
+button:disabled{opacity:.45;cursor:default}
+button.prim{background:linear-gradient(180deg,#8f9bff,#5f6ff0);border-color:#7c8cff;color:#fff;font-weight:600;padding:7px 18px}
+.sep{width:1px;height:24px;background:var(--linha)}
+main{flex:1;display:flex;min-height:0}
+.lado{position:relative;min-width:180px;display:flex;flex-direction:column;background:#090a12}
+.lado .titulo{display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:12px;color:var(--fraco);border-bottom:1px solid var(--linha);background:var(--painel)}
+.lado .titulo b{color:var(--texto);font-weight:600}
+#esq{flex:0 0 50%}
+#dir{flex:1}
+#divisor{flex:0 0 6px;cursor:col-resize;background:var(--linha)}
+@keyframes pulso-btn{0%,100%{box-shadow:0 0 0 0 #7c8cff00;filter:brightness(1)}50%{box-shadow:0 0 0 5px #7c8cff55,0 0 18px #7c8cffaa;filter:brightness(1.15)}}
+#btn-regerar.prim{animation:pulso-btn 1.6s ease-in-out infinite}#btn-regerar small{opacity:.8;font-weight:400}
+#btn-analisar.apagado{background:var(--painel2);border-color:var(--linha);color:var(--fraco);font-weight:400;opacity:.6;padding:6px 12px}#btn-analisar.apagado:hover{opacity:1}
+body.foco #dir,body.foco #divisor,body.foco #gaveta{display:none!important}body.foco #esq{flex:1 1 100%!important}
+body.foco #quadro img{max-height:calc(100vh - 150px)}body.foco #btn-foco{background:var(--acento);color:#fff}
+@keyframes pulso-site{0%{box-shadow:inset 0 0 0 3px #7c8cff}100%{box-shadow:inset 0 0 0 0 #7c8cff00}}#dir.destaque{animation:pulso-site 1.6s ease-out 2}
+#divisor:hover{background:var(--acento)}
+.area{flex:1;position:relative;overflow:auto;display:grid;place-items:center;grid-template-columns:62px 1fr}
+#soltar{grid-column:1/3}#quadro{grid-column:2}
+#soltar{position:absolute;inset:14px;border:2px dashed var(--linha);border-radius:16px;display:grid;place-items:center;text-align:center;color:var(--fraco);padding:20px}
+#soltar.ativo{border-color:var(--acento);color:var(--texto);background:rgb(124 140 255 / .06)}
+#quadro{position:relative;display:none;max-width:100%;max-height:100%}
+#quadro img{display:block;max-width:100%;max-height:calc(100vh - 210px)}
+#sobre{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#quadro img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+#site{flex:1;width:100%;border:0;background:#000}
+#dir{overflow:hidden}#dir>.titulo{position:relative;z-index:5}.zoom-site{display:inline-flex;align-items:center;gap:2px;margin:0 6px}.zoom-site button{padding:2px 7px}#zs-val{min-width:42px;text-align:center;font-size:12px;opacity:.85}
+body.foco-site #esq,body.foco-site #divisor,body.foco-site #gaveta{display:none!important}body.foco-site #dir{flex:1 1 100%!important}#btn-foco-site.on{outline:2px solid #8af}
+#dir{position:relative}
+#marcas{position:absolute;z-index:30;cursor:crosshair}
+#vazio-site{position:absolute;inset:40px 0 0;display:grid;place-items:center;color:var(--fraco);text-align:center;padding:20px}
+#gaveta{height:260px;border-top:1px solid var(--linha);background:var(--painel);display:flex;flex-direction:column}
+#gaveta.fechada{height:34px}
+.abas{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--linha)}
+.abas button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--fraco);padding:6px 12px}
+.abas button.on{background:var(--painel2);color:var(--texto)}
+.abas .esp{flex:1}
+.conteudo{flex:1;overflow:auto;padding:8px 12px}
+.conteudo[hidden]{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:3px 6px;border-bottom:1px solid var(--linha);text-align:left}
+th{color:var(--fraco);font-weight:600;position:sticky;top:0;background:var(--painel)}
+td input[type=text]{width:100%;padding:2px 6px}
+td select{padding:2px 4px}
+tr.realce{background:rgb(124 140 255 / .14)}
+pre{margin:0;white-space:pre-wrap;word-break:break-all;font:12px/1.45 Consolas,monospace;color:#cdd3ff}
+#manual h3{margin:10px 0 4px;font-size:14px;color:var(--acento)}
+#manual p,#manual li{color:#cfd3ec;max-width:980px}
+#manual code{background:var(--painel2);padding:0 5px;border-radius:4px}
+#carregando{position:fixed;inset:0;background:rgb(5 6 12 / .72);display:none;place-items:center;z-index:30}
+#carregando.ver{display:grid}
+.caixa-carga{background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:22px 28px;text-align:center;min-width:300px}
+.giro{width:38px;height:38px;border-radius:50%;border:4px solid var(--linha);border-top-color:var(--acento);margin:0 auto 12px;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--painel2);border:1px solid var(--linha);padding:9px 16px;border-radius:10px;display:none;z-index:40;max-width:80vw}
+#msg.ver{display:block}#msg.erro{border-color:var(--erro);color:#ffd0d8}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--fraco)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+#ferramentas{position:sticky;left:0;top:0;align-self:start;display:flex;flex-direction:column;gap:3px;padding:6px 4px;background:var(--painel);border-right:1px solid var(--linha);z-index:5;height:100%;overflow:auto}
+#ferramentas button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--fraco);width:52px}
+#ferramentas button .ic{width:22px;height:22px}#ferramentas button .ic svg{width:100%;height:100%}
+#ferramentas button .nm{font-size:10px;line-height:1.1}
+#ferramentas button:hover{background:var(--painel2);color:var(--texto);border-color:var(--linha)}
+#ferramentas button.on{background:rgb(124 140 255 / .22);color:#fff;border-color:var(--acento)}
+#ferramentas button[data-f=lixeira]{margin-top:auto;color:#ff8a9a}#ferramentas button.alvo{background:rgb(255 107 129 / .35);border-color:var(--erro);transform:scale(1.12)}
+#dica-ferr{position:absolute;left:66px;bottom:8px;max-width:60%;background:rgb(12 12 28 / .92);border:1px solid var(--linha);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--texto);opacity:0;pointer-events:none;transition:opacity .15s;z-index:6}
+#dica-ferr.ver{opacity:1}
+#props{position:absolute;z-index:7;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:420px;padding:6px 8px;border-radius:12px;background:rgb(14 16 30 / .95);border:1px solid var(--acento);box-shadow:0 8px 30px rgb(0 0 0 / .5);font-size:12px}
+#props input[type=text]{width:120px;padding:3px 6px}#props select{padding:3px 4px;max-width:150px}
+#props button{padding:3px 6px;display:inline-flex;align-items:center;gap:3px}#props button svg{width:16px;height:16px}
+#props[hidden]{display:none}
+#painel-v3{position:absolute;right:8px;top:8px;bottom:8px;width:min(420px,60%);z-index:8;display:flex;flex-direction:column;background:rgb(14 16 30 / .97);border:1px solid var(--acento);border-radius:12px;box-shadow:0 8px 30px rgb(0 0 0 / .5);font-size:12px}
+#painel-v3[hidden]{display:none}
+#painel-v3 .cab{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+#painel-v3 .cab button{padding:3px 8px}#painel-v3 .chk{color:var(--fraco)}
+#painel-v3 .campos{flex:1;overflow:auto;padding:6px 10px;display:grid;gap:4px}
+#painel-v3 .campos label{display:grid;grid-template-columns:1fr 110px 62px;gap:6px;align-items:center;color:var(--fraco)}
+#painel-v3 .campos input[type=number],#painel-v3 .campos input[type=text]{padding:2px 5px;font-size:12px}
+#painel-v3 .campos input[type=color]{grid-column:2/4;height:24px;padding:0}
+#painel-v3 .campos input[type=text]{grid-column:2/4}
+#painel-v3 .json{padding:8px 10px;border-top:1px solid var(--linha);display:flex;flex-wrap:wrap;gap:6px}#painel-v3 .json textarea{width:100%;font:11px Consolas,monospace;background:var(--painel2);color:var(--texto);border:1px solid var(--linha);border-radius:8px}
+#painel-v3 .json[hidden]{display:none}
+#painel-perc{position:absolute;right:8px;top:8px;bottom:8px;width:min(440px,64%);z-index:9;display:flex;flex-direction:column;background:rgb(14 16 30 / .97);border:1px solid #ffd84d;border-radius:12px;box-shadow:0 8px 30px rgb(0 0 0 / .5);font-size:12px}
+#painel-perc[hidden]{display:none}
+#painel-perc .cab{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--linha)}
+#painel-perc .cab b{color:#ffd84d}#painel-perc .cab button{padding:3px 8px}
+#painel-perc .corpo{flex:1;overflow:auto;padding:8px 12px;display:grid;gap:7px;align-content:start}
+#painel-perc label{display:grid;grid-template-columns:1fr 150px 40px;gap:8px;align-items:center;color:var(--fraco)}
+#painel-perc label input[type=text]{width:130px}
+#painel-perc .dica{color:#cfd3ec;margin:0;background:#ffd84d12;border:1px solid #ffd84d33;border-radius:8px;padding:6px 8px;line-height:1.45}
+#painel-perc .acoes{display:flex;flex-wrap:wrap;gap:6px}
+#painel-perc h5{margin:6px 0 0;color:#ffd84d;font-size:12px;letter-spacing:.02em}
+#painel-perc label.lin{display:flex;gap:6px;align-items:center}
+#painel-perc .oculto,#painel-perc .esf-lig{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 7px;border-radius:8px;background:#ff6b8a14;border:1px solid #ff6b8a40}
+#painel-perc .esf-lig{background:#7fe0ff12;border-color:#7fe0ff40}
+#painel-perc .vazio{margin:0;color:var(--fraco);font-style:italic}
+#painel-perc .q{width:20px;height:20px;border-radius:50%;padding:0;border:1px solid #ffd84d;color:#ffd84d;background:none}
+#props .estado-esf{display:inline-block;margin:3px 0;padding:2px 8px;border-radius:999px;background:#ffffff12;color:#ffd84d}
+#props .estado-esf.ok{background:#2ecc7122;color:#7dffb0}#props .estado-esf.nao{background:#ff3b3b22;color:#ff9a9a}
+/* ================= (10/11 22:12) TELA NOVA — padrão da imagem do Douglas ================= */
+:root{--fundo:#0a0b18;--painel:#11132a;--painel2:#1a1d3a;--linha:#2b2f5a;--texto:#eef0ff;--fraco:#a3a8d6;--acento:#9b5cff;--acento2:#7b3cff;--ok:#3ecf8e;--erro:#ff5d7a}
+html,body{background:radial-gradient(1200px 600px at 20% -10%,#2a1660 0%,transparent 60%),var(--fundo)}
+#topo{display:flex;align-items:center;gap:10px;padding:6px 14px;background:linear-gradient(180deg,#14163a,#0f1130);border-bottom:1px solid var(--linha)}
+#topo .marca{display:flex;align-items:center;gap:8px}#topo .logo{width:28px;height:28px}
+#topo .marca b{font-size:20px;letter-spacing:.02em}#topo .traco{color:var(--fraco)}#topo .nome{font-size:17px;font-weight:700}
+#topo .sub{margin-left:14px;padding-left:14px;border-left:1px solid var(--linha);color:var(--fraco);font-size:12.5px}
+.chip{border-radius:999px;padding:3px 10px}.chip.ok{color:#7dffb0;border-color:#2f8f5f;background:#2ecc7112}
+.barra-acoes{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#0f1130;border-bottom:1px solid var(--linha)}
+.barra-acoes button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;background:#161a3c;border-color:#323766}
+.barra-acoes button .ic{font-size:15px}
+.barra-acoes button.roxo,button.roxo{background:linear-gradient(180deg,#7a45f0,#5b2bd0);border-color:#a877ff;color:#fff;box-shadow:0 0 14px #7b3cff55}
+.barra-acoes button.prim{padding:8px 16px}
+.barra-acoes button.verde{background:linear-gradient(180deg,#169a5c,#0d6e40);border-color:#3ee08f;color:#fff;flex-direction:row;line-height:1.1;box-shadow:0 0 14px #2ecc7144}
+.barra-acoes button.verde small{display:block;font-size:10px;opacity:.85;margin-left:4px}
+.barra-acoes .abrir-salvo select{max-width:180px}
+.barra-acoes .esp,.linha2 .esp,.pop .esp,.cod-barra .esp,#status .esp{flex:1}
+.faixa{display:flex;align-items:stretch;gap:8px;padding:5px 10px;background:#10122d;border-bottom:1px solid var(--linha);overflow-x:auto}
+.faixa .grupo{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:2px 8px;border-right:1px solid var(--linha);flex:none}
+.faixa .grupo:last-child{border-right:0}
+.faixa .grupo-ferr{flex:1 1 auto;min-width:300px;overflow-x:auto}
+.faixa .rot{font-size:11px;color:var(--fraco)}
+.faixa .botoes{display:flex;gap:3px}
+.fx-b{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;min-width:54px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--fraco)}
+.fx-b .ic{font-size:17px;line-height:22px;height:22px;font-weight:700}.fx-b .nm{font-size:10.5px}
+.fx-b:hover{background:var(--painel2);color:var(--texto);border-color:var(--linha)}
+.faixa .botoes.peq button{padding:3px 7px;min-width:28px;background:transparent;border-color:transparent;color:var(--texto);font-size:15px}
+.faixa .botoes.peq button:hover{background:var(--painel2);border-color:var(--linha)}
+#faixa-ferr #ferramentas{position:static;flex-direction:row;height:auto;padding:0;background:transparent;border:0;gap:2px;overflow:visible;align-self:auto}
+#faixa-ferr #ferramentas button{width:auto;min-width:50px;padding:4px 5px}
+#faixa-ferr #ferramentas button[data-f=lixeira]{margin-top:0}
+#faixa-ferr #ferramentas button.on{background:linear-gradient(180deg,#7a45f0,#5b2bd0);border-color:#b48aff;color:#fff;box-shadow:0 0 10px #7b3cff66}
+.linha2{display:flex;align-items:center;gap:8px;padding:5px 14px;background:#0e1029;border-bottom:1px solid var(--linha);font-size:13px;color:var(--fraco)}
+.linha2 b{color:var(--texto)}.linha2 select{min-width:170px}.linha2 button{padding:4px 10px}
+.seg{display:inline-flex;gap:4px}.seg button.on{background:linear-gradient(180deg,#7a45f0,#5b2bd0);border-color:#b48aff;color:#fff}
+.pop{position:fixed;z-index:70;left:50%;top:120px;transform:translateX(-50%);width:min(1100px,94vw);max-height:70vh;overflow:auto;background:#12153a;border:1px solid var(--acento);border-radius:14px;box-shadow:0 18px 60px #000a}
+.pop[hidden]{display:none}.pop-cab{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--linha)}.pop .barra{border:0;background:transparent}
+.pop-pe{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--linha)}
+main{padding:8px 10px 6px;gap:0}
+.lado{border:1px solid #3a2f7a;border-radius:12px;overflow:hidden;background:#07081a;box-shadow:0 0 0 1px #000,0 0 22px #7b3cff22}
+.lado .titulo{padding:7px 12px;font-size:12.5px;gap:10px;background:linear-gradient(180deg,#171a40,#121434)}
+.lado .titulo b{font-size:15px}.lado .titulo b small{font-weight:400;color:var(--fraco);font-size:12px}
+.lado .titulo button{padding:3px 8px}.lado .titulo .ico{padding:3px 7px;font-size:15px}
+.lado .titulo label{display:inline-flex;align-items:center;gap:4px}
+label.tog input{display:none}label.tog i{width:30px;height:16px;border-radius:9px;background:#333a6a;position:relative;display:inline-block;transition:.2s}
+label.tog i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.2s}
+label.tog input:checked+i{background:#8a4dff}label.tog input:checked+i::after{left:16px}
+.selo{color:#7dffb0;border:1px solid #2f8f5f;background:#2ecc7114;border-radius:999px;padding:2px 10px;font-size:12px}
+#divisor{flex:0 0 14px;background:transparent;position:relative;display:grid;place-items:center}
+#divisor span{width:34px;height:34px;border-radius:50%;background:#14173c;border:1px solid #5b4ab0;display:grid;place-items:center;color:#fff;font-size:16px;position:absolute;z-index:4;box-shadow:0 0 12px #7b3cff66;pointer-events:none}
+#divisor:hover span{background:#5b2bd0}
+.area{grid-template-columns:1fr}#soltar,#quadro{grid-column:1}
+#gaveta{height:250px;margin:0 10px 6px;border:1px solid var(--linha);border-radius:12px;overflow:hidden;background:#0f1130}
+#gaveta.fechada{height:40px}
+.abas{padding:6px 8px 0;gap:6px;background:#0f1130}
+.abas button{border:1px solid var(--linha);border-bottom:0;padding:6px 16px;border-radius:10px 10px 0 0;background:#141739;font-size:13.5px}
+.abas button.on{background:linear-gradient(180deg,#6d3be6,#4d25b8);color:#fff;border-color:#9b6bff}
+.abas .n{opacity:.8;font-size:12px}.abas .leg{max-width:40%;overflow:hidden;max-height:34px}
+.gav-corpo{flex:1;display:flex;min-height:0}
+#paginas{flex:0 0 260px;border-right:1px solid var(--linha);display:flex;flex-direction:column;padding:8px;gap:6px;overflow:auto}
+#paginas .pg-cab small{color:var(--fraco)}
+#lista-paginas{display:flex;flex-direction:column;gap:5px;flex:1}
+.pg{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;border:1px solid var(--linha);background:#151838;cursor:pointer;font-size:13px}
+.pg.on{background:linear-gradient(180deg,#6d3be6,#4d25b8);border-color:#a47cff;color:#fff}
+.pg .esp{flex:1}.pg .lk{opacity:.7;font-size:12px}
+.pg-acoes{display:flex;gap:4px;flex-wrap:wrap}.pg-acoes button{padding:4px 8px}
+.gav-abas{flex:1;min-width:0;display:flex;flex-direction:column}
+.conteudo.cod{display:flex;flex-direction:column;padding:6px 8px;gap:6px}.conteudo.cod[hidden]{display:none}
+.cod-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cod-barra button{padding:3px 9px}
+.cod-cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.cod-col{display:flex;flex-direction:column;min-height:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden;background:#090a1c}
+.cod-col.quebrou{border-color:var(--erro);box-shadow:0 0 0 1px var(--erro)}.cod-col.mexido .cab b::after{content:' •';color:#ffd84d}
+.cod-col .cab{display:flex;gap:8px;align-items:center;padding:3px 8px;background:#14173a;font-size:12px}.cod-col .cab .info{color:var(--fraco);font-size:11px}
+.ed{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
+.ed .num{flex:0 0 42px;margin:0;padding:4px 4px 4px 0;text-align:right;color:#59608f;font:12px/18px Consolas,monospace;overflow:hidden;white-space:pre;background:#0c0d22;user-select:none}
+.ed textarea{flex:1;resize:none;border:0;outline:0;margin:0;padding:4px 6px;background:transparent;color:#d8dcff;font:12px/18px Consolas,monospace;white-space:pre;overflow:auto;tab-size:2;position:relative;z-index:2}
+.ed .real{position:absolute;left:42px;right:0;top:0;pointer-events:none;z-index:1}
+.ed .real i{position:absolute;left:0;right:0;height:18px;background:#9b5cff33;border-left:3px solid #b48aff}
+.ed .real i.erro{background:#ff5d7a33;border-left-color:var(--erro)}
+.est{display:grid;grid-template-columns:300px 1fr;gap:10px;height:100%}
+#arvore{font-size:13px;overflow:auto}#arvore .no{padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}#arvore .no:hover{background:var(--painel2)}
+#arvore .no.on{background:#5b2bd055}#arq-ver{overflow:auto;border-left:1px solid var(--linha);padding-left:10px}#arq-ver img{max-width:100%;max-height:180px;background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/16px 16px}
+.cam{display:flex;align-items:center;gap:6px;padding:3px 8px;border-bottom:1px solid var(--linha);font-size:13px}
+.cam.sel{background:#5b2bd040}.cam .z{width:46px;color:var(--fraco);font-size:11px}.cam .nm{flex:1;cursor:pointer}.cam button{padding:1px 6px;background:transparent;border-color:transparent}
+.cam button:hover{border-color:var(--linha)}.cam .off{opacity:.35}
+.cam-grupo{padding:4px 8px;font-size:11px;color:#b48aff;background:#14173a;position:sticky;top:0}
+#status{display:flex;align-items:center;gap:14px;padding:5px 14px;background:#0c0e26;border-top:1px solid var(--linha);font-size:12.5px;color:var(--fraco)}
+#status #st-analise{color:#7dffb0}#status .chip{font-size:11px;padding:1px 8px}
+#status #st-exp.ok{color:#7dffb0;border-color:#2f8f5f}
+.guias-cv{position:absolute;inset:0;pointer-events:none;z-index:3}
+
+/* ajustes da tela nova (22:40) */
+.barra-acoes{flex-wrap:nowrap;overflow-x:auto}.barra-acoes button{white-space:nowrap;padding:7px 11px}.barra-acoes select{max-width:170px}
+#btn-regerar small{display:none}
+#faixa-ferr #ferramentas{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:1px 2px}
+#faixa-ferr #ferramentas button{min-width:50px;width:auto;padding:2px 4px;flex-direction:row;gap:4px;justify-content:flex-start}
+#faixa-ferr #ferramentas button .ic{width:17px;height:17px;flex:none}#faixa-ferr #ferramentas button .nm{font-size:10.5px;white-space:nowrap}
+.faixa .grupo-ferr{min-width:0;flex:0 1 auto}
+.faixa::-webkit-scrollbar,.grupo-ferr::-webkit-scrollbar,.barra-acoes::-webkit-scrollbar{height:5px}.faixa ::-webkit-scrollbar-thumb,.faixa::-webkit-scrollbar-thumb,.barra-acoes::-webkit-scrollbar-thumb{background:#4a3f9a;border-radius:4px}
+.lado .titulo{white-space:nowrap;overflow:hidden;flex-wrap:nowrap}.lado .titulo b{white-space:nowrap}
+#info-site,#info-img{overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:240px;white-space:nowrap;flex:0 1 auto}
+.selo{white-space:nowrap;flex:none}
+#quadro img{max-height:var(--hq,calc(100vh - 210px))}
+#gaveta{position:relative}#gav-pega{position:absolute;left:0;right:0;top:0;height:6px;cursor:row-resize;z-index:3}#gav-pega:hover{background:#7b3cff55}
+#faixa-ferr #ferramentas{grid-auto-columns:max-content}#faixa-ferr #ferramentas button{overflow:visible}
+.barra-acoes{gap:6px;padding:6px 10px}.barra-acoes button{padding:6px 9px;font-size:13px}.barra-acoes select{max-width:150px;font-size:13px}
+.barra-acoes button.verde small{display:none}
+#faixa-ferr #ferramentas{grid-template-rows:repeat(3,auto)}#faixa-ferr #ferramentas button{padding:1px 4px}
+.faixa .grupo-al .botoes{display:grid;grid-template-columns:repeat(3,auto);gap:1px}.faixa .grupo-al .botoes button{padding:1px 6px;font-size:14px}
+.faixa .grupo-al .botoes{grid-template-columns:repeat(var(--cols,3),auto)}
+.faixa .grupo{padding:0 6px}.fx-b{min-width:46px;padding:3px 4px}
+#fx-trava.on{background:linear-gradient(180deg,#c99a1a,#8a6a0a);border-color:#ffe14d;color:#fff}
+body.trava-sel #sobre{cursor:crosshair}
+#painel-perc .oculto.foco{outline:2px solid #ff4fd8;box-shadow:0 0 12px #ff4fd888;border-radius:8px;background:#ff4fd814}
+</style>
+<style id="ajustes-design-15nov">
+/* (15/11, doug pediu ajustar o design) 1) a imagem ficava espremida à direita com uma faixa preta enorme à esquerda
+   (o grid tinha 1 coluna e o visor ia para a 2ª): agora o visor ocupa a área toda e a imagem fica no centro;
+   2) a legenda das cores de baixo cortava a 2ª linha pela metade: agora é uma linha só que rola de lado;
+   3) nomes das ferramentas com reticências: letra um pouco mais justa (o nome inteiro continua no balão). */
+#area-esq.area{grid-template-columns:minmax(0,1fr)!important}
+#area-esq #visor{grid-column:1/-1!important}
+#legenda{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;scrollbar-width:thin}
+#legenda>*{flex:none!important}
+span.nm{letter-spacing:-.25px;font-size:9px!important}
+</style>
+</head>
+<body>
+<header id="topo">
+  <div class="marca"><svg class="logo" viewBox="0 0 32 32"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb44d"/><stop offset=".5" stop-color="#b44dff"/><stop offset="1" stop-color="#4d7cff"/></linearGradient></defs><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="url(#lg1)"/><path d="M16 9l6 3.5v7L16 23l-6-3.5v-7z" fill="#0d0f1a" opacity=".55"/></svg>
+    <b>CIS</b><span class="traco">—</span><span class="nome">Clone Imagem Site</span><span class="sub">Conversor de imagem em site editável (HTML • CSS • JavaScript)</span></div>
+  <span class="esp"></span>
+  <span class="chip ok" id="chip-projeto" title="Projeto aberto (as páginas do site)">✓ Projeto: —</span>
+  <span class="chip" id="chip-paginas" title="Páginas do projeto">1 página</span>
+  <span class="chip" id="chip-salvo" title="As marcações são salvas sozinhas na pasta do trabalho (saidas\\...\\marcacoes_editor.json)">☁ —</span>
+</header>
+
+<div id="acoes" class="barra-acoes">
+  <input type="file" id="arquivo" accept="image/png,image/jpeg,image/webp" hidden>
+  <button id="btn-escolher" class="roxo" title="Escolher a imagem desta página (ou arraste a imagem para a tela da esquerda)"><span class="ic">🖼</span> Escolher imagem</button>
+  <button id="btn-importar-site" title="Importar a PASTA de um site pronto (com o index.html): o CIS tira a foto da página e mede os botões, links, campos e títulos de verdade, e você edita tudo aqui"><span class="ic">📂</span> Importar site</button><input type="file" id="arq-site" webkitdirectory directory multiple hidden>
+  <button class="prim roxo" id="btn-analisar" disabled title="Lê a imagem DO ZERO (use na primeira vez ou quando trocar de imagem). Suas marcações manuais desta imagem voltam sozinhas."><span class="ic">⚙</span> Analisar imagem</button>
+  <button id="btn-regerar" disabled title="Gera o site de novo APLICANDO os seus ajustes (marcações, percursos, efeitos, opções), sem reanalisar a imagem. Pulsa quando tem ajuste seu ainda não aplicado."><span class="ic">✓</span> Atualizar <small>(só o que mudou)</small></button>
+  <span class="sep"></span>
+  <button id="btn-imp-marcas" title="Importar projeto/marcações de um arquivo exportado (na imagem aberta)"><span class="ic">📥</span> Importar projeto</button>
+  <input type="file" id="arq-marcas" accept=".json,application/json" hidden>
+  <button id="btn-salvar-proj" title="Salvar agora (as marcações também são salvas sozinhas a cada mudança)"><span class="ic">💾</span> Salvar projeto</button>
+  <button id="btn-exp-marcas" disabled title="Exportar projeto: baixa um arquivo com todas as marcações e configurações desta página"><span class="ic">⤴</span> Exportar projeto</button>
+  <label class="abrir-salvo" title="Reabre um trabalho salvo: a imagem e TODAS as marcações">📂 <select id="trabalhos"><option value="">abrir trabalho salvo…</option></select></label>
+  <span class="esp"></span>
+  <button id="btn-zip" disabled title="Exportar o site (todas as páginas do projeto): index.html + páginas + só os arquivos usados + LEIA-ME"><span class="ic">🚀</span> Exportar site</button>
+  <select id="exp-tipo" title="Como exportar">
+    <option value="site">site (ZIP limpo)</option>
+    <option value="arquivo">arquivo único (.html, abre com 2 cliques)</option>
+    <option value="completo">completo (site + relatórios)</option>
+  </select>
+  <button id="btn-aba" disabled title="Abrir o site gerado numa aba nova do navegador">↗ nova aba</button>
+  <button id="btn-pasta" disabled class="verde" title="Abre a pasta onde o site foi salvo"><span class="ic">📁</span> Salvar pasta do site<small>HTML • CSS • JS • Imagens • Páginas</small></button>
+</div>
+
+<div id="faixa" class="faixa">
+  <div class="grupo grupo-ferr"><div id="faixa-ferr"></div></div>
+  <div class="grupo"><div class="botoes">
+    <button class="fx-b" data-aba-ir="camadas" title="Camadas (como no Corel/Photoshop): olho, cadeado, frente e trás"><span class="ic">◈</span><span class="nm">Camadas</span></button>
+    <button class="fx-b" data-aba-ir="codigo" title="Código do site em 3 colunas (HTML, CSS, JS), editável ao vivo"><span class="ic">&lt;/&gt;</span><span class="nm">Código</span></button>
+    <button class="fx-b" id="fx-efeitos" title="Efeitos do item selecionado (ou a ferramenta ✨ Efeitos)"><span class="ic">✨</span><span class="nm">Efeitos</span></button>
+    <button class="fx-b" id="fx-anotacao" title="Anotação: marque no site onde está errado e ensine o programa"><span class="ic">✏</span><span class="nm">Anotação</span></button>
+    <button class="fx-b" data-aba-ir="links" title="Links entre páginas: qual botão leva para qual página"><span class="ic">🔗</span><span class="nm">Links</span></button>
+    <button class="fx-b" data-aba-ir="estrutura" title="Estrutura do site: a árvore de arquivos gerados"><span class="ic">🗂</span><span class="nm">Estrutura</span></button>
+    <button class="fx-b" id="fx-trava" title="Só este: trava o item selecionado. Arraste dentro para mover, na borda (em qualquer ponto) ou fora para mudar o tamanho; nada por baixo é selecionado. Tecla T liga/desliga, Esc solta."><span class="ic">🎯</span><span class="nm">Só este</span></button>
+    <button class="fx-b" id="fx-opcoes" title="Configurações da geração: reconstrução, base visual, animação, realce, relâmpagos, tela, cursor…"><span class="ic">⚙</span><span class="nm">Opções</span></button>
+  </div></div>
+  <div class="grupo grupo-al"><span class="rot">Alinhar</span><div class="botoes peq">
+    <button data-alinhar="esq" title="alinhar à esquerda (2+ itens: Shift + clique)">⫷</button><button data-alinhar="cx" title="centralizar na horizontal">⇹</button><button data-alinhar="dir" title="alinhar à direita">⫸</button>
+    <button data-alinhar="topo" title="alinhar no topo">⊤</button><button data-alinhar="cy" title="centralizar na vertical">⇕</button><button data-alinhar="base" title="alinhar na base">⊥</button></div></div>
+  <div class="grupo grupo-al" style="--cols:2"><span class="rot">Distribuir</span><div class="botoes peq">
+    <button data-distribuir="h" title="espaço igual na horizontal (3+ itens)">⋯</button><button data-distribuir="v" title="espaço igual na vertical (3+ itens)">⋮</button>
+    <button data-igualar="w" title="mesma largura">↔</button><button data-igualar="h" title="mesma altura">↕</button></div></div>
+  <div class="grupo grupo-al" style="--cols:2"><span class="rot">Organizar</span><div class="botoes peq">
+    <button data-organizar="frente" title="trazer para a frente (camada mais alta)">⤒</button><button data-organizar="subir" title="subir uma camada">↑</button>
+    <button data-organizar="descer" title="descer uma camada">↓</button><button data-organizar="tras" title="mandar para trás">⤓</button></div></div>
+  <div class="grupo"><span class="rot">Zoom</span><div class="botoes peq">
+    <button data-zoom="menos" title="afastar a imagem">−</button><button data-zoom="cab" title="caber na tela (Ctrl+0)" id="zoom-faixa">100%</button><button data-zoom="mais" title="aproximar a imagem (Ctrl + rodinha)">+</button></div></div>
+</div>
+
+<div id="linha-paginas" class="linha2">
+  <b>Páginas:</b>
+  <select id="sel-pagina" title="Página do projeto que está aberta"></select>
+  <button id="pg-ant" title="página anterior">‹</button><button id="pg-prox" title="próxima página">›</button>
+  <button id="pg-nova" title="Nova página: a tela fica limpa para você jogar a próxima imagem">＋ Nova página</button>
+  <span class="sep"></span>
+  <span title="Selecione um botão e escolha para qual página ele leva">🔗 Vincular botão à página:</span>
+  <select id="sel-vincular"><option value="">Selecione um botão…</option></select>
+  <span class="esp"></span>
+  <span>Responsivo:</span>
+  <div class="seg" id="resp">
+    <button data-resp="" class="on" title="computador (esta janela)">🖥 Desktop</button>
+    <button data-resp="1024x768" title="tablet">▭ Tablet</button>
+    <button data-resp="390x844" title="celular em pé">📱 Mobile</button>
+    <button data-resp="844x390" title="celular deitado">📱 Deitado</button>
+  </div>
+  <span class="sep"></span>
+  <button id="btn-ajustar" title="o site inteiro aparece (com bordas do próprio fundo)">⛶ Ajustar</button>
+  <button id="btn-preencher" title="o site ocupa a tela toda (corta um pouco das bordas)">⤢ Preencher</button>
+</div>
+
+<div id="painel-opcoes" class="pop" hidden>
+  <div class="pop-cab"><b>⚙ Configurações da geração</b><span class="esp"></span><button id="fechar-opcoes" title="fechar">✕</button></div>
+  <div class="barra">
+  <label>Exemplo <select id="exemplos"><option value="">— imagens das esferas —</option></select></label>
+  <label title="Camadas: esferas em SVG multicamadas + botões/ícones/setas em código, sem nenhum recorte da imagem. Tudo em código: também textos e painéis. Recortes: cola pedaços da imagem (só se você pedir).">Reconstrução
+    <select id="o-modo"><option value="misto">Camadas (sem recortes)</option><option value="recriado">Tudo em código</option><option value="fiel">Recortes da imagem (só se pedir)</option></select></label>
+  <label>Base visual
+    <select id="o-base"><option value="css">CSS puro</option><option value="tailwind">Tailwind</option><option value="bootstrap">Bootstrap 5</option></select></label>
+  <label>Animação
+    <select id="o-anim"><option value="css">CSS</option><option value="gsap">GSAP</option><option value="nenhuma">Nenhuma</option></select></label>
+  <label title="Onde o CIS faz as contas pesadas (marca d'água com LaMa e o que usar rede neural). Placa de vídeo: usa a NVIDIA (CUDA) se existir; se não existir, usa o processador sozinho.">Processar com
+    <select id="o-dev"><option value="cuda">placa de vídeo (CUDA) se tiver</option><option value="cpu">processador e RAM</option></select> <small id="o-dev-info" style="opacity:.7"></small></label>
+  <label><input type="checkbox" id="o-ent" checked> Entrada 3D</label>
+  <label><input type="checkbox" id="o-3d"> Fundo 3D (Three.js)</label>
+  <label><input type="checkbox" id="o-fundo" checked> Extrair fundo</label>
+  <label><input type="checkbox" id="o-sel" checked> Texto selecionável</label>
+  <label title="As configurações estão do jeito que você quer: o CIS não faz calibração automática nem reverificação neste site (não muda nada sozinho)"><input type="checkbox" id="o-fixar"> 🔒 Fixar estas configurações</label>
+  <span class="grupo-realce" title="Auto-realce para imagens de alta resolução: automático escolhe pelos números da imagem e pelo que você escolheu antes em imagens parecidas (aprende). Manual = os seus valores (e ele aprende com eles).">✨ Realce
+    <select id="o-realce"><option value="auto">automático (aprende)</option><option value="manual">manual</option><option value="desligado">desligado</option></select>
+    <label title="Onde o fundo ficou borrado sem você pedir, volta a imagem original (nítida)"><input type="checkbox" id="o-autocor" checked> corrigir borrado</label>
+    <span id="rl-manual" hidden><label title="nitidez">nitidez <input type="range" id="o-rl-nit" min="0" max="10" step="0.5" value="0" style="width:60px"></label>
+    <label title="contraste local (detalhe)">contraste <input type="range" id="o-rl-con" min="0" max="10" step="0.5" value="0" style="width:60px"></label>
+    <label title="cor mais viva">cor <input type="range" id="o-rl-cor" min="0" max="10" step="0.5" value="0" style="width:60px"></label></span>
+    <span id="rl-info" style="opacity:.7;font-size:11px"></span></span>
+  <label title="Clarões e raios dentro das nuvens do fundo (nuvens achadas sozinhas + as que você marcar com ＋ nuvem)"><input type="checkbox" id="o-raios"> ⚡ Relâmpagos nas nuvens</label><button type="button" id="btn-raios" title="Detalhar os relâmpagos: só brilho, raio, os dois; tamanho, espessura, galhos, piscadas, tempo, intervalo, cores, direção, ordem das nuvens">⚙ detalhar raios</button>
+  <label title="Gera também a outra versão (camadas × texto refeito), mede as duas com a mesma régua e mostra qual ficou mais parecida (leva o dobro do tempo)"><input type="checkbox" id="o-var"> 🔀 Testar variantes e escolher a melhor</label>
+  <label title="Como o site ocupa telas de outro formato que a imagem. Bordas: a imagem fica inteira e o que sobra vira o próprio fundo desfocado (sem faixa preta). Preencher: ocupa a tela toda cortando um pouco das bordas (se cortaria mais de 22%, mostra inteira). Lisa: inteira com bordas de cor lisa.">Tela
+    <select id="o-tela"><option value="bordas">inteira + bordas do fundo</option><option value="preencher">preencher (corta bordas)</option><option value="lisa">inteira, bordas lisas</option></select></label>
+  <div id="pf-fundo" style="border:1px solid #33395a;border-radius:10px;padding:6px 8px;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center">
+    <b style="width:100%">🖼 Plano de fundo do site</b>
+    <label title="Como o fundo ocupa a tela">modo <select id="o-fmodo">
+      <option value="auto">como em "Tela"</option><option value="tela100">100% da tela, sem cortar nada (o fundo se estende)</option>
+      <option value="fixo">tamanho fixo</option><option value="zoom">zoom que abre com o scroll</option></select></label>
+    <span id="pf-fixo" hidden><label>largura <input type="number" id="o-flarg" min="320" max="4000" step="10" style="width:70px"> px</label>
+      <label>sobras <select id="o-fsobras"><option value="borrado">versão borrada (como vídeo)</option><option value="estendido">fundo estendido</option><option value="cor">cor lisa</option></select></label>
+      <input type="color" id="o-fcor" value="#05060d" title="cor das sobras"></span>
+    <span id="pf-zoom" hidden><label title="quanto começa aproximado">zoom <input type="range" id="o-fzoom" min="1.1" max="5" step="0.1" value="2.2" style="width:70px"></label>
+      <label title="ponto do zoom (0 a 100%)">x <input type="number" id="o-fzx" min="0" max="100" value="50" style="width:48px"></label><label>y <input type="number" id="o-fzy" min="0" max="100" value="50" style="width:48px"></label>
+      <button type="button" id="btn-fzponto" title="clique aqui e depois no ponto da imagem onde o zoom começa">🎯 escolher ponto</button>
+      <label title="gira enquanto abre (graus no começo)">girar <input type="number" id="o-fgscroll" min="-360" max="360" value="0" style="width:56px">°</label>
+      <label title="quanto de scroll até abrir tudo">scroll <input type="number" id="o-falt" min="150" max="800" step="10" value="260" style="width:56px"> vh</label></span>
+    <label title="gira a imagem de fundo importada (graus)">girar fundo <input type="number" id="o-fgiro" min="-180" max="180" value="0" style="width:56px">°</label>
+    <button type="button" id="btn-fundo-imp" title="importar uma imagem para ser o plano de fundo">📥 importar fundo</button>
+    <span id="pf-usr" hidden><select id="o-flados" title="onde o fundo importado entra"><option value="lados">atrás, nas sobras da tela</option><option value="trocar">trocar o fundo do desenho (fica atrás dos objetos)</option></select>
+      <button type="button" id="btn-fundo-tirar" title="voltar ao fundo da própria imagem">✕ tirar</button></span>
+    <input type="file" id="arq-fundo" accept="image/*" hidden>
+  </div>
+  <label title="Efeito do cursor no site inteiro">Cursor
+    <select id="o-cursor"><option value="">normal</option><option value="rastro">rastro de brilho</option><option value="estrelas">estrelas no rastro</option><option value="faiscas">faíscas a cada clique</option><option value="neon">anel neon</option></select></label>
+  <label title="Usa o Ollama (qwen2.5vl) se estiver aberto, para corrigir textos e dar título"><input type="checkbox" id="o-visao"> Modelo de visão local</label>
+  </div>
+  <div class="pop-pe"><span class="chip" id="chip-ocr">Tesseract…</span><span class="chip" id="chip-ollama">Modelo de visão…</span>
+    <span class="chip" id="chip-nota" title="Nota de semelhança da réplica (visual, cor, texto, blocos e posição; 100 = idêntico). Clique para ver o mapa do erro.">nota…</span>
+    <span class="chip" id="chip-apr" title="Correções que o programa já aprendeu (valem nas próximas análises)">aprendizado…</span>
+    <button id="btn-esquecer" title="Começar o aprendizado do zero (o arquivo antigo é guardado, não apagado)">esquecer aprendizado</button>
+    <span class="chip" title="Pasta onde os sites ficam salvos" id="chip-pasta">saídas</span></div>
+</div>
+
+<main>
+  <section class="lado" id="esq">
+    <div class="titulo"><b>Imagem original / edição <small>(com detecção)</small></b><span id="info-img"></span><span style="flex:1"></span>
+      <label class="tog" title="mostrar as caixas do que ele achou"><input type="checkbox" id="ver-det" checked><i></i> Mostrar detecções</label>
+      <label title="linhas-guia no centro e nos terços"><input type="checkbox" id="ver-guias" checked> Guias</label>
+      <label title="grade por cima da imagem"><input type="checkbox" id="ver-grade"> Grade</label>
+      <select id="ver-fundo" title="Trocar a imagem da esquerda"><option value="original">original</option><option value="fundo">fundo usado</option><option value="fundo_extraido">fundo extraído</option></select>
+      <button id="btn-foco" class="ico" title="Modo foco: a área de edição ocupa a tela inteira (F2)">⛶</button></div>
+    <div class="area" id="area-esq">
+      <div id="soltar"><div><b>Arraste uma imagem para cá</b><br>ou use “Escolher imagem”.<br><small>Imagem feita por IA ou desenhada: telas, jogos, sites. Cada página do projeto tem a sua imagem.</small></div></div>
+      <div id="quadro"><img id="img-orig" alt="imagem original"><canvas id="sobre"></canvas></div>
+    </div>
+  </section>
+  <div id="divisor" title="Arraste para mudar a divisão"><span>↔</span></div>
+  <section class="lado" id="dir">
+    <div class="titulo"><b>Site gerado / edição</b><span class="selo" id="selo-site" hidden>✓ Site pronto para edição</span><span id="info-site"></span><span style="flex:1"></span>
+      <label class="tog" title="clique num objeto do site e o código dele é marcado na aba Código"><input type="checkbox" id="ver-inspecionar"><i></i> Inspecionar</label>
+      <label class="ver-em" title="Simula o site em telas de vários formatos">ver em
+        <select id="o-cel"><option value="">esta janela</option><option value="1920x1080">🖥 monitor 16:9</option><option value="1440x900">💻 notebook 16:10</option>
+          <option value="2560x1080">🖥 ultrawide 21:9</option><option value="1024x768">▭ tablet deitado</option><option value="768x1024">▯ tablet em pé</option>
+          <option value="844x390">📱 celular deitado</option><option value="390x844">📱 celular em pé</option><option value="cel">📱 celular empilhado</option></select></label>
+      <label id="pf-girar" hidden title="Celular/tablet em pé: mostrar um aviso pedindo para girar, ou girar a página sozinho (só em celular e tablet; no computador nada muda)">em pé:
+        <select id="o-girar"><option value="">deixa como está</option><option value="aviso">📱↻ “gire seu celular”</option><option value="forcar">forçar deitado</option></select></label>
+      <span class="zoom-site" title="Zoom no site gerado: Ctrl + rodinha em cima do site; arraste com Alt (ou botão do meio) para andar">
+        <button id="zs-menos" type="button" title="diminuir zoom do site">−</button><span id="zs-val">100%</span><button id="zs-mais" type="button" title="aumentar zoom do site">+</button><button id="zs-1" type="button" title="voltar ao tamanho normal">1:1</button></span>
+      <button id="btn-marcar" disabled title="Marque no site onde está errado (arraste um círculo). Cada marcação ensina o programa.">✏️</button>
+      <button id="btn-enviar-marcas" disabled title="Enviar as marcações para o programa aprender">ensinar (0)</button>
+      <button id="btn-limpar-marcas" disabled title="Apagar as marcações ainda não enviadas">limpar</button>
+      <button id="btn-recarregar-site" class="ico" title="recarregar o site">⟳</button>
+      <button id="btn-foco-site" class="ico" type="button" title="Foco no site: esconde a imagem original e usa a tela inteira para o site">⛶</button></div>
+    <iframe id="site" title="site gerado"></iframe>
+    <canvas id="marcas" hidden title="Arraste para marcar o erro; solte e escreva o que está errado (opcional)"></canvas>
+    <div id="vazio-site">O site aparece aqui depois de “Analisar”.</div>
+  </section>
+</main>
+
+<section id="gaveta"><div id="gav-pega" title="Arraste para mudar a altura da área de baixo"></div>
+  <div class="abas">
+    <button data-aba="elementos" class="on">☰ Elementos <span class="n" id="n-elem"></span></button>
+    <button data-aba="camadas">◈ Camadas <span class="n" id="n-cam"></span></button>
+    <button data-aba="codigo">&lt;/&gt; Código</button>
+    <button data-aba="estrutura">🗂 Estrutura do site</button>
+    <button data-aba="links">🔗 Links <span class="n" id="n-links"></span></button>
+    <button data-aba="manual">? Manual</button>
+    <span class="esp"></span>
+    <div class="leg" id="legenda"></div>
+    <button id="btn-gaveta" title="Abrir/fechar">▾</button>
+  </div>
+  <div class="gav-corpo">
+  <aside id="paginas">
+    <div class="pg-cab"><b>Páginas do projeto</b> <small>(mapa do site)</small></div>
+    <div id="lista-paginas"></div>
+    <div class="pg-acoes"><button id="pg-nova2" class="roxo" title="Nova página: a tela fica limpa para a próxima imagem">＋ Nova página</button>
+      <button id="pg-renomear" title="renomear a página aberta">✎</button><button id="pg-subir" title="subir a página na ordem">↑</button><button id="pg-descer" title="descer a página na ordem">↓</button><button id="pg-tirar" title="tirar a página do projeto (o trabalho continua salvo)">🗑</button></div>
+  </aside>
+  <div class="gav-abas">
+  <div class="conteudo" id="aba-elementos"><p style="color:var(--fraco)">Depois da análise, a lista de tudo que foi achado aparece aqui. Você pode trocar o tipo, corrigir o texto ou desmarcar e clicar em “Gerar de novo”.</p></div>
+  <div class="conteudo" id="aba-camadas" hidden><div id="lista-camadas"><p style="color:var(--fraco)">Depois da análise, as camadas aparecem aqui (a de cima fica por cima no site).</p></div></div>
+  <div class="conteudo cod" id="aba-codigo" hidden>
+    <div class="cod-barra">
+      <button id="cod-aplicar" title="aplica o código no site de cima (Ctrl+S)">⟳ Aplicar</button>
+      <label title="cada mudança aparece sozinha no site em ~1 s"><input type="checkbox" id="cod-auto" checked> ao vivo</label>
+      <button id="cod-voltar" title="volta ao código de antes da última mudança que funcionou">↶ voltar ao anterior</button>
+      <button id="cod-original" title="volta ao código que o gerador fez">⟲ código gerado</button>
+      <button id="cod-salvar" title="grava o código editado no index.html do site (o gerado fica guardado em index_gerado.html)">💾 gravar no site</button>
+      <button id="btn-copiar" title="copiar o index.html inteiro">Copiar tudo</button>
+      <span id="cod-status" class="chip">—</span>
+      <span class="esp"></span><span style="color:var(--fraco)" id="cam-codigo"></span>
+    </div>
+    <div class="cod-cols">
+      <div class="cod-col" data-l="html"><div class="cab"><b style="color:#ff8a5c">HTML</b><span class="info"></span></div><div class="ed"><pre class="num"></pre><div class="real"></div><textarea spellcheck="false" wrap="off"></textarea></div></div>
+      <div class="cod-col" data-l="css"><div class="cab"><b style="color:#5cb8ff">CSS</b><span class="info"></span></div><div class="ed"><pre class="num"></pre><div class="real"></div><textarea spellcheck="false" wrap="off"></textarea></div></div>
+      <div class="cod-col" data-l="js"><div class="cab"><b style="color:#ffd84d">JavaScript</b><span class="info"></span></div><div class="ed"><pre class="num"></pre><div class="real"></div><textarea spellcheck="false" wrap="off"></textarea></div></div>
+    </div>
+    <pre id="codigo" hidden></pre>
+  </div>
+  <div class="conteudo" id="aba-estrutura" hidden><div class="est"><div id="arvore"></div><div id="arq-ver"><p style="color:var(--fraco)">Clique num arquivo para ver.</p></div></div></div>
+  <div class="conteudo" id="aba-links" hidden><div id="lista-links"><p style="color:var(--fraco)">Selecione um botão e use “Vincular botão à página” (linha das páginas) ou a tabela abaixo.</p></div></div>
+  <div class="conteudo" id="aba-manual" hidden>
+    <div id="manual">
+      <h3>Para que serve</h3>
+      <p>Você envia uma imagem (feita por IA ou desenhada) e o programa monta um site em HTML/CSS/JS que copia a imagem: o fundo é extraído, os botões viram botões de verdade, as esferas ficam clicáveis e o que sugere movimento (setas, órbitas, trajetórias) ganha animação no mesmo estilo. Tudo roda neste computador, sem internet para a análise.</p>
+      <h3>Passo a passo</h3>
+      <ol>
+        <li>Clique em <b>Escolher imagem…</b>, arraste a imagem para o lado esquerdo, ou escolha um <b>Exemplo</b> (imagens do jogo das esferas).</li>
+        <li>Escolha a <b>Reconstrução</b>: <i>Fiel</i> usa recortes exatos da imagem (fica igual); <i>Misto</i> recria botões e campos em CSS com o texto lido; <i>Recriado</i> refaz tudo em CSS (painéis, textos, esferas).</li>
+        <li>Escolha a <b>Base visual</b> (CSS puro, Tailwind ou Bootstrap 5) e a <b>Animação</b> (CSS ou GSAP). <i>Entrada 3D</i> faz os objetos chegarem girando em profundidade; <i>Fundo 3D</i> põe um campo de partículas com as cores da imagem (Three.js).</li>
+        <li>Clique em <b>Analisar</b> (leva uns 10–20 segundos). À esquerda fica a imagem com as detecções coloridas; à direita, o site já funcionando.</li>
+        <li>Na aba <b>Elementos</b>, corrija o que precisar (tipo, texto, desmarcar) e clique em <b>Gerar de novo</b>. Trocar Reconstrução/Base/Animação também só precisa de <b>Gerar de novo</b>.</li>
+        <li><b>Baixar ZIP</b> leva o site inteiro (index.html + pasta assets). <b>Abrir pasta</b> mostra onde ele foi salvo.</li>
+      </ol>
+      <h3>Tipos que ele reconhece</h3>
+      <ul>
+        <li><b>botão</b> (com texto), <b>botão ícone</b> (quadradinhos e círculos sem texto), <b>campo</b> (caixa de busca/digitação) → elementos clicáveis de verdade.</li>
+        <li><b>esfera</b> → flutua, brilha ao passar o mouse, fica selecionada ao clicar. A esfera grande principal inclina seguindo o mouse.</li>
+        <li><b>seta</b> → anda na direção para onde aponta. <b>órbita/trajetória</b> → linha de luz correndo pelo caminho, com um cometa.</li>
+        <li><b>painel</b> e <b>cartão</b> → áreas; cartões acendem ao passar o mouse. <b>texto</b> → no modo Fiel vira texto invisível selecionável por cima da imagem; no Recriado vira texto real.</li>
+      </ul>
+      <h3>Barra de ferramentas (à esquerda da imagem)</h3>
+      <ul>
+        <li><b>Selecionar</b>: clique num item (ele fica com alças). Arraste para mover; arraste um canto para mudar o tamanho; na esfera, arraste a bolinha da borda para mudar o raio. <b>Delete</b> apaga. Duplo clique edita o texto. Um painel aparece ao lado com tipo, texto, movimento e percurso. A imagem nunca é arrastada.</li>
+        <li><b>Esfera / Botão / Área / Nuvem</b>: marque o que ele não achou. Na <b>Esfera</b> a marcação significa <b>“aqui tem uma esfera”</b>: ao <b>Gerar de novo</b> ele procura a esfera de verdade na imagem dentro da marcação (mesmo marcada torta ou pegando só metade) e encaixa a marcação nela inteira. A esfera achada vira uma <b>cópia exata</b> dela (com o mesmo brilho) que pode andar num percurso; o lugar onde ela estava é reconstruído com o que tem em volta. Se ali não houver esfera, ele <b>não cria nada</b> (a marcação fica vermelha: “não achei esfera”) — só cria se você marcar <b>“se não achar, crie”</b>. Área = um objeto/grupo; o que estiver dentro continua sendo o que é.</li>
+        <li><b>✨ Efeitos</b> (direção): arraste um retângulo. Com <b>texto</b> dentro (ex.: o nome NERAEL) o programa acha as letras e aplica luz pulsante, neon piscando, onda ou brilho correndo, em <b>ciclo</b> (pulsa X s, espera Y s, repete), <b>aleatório</b> (cada letra no seu tempo) ou contínuo; cor automática (tirada da letra) ou a sua. Com <b>objeto</b> dentro: girar (sentido e velocidade), parado, pulsar, flutuar. Tudo que você marca fica gravado como <b>manual desta imagem</b> e volta sozinho quando você abrir a mesma imagem.</li>
+<li><b>Percurso</b> (caminho separado): com a ferramenta Percurso clique os pontos do caminho na ordem do movimento e dê duplo clique para terminar. O percurso vira um <b>item próprio</b> (linha amarela). Mexer na esfera não mexe no caminho e vice-versa. Se havia esferas selecionadas, elas já ficam ligadas a ele. Clique na linha para abrir o painel do percurso: <b>⭕ arredondar</b> (acha o círculo/elipse que você tentou desenhar e acerta os pontos tortos), <b>◯ círculo perfeito</b>, <b>〰 suavizar</b>, <b>⟋ endireitar</b>, <b>⋯ espaçar igual</b>, <b>⇄ inverter sentido</b>, caminho <b>fechado</b> e o tempo da volta.</li>
+        <li><b>Vincular esferas a um percurso</b>: selecione a esfera (Shift + clique para pegar várias), clique em <b>🔗 vincular a um percurso</b> e depois na linha do percurso. Ou, no painel do percurso, <b>🔗 vincular esferas (clique nelas)</b>. Todas andam no mesmo caminho e no <b>mesmo relógio</b>; a <b>fase</b> “onde está na imagem” faz cada uma começar onde está desenhada. <b>⚖ distribuir igual</b> espalha as fases.</li>
+        <li><b>Movimento</b>, <b>Texto</b>, <b>Desfazer</b> (Ctrl+Z), <b>Zoom +/−</b> (ou Ctrl + roda do mouse), <b>Apagar</b> (lixeira: clique com um item selecionado, ou arraste o item até ela).</li>
+        <li><b>Seta</b>: arraste da cauda até a ponta. Depois, com Selecionar, puxe a bolinha rosa do meio para curvar e as pontas para mover; no painel ajuste espessura, cor, velocidade da luz ou "reta". Setas que o programa achou ganham as mesmas alças quando selecionadas. Pontos de percurso também podem ser arrastados.</li>
+        <li><b>Esfera 3D</b>: abre os controles do Editor de Esfera V3 para a esfera selecionada (cores, borda branca, dissoluções, faixas, vidro, núcleo, glow, profundidade). Os valores vêm medidos da imagem; "↺ medir da imagem" volta ao medido; "{ } JSON" copia ou cola o JSON do V3.</li>
+        <li>Na aba Elementos: troque o <b>tipo</b> (ex.: botão → área de informação), desmarque o que não é nada, corrija o texto.</li>
+        <li><b>Nota de semelhança</b> (chip no alto): depois de gerar, o programa tira uma foto do site e compara com a imagem (aparência, % de pixels iguais, cor CIEDE2000, textos, blocos e posição — régua do Design2Code melhorada). Clique no chip para ver o mapa de onde o site difere.</li>
+        <li><b>Calibração automática</b>: as esferas são fotografadas e corrigidas região por região (tom, força do neon, luz da borda) em 5 voltas antes de você ver o site.</li>
+        <li><b>✏️ marcar erro</b> (em cima do site gerado): arraste um círculo onde está errado, escreva o que é (opcional) e clique em <b>ensinar</b>. Um modelo local aprende que tipo de diferença você considera erro; na próxima geração a calibração corrige mais forte ali e o mapa do erro mostra em verde onde você provavelmente marcaria.</li>
+        <li><b>Exportar</b>: <i>site (ZIP limpo)</i> = index.html + só o que ele usa + LEIA-ME; <i>arquivo único</i> = um .html com tudo dentro (abre com dois cliques, sem servidor); <i>completo</i> = site + relatórios (nota, mapa do erro, regiões, tokens, imagem original).</li>
+        <li><b>🔀 Testar variantes</b>: gera também a outra versão (camadas × texto refeito), mede as duas e diz qual ficou mais parecida.</li>
+        <li><b>📱 Ver como celular</b>: a página é dividida em regiões (cabeçalho, conteúdo, ações, rodapé) e no celular elas ficam empilhadas e ampliadas, cada uma com o seu pedaço do fundo. No computador nada muda. No site gerado: <code>index.html?celular=1</code>.</li>
+        <li>Junto do site ficam <code>layout.json</code> (regiões), <code>tokens.json</code> (cores, tamanhos de texto, raios e espaços medidos; também como variáveis CSS <code>--cor-…</code>, <code>--texto-…</code>) e <code>avaliacao.json</code> (a nota).</li>
+        <li>Ao clicar em <b>Gerar de novo</b>, cada correção é guardada em <code>aprendizado\exemplos.jsonl</code>. Nas próximas análises, objetos parecidos com os que você corrigiu já saem corrigidos (aparece “aprendido” na lista). O botão “esquecer” recomeça do zero.</li>
+      </ul>
+      <h3>Movimento e percurso</h3>
+      <ul>
+        <li>Coluna <b>movimento</b>: automático, parado, flutuar, esfera 3D girando devagar, girar no plano, pulsar ou seguir percurso. No automático o item fica parado: o movimento é só o que você marcar.</li>
+        <li><b>Percurso</b>: desenhe o caminho (item separado) e vincule as esferas. Cada esfera ligada tem a sua fase; todas no mesmo relógio, velocidade constante pelo comprimento do caminho.</li>
+        <li><b>Passar por trás (trechos ocultos)</b>: no painel do percurso, <b>🖱 marcar no caminho</b> e clique onde a esfera some e onde ela volta (ou <b>＋ trecho oculto</b> e digite os %). Pode haver vários trechos. Ela some suavemente (fade = suavidade), continua andando escondida e reaparece no ponto certo — o tempo <b>não para</b>. O campo <b>tempo</b> de cada trecho define quanto ela fica escondida (útil quando o caminho de verdade sai da página); vazio = mesmo ritmo. No editor o trecho escondido aparece pontilhado em rosa com “some” e “volta”.</li>
+      </ul>
+      <h3>⚡ Relâmpagos nas nuvens</h3>
+      <p>Marque “Relâmpagos nas nuvens”: ele acha as nuvens do fundo sozinho e solta clarões e raios finos só dentro delas, de vez em quando, como uma tempestade. Use “＋ nuvem” para incluir outras.</p>
+      <h3>O que cada clique faz</h3>
+      <p>No site gerado, cada clique mostra um aviso. Para ligar a uma ação de verdade, abra o <code>index.html</code> gerado e edite <code>const ACOES = { 'Iniciar Jornada': () =&gt; location.href = 'jogo.html' }</code>. No próprio site há um botão <b>?</b> com esta explicação.</p>
+      <h3>Limites honestos</h3>
+      <ul>
+        <li>Texto com acento e letras estilizadas às vezes sai trocado (“Catélogo”). Corrija na aba Elementos, ou ligue o <i>Modelo de visão local</i> (precisa do Ollama aberto).</li>
+        <li>A extração do fundo preenche o buraco com o que há em volta; atrás de objetos muito grandes pode ficar borrado (no modo Fiel isso fica escondido atrás do objeto).</li>
+        <li>Tailwind, Bootstrap, GSAP, Three.js e a fonte vêm de CDN (precisa de internet para o site gerado usá-las). Com <i>CSS puro + animação CSS</i> o site funciona totalmente sem internet.</li>
+      </ul>
+    </div>
+  </div>
+  </div></div>
+</section>
+<footer id="status"><span id="st-analise">● pronto</span><span id="st-elem"></span><span id="st-pags"></span><span id="st-site"></span><span id="st-links"></span><span class="esp"></span><span id="st-tam"></span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JS</span><span id="st-exp" class="chip">—</span></footer>
+
+<div id="carregando"><div class="caixa-carga"><div class="giro"></div><b id="carga-txt">Analisando…</b><div id="carga-tempo" style="color:var(--fraco);margin-top:6px"></div></div></div>
+<div id="msg"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const CORES = {botao:'#2ecc71', botao_icone:'#16a085', campo:'#00e5ff', cartao:'#ffa000', painel:'#ff40ff', texto:'#ffd54f', esfera:'#ff5252', seta:'#ffffff', trajetoria:'#ff8c00', orbita:'#8c8cff', particula:'#8888bb', info:'#b77cff'};
+const NOMES = {botao:'botão', botao_icone:'botão ícone', campo:'campo', cartao:'cartão', painel:'painel', info:'área de informação', texto:'texto', esfera:'esfera', particula:'partícula', seta:'seta', trajetoria:'trajetória', orbita:'órbita'};
+const MOVS = window.MOVS = {auto:'automático (parado)', nenhum:'parado', flutuar:'flutuar (sobe e desce)', girar3d:'balançar em 3D (vai e volta)', girar:'girar no plano (360°)', pulsar:'pulsar', percurso:'seguir percurso'};
+CORES.nuvem = '#9fd3ff'; NOMES.nuvem = 'raios (na nuvem)'; CORES.efeito = '#ff7ae0'; NOMES.efeito = 'efeito (direção)'; CORES.manter = '#ffe14d'; NOMES.manter = 'manter por cima (cópia exata)'; CORES.intocado = '#9aa0b4'; NOMES.intocado = 'intocado (como na imagem)'; CORES.area = '#7fe0ff'; NOMES.area = 'área (objeto)'; CORES.planeta = '#c9a3ff'; NOMES.planeta = 'planeta (aprendizado)'; CORES.imagem = '#8fa3b8'; NOMES.imagem = 'imagem (faz parte do desenho, não é item)'; CORES.estrela = '#fff38a'; NOMES.estrela = 'estrela (pulso de luz)'; CORES.nuvem_gerada = '#ffb8e0'; NOMES.nuvem_gerada = 'nuvem feita (Fazer nuvem)'; CORES.galaxia = '#b08cff'; NOMES.galaxia = 'galáxia (luz viva)'; CORES.nitido = '#ffe14d'; NOMES.nitido = 'anti-borrão (nítido por cima)'; CORES.vento = '#bfe6ff'; NOMES.vento = 'vento'; CORES.sumir = '#ff5ad1'; NOMES.sumir = 'pincel mágico (some com o objeto)'; window.V3_CAMPOS = null; window.CORES = CORES; window.NOMES = NOMES;
+let imagemDataURL = null, nomeImagem = 'imagem.png'; window.atual = null; window.realce = null;
+
+$('#legenda').innerHTML = Object.entries(CORES).map(([k,c]) => `<span><i style="background:${c}"></i>${NOMES[k]}</span>`).join('');
+
+function aviso(t, erro){ const m = $('#msg'); m.textContent = t; m.className = 'ver' + (erro ? ' erro' : ''); clearTimeout(aviso.t); aviso.t = setTimeout(() => m.className = '', erro ? 7000 : 2600); }
+function opcoes(){ return { modo:$('#o-modo').value, base:$('#o-base').value, animacao:$('#o-anim').value, entrada3d:$('#o-ent').checked,
+  fundo3d:$('#o-3d').checked, extrair_fundo:$('#o-fundo').checked, texto_selecionavel:$('#o-sel').checked, usar_visao:$('#o-visao').checked,
+  relampagos:$('#o-raios').checked, peso:($('#o-peso') || {}).value || 'completo', fixar_opcoes:($('#o-fixar') || {}).checked || false, variantes:$('#o-var').checked, tela:$('#o-tela').value, cursor_fx:$('#o-cursor').value, girar:($('#o-girar') || {}).value || '', fundo:fundoOpcoes(), raios:(window.raiosGeral ? window.raiosGeral() : {}),
+  realce:{modo:$('#o-realce').value, autocorrecao:$('#o-autocor').checked, nitidez:+$('#o-rl-nit').value, contraste:+$('#o-rl-con').value, cor:+$('#o-rl-cor').value} }; }
+function mostrarNota(j){ const v = j && j.geracao && j.geracao.avaliacao; const c = $('#chip-nota'); if (!c) return;
+  if (!v) { c.textContent = 'nota: —'; c.className = 'chip'; c.onclick = null; return; }
+  c.textContent = `nota de semelhança: ${v.nota}`; c.className = 'chip' + (v.nota >= 80 ? ' ok' : '');
+  c.title = `visual ${v.visual} · cor ΔE ${v.cor_delta_e} · texto ${v.texto ?? '—'} · blocos ${v.blocos_texto ?? '—'} · posição ${v.posicao ?? '—'}
+Clique para ver o mapa do erro (original | site | onde difere).`;
+  c.onclick = () => window.open(`/saidas/${j.id}/avaliacao_mapa.jpg?v=${Date.now()}`, '_blank');
+  const vs = (j.geracao.variantes || []).filter(x => x.nota != null);
+  if (vs.length > 1) { const m = vs.find(x => x.melhor);
+    c.textContent += ' · ' + vs.map(x => `${x.modo === 'misto' ? 'camadas' : 'texto refeito'} ${x.nota}`).join(' × ') + (m && !m.atual ? ' → melhor: ' + (m.modo === 'misto' ? 'camadas' : 'texto refeito') : '');
+    if (m && !m.atual) { c.title += '\nA outra versão ficou mais parecida; clique com o botão do meio para abri-la.'; c.onauxclick = () => window.open(m.url + '?v=' + Date.now(), '_blank'); } } }
+function mostrarApr(a){ if (!a) return; $('#chip-apr').textContent = `aprendizado: ${a.corrigidos} correções`; $('#chip-apr').className = 'chip' + (a.corrigidos ? ' ok' : ''); }
+$('#btn-esquecer').onclick = async () => { if (!confirm('Começar o aprendizado do zero? (o arquivo atual fica guardado como cópia)')) return;
+  const r = await fetch('/api/esquecer', {method:'POST', body:'{}'}); mostrarApr((await r.json()).aprendizado); aviso('Aprendizado zerado.'); };
+
+// status
+fetch('/api/status').then(r => r.json()).then(s => {
+  const o = $('#chip-ocr'); o.textContent = s.tesseract ? 'Tesseract OK' : 'Tesseract ausente'; o.className = 'chip ' + (s.tesseract ? 'ok' : 'nao');
+  const v = $('#chip-ollama'); const vis = (s.ollama || []).filter(n => /vl|llava|gemma3/.test(n));
+  v.textContent = s.ollama === null ? 'Ollama fechado (opcional)' : (vis.length ? 'Visão: ' + vis[0] : 'Ollama sem modelo de visão'); v.className = 'chip ' + (s.ollama && vis.length ? 'ok' : 'nao');
+  $('#chip-pasta').textContent = s.pasta_saidas; mostrarApr(s.aprendizado);
+  const sel = $('#exemplos'); s.exemplos.forEach((n,i) => { const op = document.createElement('option'); op.value = i; op.textContent = n; sel.appendChild(op); });
+}).catch(() => aviso('Servidor não respondeu. Ele está rodando?', true));
+
+// escolher / soltar / exemplo
+$('#btn-escolher').onclick = () => $('#arquivo').click();
+// (12/11, Douglas) importar a pasta de um site pronto e reconstruir no editor
+$('#btn-importar-site').onclick = () => window.CIS_escolherSite();
+// (15/11, doug) "A partir de site": colar o LINK de um site da internet (o CIS abre, copia a página inteira e aprende com ela)
+// ou escolher a pasta de um site pronto, como antes
+// (15/11) site importado (pasta ou link): a foto da página inteira entra no quadro da esquerda, como numa imagem
+// (antes o quadro ficava vazio com "Arraste uma imagem" mesmo com a análise pronta)
+window.CIS_fotoDoSite = async j => { try { const b = await (await fetch('/saidas/' + encodeURIComponent(j.id) + '/entrada.png?v=' + Date.now())).blob();
+  const fr = new FileReader(); fr.onload = () => { imagemDataURL = fr.result; nomeImagem = (j.id || 'site') + '.png'; mostrarOriginal(imagemDataURL); }; fr.readAsDataURL(b); } catch (e) {} };
+window.CIS_escolherSite = () => { let d = document.getElementById('cis-site-link');
+  if (!d) { d = document.createElement('dialog'); d.id = 'cis-site-link';
+    d.style.cssText = 'border:1px solid #3d3785;border-radius:14px;background:#141236;color:#ecebff;padding:18px 20px;width:min(560px,92vw);font:14px/1.45 Segoe UI,system-ui';
+    d.innerHTML = `<b style="font-size:16px">A partir de site</b><p style="margin:6px 0 10px;color:#b9b5e6">Cole o link de um site da internet: o CIS abre a página, copia tudo (estilo, imagens, fontes), mede os botões e campos e você edita aqui. Ele também aprende com o site (fontes, cores, efeitos).</p>
+      <div style="display:flex;gap:8px"><input id="cis-link-url" type="url" placeholder="https://exemplo.com" style="flex:1;height:36px;border-radius:8px;border:1px solid #3d3785;background:#0b0a1c;color:#ecebff;padding:0 10px">
+      <button id="cis-link-ir" style="height:36px;border-radius:8px;border:1px solid #8b5cff;background:#6d3df5;color:#fff;padding:0 14px;cursor:pointer">🌐 Abrir e replicar</button></div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><span style="color:#b9b5e6">ou</span><button id="cis-link-pasta" style="height:32px;border-radius:8px;border:1px solid #3d3785;background:#221e57;color:#ecebff;padding:0 12px;cursor:pointer">📂 Escolher a pasta de um site</button>
+      <span style="flex:1"></span><button id="cis-link-fechar" style="height:32px;border-radius:8px;border:1px solid #3d3785;background:transparent;color:#ecebff;padding:0 12px;cursor:pointer">Cancelar</button></div>`;
+    document.body.appendChild(d);
+    d.querySelector('#cis-link-fechar').onclick = () => d.close();
+    d.querySelector('#cis-link-pasta').onclick = () => { d.close(); $('#arq-site').click(); };
+    const ir = async () => { const u = d.querySelector('#cis-link-url').value.trim(); if (!u) return d.querySelector('#cis-link-url').focus(); d.close();
+      try { const j = await chamar('/api/importar_site', {url: u, opcoes: opcoes()}, 'Abrindo o site, copiando a página e medindo os itens…'); receber(j); window.CIS_fotoDoSite(j);
+        const L = j.importado.link || {}; aviso(`Site replicado em ${j.segundos} s: ${L.arquivos || 0} arquivos copiados (${L.mb || 0} MB, ${L.falhas || 0} falharam), ${j.importado.itens} itens medidos.`); }
+      catch (er) { aviso('Não consegui replicar o site: ' + er.message, true); } };
+    d.querySelector('#cis-link-ir').onclick = ir; d.querySelector('#cis-link-url').onkeydown = e => { if (e.key === 'Enter') ir(); }; }
+  d.showModal(); setTimeout(() => d.querySelector('#cis-link-url').focus(), 50); };
+$('#arq-site').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
+  const OK = /\.(html?|css|m?js|json|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|mp4|webm|mp3|txt|xml)$/i;
+  const L = fs.filter(f => OK.test(f.name) && !/(^|\/)(node_modules|\.git)\//.test(f.webkitRelativePath || f.name) && f.size < 15e6);
+  const total = L.reduce((a, f) => a + f.size, 0); if (!L.some(f => /\.html?$/i.test(f.name))) return aviso('Essa pasta não tem nenhum .html.', true);
+  if (total > 80e6) return aviso(`A pasta tem ${(total / 1e6).toFixed(0)} MB de arquivos de site; o limite é 80 MB.`, true);
+  const ler = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  aviso(`Lendo ${L.length} arquivos do site…`); const arquivos = [];
+  for (const f of L) { const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name; arquivos.push({caminho: rel, dados: await ler(f)}); }
+  const nome = ((L[0].webkitRelativePath || '').split('/')[0]) || 'site';
+  try { const j = await chamar('/api/importar_site', {nome, arquivos, opcoes: opcoes()}, 'Abrindo o site, tirando a foto e medindo os itens…'); receber(j); window.CIS_fotoDoSite(j);
+    aviso(`Site importado em ${j.segundos} s: ${j.importado.itens} itens medidos de ${j.importado.entrada} (${j.importado.arquivos} arquivos).`); }
+  catch (er) { aviso('Erro ao importar o site: ' + er.message, true); } };
+$('#arquivo').onchange = e => e.target.files[0] && lerArquivo(e.target.files[0]);
+const zona = $('#area-esq');
+['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); $('#soltar').classList.add('ativo'); }));
+['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); $('#soltar').classList.remove('ativo'); }));
+zona.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) lerArquivo(f); });
+document.addEventListener('paste', e => {
+  if (e.target && e.target.matches && e.target.matches('input,textarea')) return;
+  // (10/11, Douglas) Ctrl+V com uma marcação copiada (Ctrl+C) cola a marcação — nunca troca a imagem sem perguntar
+  if (window.colarMarcacao && window.colarMarcacao()) { e.preventDefault(); return; }
+  const it = [...e.clipboardData.items].find(i => i.type.startsWith('image/')); if (!it) return;
+  if (atual && !confirm('Você colou uma IMAGEM. Abrir ela como uma imagem NOVA para analisar?\n\n(A análise atual continua no histórico. Para copiar e colar marcações, selecione o item e use Ctrl+C antes.)')) { e.preventDefault(); return; }
+  lerArquivo(it.getAsFile()); });
+$('#exemplos').onchange = async e => { if (e.target.value === '') return; const r = await fetch('/api/exemplo?i=' + e.target.value);
+  const b = await r.blob(); lerArquivo(new File([b], e.target.selectedOptions[0].textContent, {type:b.type})); };
+function lerArquivo(f){ nomeImagem = f.name || 'imagem.png'; const fr = new FileReader();
+  fr.onload = () => { imagemDataURL = fr.result; mostrarOriginal(imagemDataURL); $('#btn-analisar').disabled = false; $('#btn-analisar').classList.add('prim'); $('#btn-analisar').classList.remove('apagado'); $('#btn-regerar').classList.remove('prim'); atual = null; desenhar();
+    criarRascunho(); };
+  fr.readAsDataURL(f); }
+// (13/11, Douglas) imagem importada = já dá para MARCAR à mão (sem ser obrigado a Analisar). A página vira um rascunho
+// (pasta + imagem + lista vazia); o Analisar depois usa a mesma página e só COMPLETA: o que você marcou fica como está.
+let _rascunho = null;
+function criarRascunho(){ const dados = imagemDataURL, nome = nomeImagem;
+  _rascunho = fetch('/api/rascunho', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({nome, imagem: dados})})
+    .then(r => r.json()).then(j => { if (j.erro || imagemDataURL !== dados) return null; if (atual) return atual;
+      atual = {id: j.id, pasta: j.pasta, url: 'about:blank', analise: j.analise, rascunho: true, entrada_nome: nome, geracao: {tamanho_kb: '—'}};
+      try { localStorage.setItem('cis_ultimo_trabalho', j.id); } catch (e) {}
+      if (window.listarTrabalhos) listarTrabalhos(); tabela(); desenhar(); return atual; })
+    .catch(() => null);
+  return _rascunho; }
+window.criarRascunho = criarRascunho; window.esperarRascunho = () => atual ? Promise.resolve(atual) : (_rascunho || (imagemDataURL ? criarRascunho() : Promise.resolve(null)));
+window.temImagem = () => !!imagemDataURL;
+function mostrarOriginal(src){ const im = $('#img-orig'); im.onload = () => { $('#info-img').textContent = `${nomeImagem} · ${im.naturalWidth}×${im.naturalHeight}`; desenhar(); }; im.src = src;
+  $('#soltar').style.display = 'none'; $('#quadro').style.display = 'block'; }
+
+// analisar
+async function chamar(url, corpo, texto){
+  $('#carga-txt').textContent = texto; $('#carregando').classList.add('ver'); const t0 = Date.now();
+  const tm = setInterval(() => $('#carga-tempo').textContent = Math.round((Date.now()-t0)/1000) + ' s', 500);
+  try { const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(corpo)});
+    const j = await r.json(); if (!r.ok || j.erro) throw new Error(j.erro || r.statusText); return j; }
+  finally { clearInterval(tm); $('#carregando').classList.remove('ver'); $('#carga-tempo').textContent = ''; }
+}
+// ===== (10/11, Douglas) SALVAR / ABRIR / EXPORTAR / IMPORTAR as marcações: nada se perde ao fechar ou reiniciar =====
+let _tSalvar = null, _sujo = false;
+function salvarAgora(manual, arquivo){ if (!atual || !atual.id) return Promise.resolve(); _sujo = false;
+  try { localStorage.setItem('cis_ultimo_trabalho', atual.id); } catch (e) {}
+  return fetch('/api/salvar_marcas', {method: 'POST', body: JSON.stringify({id: atual.id, elementos: atual.analise.elementos, opcoes: opcoes(), manual: manual === true, arquivo: arquivo || ''})})
+    .then(r => r.json()).then(j => { if (j.ok) { $('#chip-salvo').textContent = '✓ salvo ' + new Date().toTimeString().slice(0, 5); $('#chip-salvo').className = 'chip ok'; } })
+    .catch(() => { $('#chip-salvo').textContent = '⚠ não salvou'; $('#chip-salvo').className = 'chip'; }); }
+window.autoSalvar = () => { _sujo = true; clearTimeout(_tSalvar); _tSalvar = setTimeout(salvarAgora, 700); };
+setInterval(() => { if (_sujo) salvarAgora(); }, 15000);
+addEventListener('beforeunload', () => { if (_sujo && atual) navigator.sendBeacon && navigator.sendBeacon('/api/salvar_marcas', JSON.stringify({id: atual.id, elementos: atual.analise.elementos, opcoes: opcoes()})); });
+async function listarTrabalhos(){ try { const j = await (await fetch('/api/historico')).json(); const sel = $('#trabalhos'), ult = (() => { try { return localStorage.getItem('cis_ultimo_trabalho'); } catch (e) { return null; } })();
+  sel.innerHTML = '<option value="">abrir trabalho salvo…</option>' + (j.itens || []).map(t => typeof t === 'string' ? {id: t, quando: ''} : t)
+    .map(t => `<option value="${t.id}">${t.id === ult ? '⭐ ' : ''}${t.quando} · ${t.id.replace(/^\d{8}_\d{6}_/, '').slice(0, 40)}</option>`).join(''); } catch (e) {} }
+listarTrabalhos();
+async function abrirTrabalho(id){
+  const j = await (await fetch('/api/trabalho?id=' + encodeURIComponent(id))).json(); if (j.erro) return aviso(j.erro, true);
+  const b = await (await fetch(j.entrada)).blob(); imagemDataURL = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+  nomeImagem = j.entrada.split('/').pop(); mostrarOriginal(imagemDataURL); $('#btn-analisar').disabled = false;
+  aplicarOpcoesSalvas(j.opcoes);
+  if (j.opcoes && j.opcoes.raios) try { localStorage.setItem('cis_raios_v1', JSON.stringify(j.opcoes.raios)); } catch (e) {}
+  receber({id: j.id, url: j.tem_site ? j.url : 'about:blank', pasta: j.pasta, analise: j.analise, geracao: {tamanho_kb: '—'}});
+  try { localStorage.setItem('cis_ultimo_trabalho', j.id); } catch (e) {}
+  aviso(`Trabalho aberto: ${j.analise.elementos.length} marcações/itens. Continue de onde parou.`); }
+$('#o-realce').addEventListener('change', () => { $('#rl-manual').hidden = $('#o-realce').value !== 'manual'; });
+function mostrarRealce(an){ const r = an && an.realce_info; if (!r) { $('#rl-info').textContent = ''; return; }
+  const a = r.auto, u = r.usado || {}; $('#rl-info').textContent = (a ? `auto: nitidez ${a.nitidez} · contraste ${a.contraste} · cor ${a.cor}${a.vizinhos ? ' (' + a.vizinhos + ' parecidas)' : ''}` : '') +
+    (r.autocorrecao_pct ? ` · corrigiu borrado em ${r.autocorrecao_pct}%` : '');
+  if (a) { $('#o-rl-nit').value = a.nitidez; $('#o-rl-con').value = a.contraste; $('#o-rl-cor').value = a.cor; } }
+function aplicarOpcoesSalvas(o){ if (!o) return; aplicarFundo(o.fundo);
+  if (o.realce) { $('#o-realce').value = o.realce.modo || 'auto'; $('#o-autocor').checked = o.realce.autocorrecao !== false; ['nitidez:#o-rl-nit', 'contraste:#o-rl-con', 'cor:#o-rl-cor'].forEach(x => { const [k, s_] = x.split(':'); if (o.realce[k] !== undefined) $(s_).value = o.realce[k]; }); $('#rl-manual').hidden = $('#o-realce').value !== 'manual'; } const m = {modo: '#o-modo', base: '#o-base', animacao: '#o-anim', tela: '#o-tela', cursor_fx: '#o-cursor'};
+  Object.entries(m).forEach(([k, s]) => { if (o[k] !== undefined && $(s)) $(s).value = o[k]; });
+  const c = {entrada3d: '#o-ent', fundo3d: '#o-3d', extrair_fundo: '#o-fundo', texto_selecionavel: '#o-sel', relampagos: '#o-raios', fixar_opcoes: '#o-fixar'};
+  Object.entries(c).forEach(([k, s]) => { if (o[k] !== undefined && $(s)) $(s).checked = !!o[k]; }); }
+// ===== (12/11, Douglas) PLANO DE FUNDO do site
+let FUNDO_IMG = '';
+function fundoOpcoes(){ const f = {modo: $('#o-fmodo').value, giro: +$('#o-fgiro').value || 0};
+  if (f.modo === 'fixo') Object.assign(f, {largura: +$('#o-flarg').value || 0, sobras: $('#o-fsobras').value, cor: $('#o-fcor').value});
+  if (f.modo === 'zoom') Object.assign(f, {zoom: +$('#o-fzoom').value, zx: (+$('#o-fzx').value || 0) / 100, zy: (+$('#o-fzy').value || 0) / 100, giro_scroll: +$('#o-fgscroll').value || 0, altura_scroll: +$('#o-falt').value || 260});
+  if (FUNDO_IMG) Object.assign(f, {img: FUNDO_IMG, lados: $('#o-flados').value});
+  return f; }
+function verFundo(){ const m = $('#o-fmodo').value; $('#pf-fixo').hidden = m !== 'fixo'; $('#pf-zoom').hidden = m !== 'zoom'; $('#pf-usr').hidden = !FUNDO_IMG; }
+function aplicarFundo(f){ f = f || {}; $('#o-fmodo').value = f.modo || 'auto'; $('#o-fgiro').value = f.giro || 0;
+  if (f.largura) $('#o-flarg').value = f.largura; if (f.sobras) $('#o-fsobras').value = f.sobras; if (f.cor) $('#o-fcor').value = f.cor;
+  if (f.zoom) $('#o-fzoom').value = f.zoom; if (f.zx !== undefined) $('#o-fzx').value = Math.round(f.zx * 100); if (f.zy !== undefined) $('#o-fzy').value = Math.round(f.zy * 100);
+  if (f.giro_scroll !== undefined) $('#o-fgscroll').value = f.giro_scroll; if (f.altura_scroll) $('#o-falt').value = f.altura_scroll;
+  FUNDO_IMG = f.img || ''; if (f.lados) $('#o-flados').value = f.lados; verFundo(); }
+['#o-fmodo', '#o-flarg', '#o-fsobras', '#o-fcor', '#o-fzoom', '#o-fzx', '#o-fzy', '#o-fgscroll', '#o-falt', '#o-fgiro', '#o-flados'].forEach(s_ => $(s_).addEventListener('change', () => { verFundo(); if (window.autoSalvar) window.autoSalvar(); $('#btn-regerar').classList.add('prim'); }));
+$('#btn-fundo-imp').onclick = () => { if (!atual) return aviso('Abra ou analise uma imagem primeiro.', true); $('#arq-fundo').click(); };
+$('#arq-fundo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  const j = await (await fetch('/api/fundo_usuario', {method: 'POST', body: JSON.stringify({id: atual.id, imagem: url})})).json();
+  if (j.erro) return aviso(j.erro, true); FUNDO_IMG = j.img; verFundo(); window.autoSalvar(); $('#btn-regerar').classList.add('prim');
+  aviso('Fundo importado. Escolha se ele fica atrás, nas sobras, ou se troca o fundo do desenho, e clique em "Gerar de novo".'); };
+$('#btn-fundo-tirar').onclick = () => { FUNDO_IMG = ''; verFundo(); window.autoSalvar(); $('#btn-regerar').classList.add('prim'); };
+$('#btn-fzponto').onclick = () => { window._pegarPontoZoom = true; aviso('Clique na imagem (à esquerda) no ponto onde o zoom começa.'); };
+document.addEventListener('pointerdown', ev => { if (!window._pegarPontoZoom) return; const im = $('#img-orig'), r = im.getBoundingClientRect();
+  if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+  window._pegarPontoZoom = false; ev.stopPropagation(); ev.preventDefault();
+  $('#o-fzx').value = Math.round((ev.clientX - r.left) / r.width * 100); $('#o-fzy').value = Math.round((ev.clientY - r.top) / r.height * 100);
+  window.autoSalvar(); $('#btn-regerar').classList.add('prim'); aviso(`Ponto do zoom: ${$('#o-fzx').value}%, ${$('#o-fzy').value}%.`); }, true);
+$('#trabalhos').onchange = e => { const v = e.target.value; e.target.value = ''; if (!v) return;
+  if (atual && _sujo) salvarAgora(); abrirTrabalho(v).catch(er => aviso('Não abriu: ' + er.message, true)); };
+// ===== (11/11 22:42, Douglas) ARQUIVO DO PROJETO: depois de importar ou salvar uma vez, "Salvar projeto" ATUALIZA o mesmo
+// arquivo (Edge/Chrome guardam o acesso a ele). Sem arquivo ainda: cria um. O automático continua (e guarda cópias em temporários).
+const ARQ = {};
+const idbH = (modo, fn) => new Promise((res, rej) => { const r = indexedDB.open('cis_arquivos', 1); r.onupgradeneeded = () => r.result.createObjectStore('h');
+  r.onsuccess = () => { const tx = r.result.transaction('h', modo), q = fn(tx.objectStore('h')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; r.onerror = () => rej(r.error); });
+const guardarHandle = (id, h) => { ARQ[id] = h; idbH('readwrite', st => st.put(h, id)).catch(() => {}); };
+const pegarHandle = async id => ARQ[id] || (ARQ[id] = await idbH('readonly', st => st.get(id)).catch(() => null));
+const dataCIS = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}`; };
+function dadosProjeto(){ const im = $('#img-orig');
+  return {cis_marcacoes: 1, quando: new Date().toISOString(), trabalho: atual.id, imagem: nomeImagem, tamanho: [im.naturalWidth, im.naturalHeight], elementos: atual.analise.elementos, opcoes: opcoes(), modo: window.CIS_modo ? window.CIS_modo() : 'imagem'}; }
+async function escreverArquivo(h, dado){
+  if (h.queryPermission && (await h.queryPermission({mode: 'readwrite'})) !== 'granted' && (await h.requestPermission({mode: 'readwrite'})) !== 'granted') throw new Error('sem permissão para gravar no arquivo');
+  const w = await h.createWritable(); await w.write(JSON.stringify(dado, null, 1)); await w.close(); }
+window.salvarProjetoArquivo = async (novo) => { if (!atual) { aviso('Nada para salvar ainda.', true); return null; }
+  const dado = dadosProjeto(); let h = novo ? null : await pegarHandle(atual.id);
+  try {
+    if (!h && window.showSaveFilePicker) h = await showSaveFilePicker({suggestedName: `CIS_projeto_${dataCIS()}.json`, types: [{description: 'Projeto CIS', accept: {'application/json': ['.json']}}]});
+    if (h) { await escreverArquivo(h, dado); guardarHandle(atual.id, h); await salvarAgora(true, h.name); aviso(`Projeto salvo em "${h.name}"` + (novo ? '.' : ' (o mesmo arquivo foi atualizado).')); return h.name; }
+  } catch (er) { if (er && er.name === 'AbortError') return null; aviso('Não gravou no arquivo (' + er.message + '); baixei uma cópia.', true); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dado, null, 1)], {type: 'application/json'}));
+  a.download = `CIS_projeto_${dataCIS()}.json`; document.body.appendChild(a); a.click(); a.remove(); await salvarAgora(true, a.download); aviso('Projeto baixado (este navegador não deixa atualizar o mesmo arquivo).'); return a.download; };
+$('#btn-exp-marcas').onclick = () => window.salvarProjetoArquivo(true);
+$('#btn-imp-marcas').onclick = async () => {
+  if (!window.showOpenFilePicker) return $('#arq-marcas').click();
+  let h; try { [h] = await showOpenFilePicker({types: [{description: 'Projeto CIS', accept: {'application/json': ['.json']}}]}); } catch (er) { return; }
+  const f = await h.getFile(); window._handleImportado = h; importarArquivo(f); };
+$('#arq-marcas').onchange = e => { const f = e.target.files[0]; e.target.value = ''; window._handleImportado = null; if (f) importarArquivo(f); };
+async function importarArquivo(f){
+  let d; try { d = JSON.parse(await f.text()); } catch (er) { return aviso('Arquivo inválido.', true); }
+  if (!d.elementos) return aviso('Esse arquivo não tem marcações do CIS.', true);
+  if (!atual) { if (d.trabalho) { try { await abrirTrabalho(d.trabalho); } catch (er) {} } if (!atual) return aviso('Abra a imagem e clique em "Analisar" (ou abra o trabalho salvo) antes de importar.', true); }
+  const im = $('#img-orig'); if (d.tamanho && (d.tamanho[0] !== im.naturalWidth || d.tamanho[1] !== im.naturalHeight)) if (!confirm(`O arquivo é de uma imagem ${d.tamanho.join('×')}, e a aberta é ${im.naturalWidth}×${im.naturalHeight}. As marcações são proporcionais. Importar mesmo assim?`)) return;
+  if (window.guardarHist) window.guardarHist();
+  if (confirm('OK = SUBSTITUIR as marcações atuais pelas do arquivo.\nCancelar = JUNTAR (acrescenta as do arquivo às atuais).')) atual.analise.elementos = d.elementos;
+  else { const ids = new Set(atual.analise.elementos.map(q => q.id)); d.elementos.forEach(q => { let id = q.id; while (ids.has(id)) id = id + 'i'; ids.add(id); atual.analise.elementos.push(Object.assign({}, q, {id})); }); }
+  aplicarOpcoesSalvas(d.opcoes); if (d.modo && window.CIS_setModo) window.CIS_setModo(d.modo); window.selecionado = null; tabela(); desenhar(); $('#btn-regerar').classList.add('prim'); window.autoSalvar();
+  if (window._handleImportado) guardarHandle(atual.id, window._handleImportado);
+  aviso(`Importadas ${d.elementos.length} marcações. Clique em "Gerar de novo".` + (window._handleImportado ? ` "Salvar projeto" agora atualiza "${window._handleImportado.name}".` : '')); }
+// ===== salvamentos automáticos (temporários): clique no "✓ salvo" para ver e resgatar
+async function menuTemporarios(ev){ ev && ev.stopPropagation(); let m = $('#menu-temp'); if (m) { m.remove(); return; }
+  const j = await (await fetch('/api/temporarios')).json().catch(() => ({itens: []})); const ch = $('#chip-salvo').getBoundingClientRect();
+  m = document.createElement('div'); m.id = 'menu-temp';
+  m.style.cssText = `position:fixed;z-index:80;top:${ch.bottom + 6}px;right:${Math.max(8, innerWidth - ch.right)}px;width:min(380px,92vw);max-height:60vh;overflow:auto;background:#141826;border:1px solid #3a4060;border-radius:12px;padding:10px;box-shadow:0 12px 40px #0009;font-size:13px;color:#dfe6ff`;
+  const nomeT = id => id.replace(/^\d{8}_\d{6}_/, '').slice(0, 26);
+  m.innerHTML = `<b>Salvamentos automáticos</b><div style="opacity:.75;margin:4px 0 8px">Cópias de segurança (queda de luz, esqueceu de salvar). ● = mais novo que o último "Salvar projeto".</div>` +
+    ((j.itens || []).length ? j.itens.map(t => `<div style="display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #262b40"><span style="flex:1">${t.pendente ? '● ' : ''}${t.quando} · ${nomeT(t.id)}${t.manual ? ' (salvo)' : ''}</span><button data-id="${t.id}" data-arq="${t.arquivo}">↺ resgatar</button></div>`).join('') : '<div>Nenhum ainda.</div>');
+  document.body.appendChild(m);
+  m.querySelectorAll('button[data-arq]').forEach(b => b.onclick = async () => { const d = await (await fetch('/api/resgatar', {method: 'POST', body: JSON.stringify({id: b.dataset.id, arquivo: b.dataset.arq})})).json();
+    if (d.erro) return aviso(d.erro, true);
+    if (!atual || atual.id !== b.dataset.id) { try { await abrirTrabalho(b.dataset.id); } catch (er) { return aviso('Não abriu o trabalho: ' + er.message, true); } }
+    if (!confirm(`Voltar as marcações para o salvamento de ${d.quando}? (dá para desfazer com Ctrl+Z)`)) return;
+    if (window.guardarHist) window.guardarHist(); atual.analise.elementos = d.elementos || []; aplicarOpcoesSalvas(d.opcoes);
+    window.selecionado = null; tabela(); desenhar(); $('#btn-regerar').classList.add('prim'); window.autoSalvar(); m.remove(); aviso('Resgatado. Clique em "Gerar de novo" para ver o site.'); });
+  setTimeout(() => addEventListener('click', function f(e){ if (!m.contains(e.target)) { m.remove(); removeEventListener('click', f); } }), 0); }
+$('#chip-salvo').style.cursor = 'pointer'; $('#chip-salvo').title += ' · clique: salvamentos automáticos (resgatar)'; $('#chip-salvo').onclick = menuTemporarios;
+setTimeout(async () => { try { const j = await (await fetch('/api/temporarios')).json(); const p = (j.itens || []).find(t => t.pendente);
+  let visto = ''; try { visto = localStorage.getItem('cis_temp_visto') || ''; } catch (e) {}
+  if (p && p.t > visto) { aviso(`Tem um salvamento automático de ${p.quando} que não foi para o arquivo do projeto. Clique no "salvo" lá em cima para resgatar.`); try { localStorage.setItem('cis_temp_visto', p.t); } catch (e) {} } } catch (e) {} }, 2500);
+$('#btn-analisar').onclick = async () => {
+  // (12/11, Douglas) a imagem já tem marcações suas: Analisar NÃO apaga nada (só soma o que é novo; o que você apagou não volta)
+  if (!atual && _rascunho) await _rascunho;   // a página-rascunho ainda estava sendo criada
+  const els_ = atual && atual.analise && atual.analise.elementos, mesma = els_ && els_.length && atual.id && (atual.entrada_nome === nomeImagem || !atual.entrada_nome);
+  const rasc = atual && atual.rascunho && atual.entrada_nome === nomeImagem;
+  try { const j = await chamar('/api/analisar', {nome:nomeImagem, imagem:imagemDataURL, opcoes:opcoes(), preservar: mesma ? els_ : null, id: mesma || rasc ? atual.id : null}, mesma ? 'Analisando de novo (suas marcações ficam)…' : 'Analisando a imagem…'); receber(j);
+    if (j.analise && j.analise.entrada_nome === undefined && window.atual) window.atual.entrada_nome = nomeImagem;
+    const m = j.analise && j.analise.mescla;
+    aviso(m ? `Analisado de novo em ${j.segundos} s. Suas ${m.mantidos} marcações ficaram como estavam; ${m.novos} novidade(s) entraram (em destaque)${m.nao_voltaram ? `, ${m.nao_voltaram} que você tinha apagado NÃO voltaram` : ''}${m.escondidos_pelo_grafo ? `, ${m.escondidos_pelo_grafo} entraram escondidas pelo que o CIS aprendeu` : ''}.` : `Pronto em ${j.segundos} s: ` + resumo(j.analise.contagem)); (j.analise.avisos||[]).forEach(a => aviso(a, true)); }
+  catch(e){ aviso('Erro: ' + e.message, true); }
+};
+function foco(liga){ document.body.classList.toggle('foco', liga); setTimeout(() => { desenhar(); dispatchEvent(new Event('resize')); }, 30); }
+$('#btn-foco').onclick = () => foco(!document.body.classList.contains('foco'));
+addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); foco(!document.body.classList.contains('foco')); } });
+function destacarSite(){ const d = $('#dir'); d.classList.remove('destaque'); void d.offsetWidth; d.classList.add('destaque'); }
+$('#btn-regerar').onclick = async () => { if (!atual) return; if (document.body.classList.contains('foco')) foco(false); destacarSite();
+  try { const j = await chamar('/api/gerar', {id:atual.id, elementos:atual.analise.elementos, opcoes:opcoes(), incremental: true}, 'Atualizando o que mudou…');
+    if (j.geracao && j.geracao.nada_mudou) { aviso('Nada mudou desde a última vez: o site já está atualizado.'); $('#btn-regerar').classList.remove('prim'); return; }
+    receber(j); aviso(j.mudou && j.mudou.length ? `Atualizado: ${j.mudou.length} mudança(s)${j.atingidos && j.atingidos.length > j.mudou.length ? ` + ${j.atingidos.length - j.mudou.length} vizinho(s) refeito(s) junto (dominó)` : ''}${j.geracao && j.geracao.esferas_mantidas ? `; ${j.geracao.esferas_mantidas} esfera(s) sem mudança mantiveram a calibração` : ''}.` : 'Site atualizado.'); }
+  catch(e){ aviso('Erro: ' + e.message, true); } };
+// (10/11) ver em: simula telas de outros formatos (o iframe ganha o tamanho da tela e é reduzido para caber no painel)
+let VER_K = 1;
+function verEm(){ const f = $('#site'), v = $('#o-cel').value, d = $('#dir'), tit = d.querySelector('.titulo');
+  // (12/11) regra "em pé" só aparece com prévia de celular/tablet; a prévia manda ?movel=1 para o site agir como aparelho de toque
+  const MOVEL = ['1024x768', '768x1024', '844x390', '390x844', 'cel'].includes(v); $('#pf-girar').hidden = !MOVEL;
+  if (f.src) { const u0 = new URL(f.src, location.href); if (MOVEL !== (u0.searchParams.get('movel') === '1')) { if (MOVEL) u0.searchParams.set('movel', '1'); else u0.searchParams.delete('movel'); f.src = u0.toString(); } }
+  if (f.src) { const u = new URL(f.src, location.href); const quer = v === 'cel';
+    if (quer !== (u.searchParams.get('celular') === '1')) { if (quer) u.searchParams.set('celular', '1'); else u.searchParams.delete('celular'); f.src = u.toString(); } }
+  if (!v || v === 'cel') { VER_K = 1; Object.assign(f.style, {width: '', height: '', flex: '', transform: '', transformOrigin: '', maxWidth: v ? '420px' : '', margin: v ? '0 auto' : '', position: '', left: '', top: '', outline: ''});
+    if (!cvm.hidden) posMarcas(); return; }
+  const [w, h] = v.split('x').map(Number), aw = d.clientWidth - 16, ah = d.clientHeight - (tit ? tit.offsetHeight : 0) - 16;
+  VER_K = Math.min(1, aw / w, ah / h);
+  Object.assign(f.style, {flex: 'none', width: w + 'px', height: h + 'px', maxWidth: 'none', margin: '0', transformOrigin: '0 0', transform: `scale(${VER_K})`,
+    position: 'absolute', left: (8 + (aw - w * VER_K) / 2) + 'px', top: ((tit ? tit.offsetHeight : 0) + 8 + (ah - h * VER_K) / 2) + 'px', outline: `${Math.ceil(2 / VER_K)}px solid #8af8`});
+  if (!cvm.hidden) posMarcas(); }
+// (10/11 21:25, Douglas: "zoom e foco para as duas telas") zoom e foco também no SITE gerado
+const ZS = {z: 1, x: 0, y: 0};
+function aplicarZS(){ const f = $('#site'); if ($('#o-cel').value) { ZS.z = 1; ZS.x = 0; ZS.y = 0; }
+  if (ZS.z <= 1.001) { ZS.z = 1; ZS.x = 0; ZS.y = 0; }
+  const W_ = f.clientWidth, H_ = f.clientHeight; ZS.x = Math.min(0, Math.max(W_ - W_ * ZS.z, ZS.x)); ZS.y = Math.min(0, Math.max(H_ - H_ * ZS.z, ZS.y));
+  if (!$('#o-cel').value) { f.style.transformOrigin = '0 0'; f.style.transform = ZS.z === 1 ? '' : `translate(${ZS.x}px, ${ZS.y}px) scale(${ZS.z})`; }
+  $('#zs-val').textContent = Math.round(ZS.z * 100) + '%'; if (!cvm.hidden && typeof posMarcas === 'function') posMarcas(); }
+function zoomSite(fator, px, py){ const f = $('#site'); if ($('#o-cel').value) { aviso('Zoom do site: volte "ver em" para "esta janela".', true); return; }
+  if (px === undefined) { px = f.clientWidth / 2; py = f.clientHeight / 2; }
+  const z0 = ZS.z, z1 = Math.min(8, Math.max(1, z0 * fator)); ZS.x = px - (px - ZS.x) * z1 / z0; ZS.y = py - (py - ZS.y) * z1 / z0; ZS.z = z1; aplicarZS(); }
+$('#zs-mais').onclick = () => zoomSite(1.25); $('#zs-menos').onclick = () => zoomSite(1 / 1.25); $('#zs-1').onclick = () => { ZS.z = 1; aplicarZS(); };
+$('#btn-foco-site').onclick = () => { const on = !document.body.classList.contains('foco-site'); if (on && document.body.classList.contains('foco')) foco(false);
+  document.body.classList.toggle('foco-site', on); $('#btn-foco-site').classList.toggle('on', on); setTimeout(() => { aplicarZS(); dispatchEvent(new Event('resize')); }, 30); };
+$('#dir').addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const r = $('#site').getBoundingClientRect(); zoomSite(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+// dentro do site (mesma origem): Ctrl+rodinha dá zoom; Alt+arrastar ou botão do meio anda
+$('#site').addEventListener('load', () => { try { const w = $('#site').contentWindow, d = w.document;
+  d.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomSite(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX * ZS.z + ZS.x, e.clientY * ZS.z + ZS.y); }, {passive: false});
+  let arr = null;
+  d.addEventListener('mousedown', e => { if (ZS.z > 1 && (e.altKey || e.button === 1)) { e.preventDefault(); e.stopPropagation(); arr = {x: e.screenX, y: e.screenY, x0: ZS.x, y0: ZS.y}; } }, true);
+  d.addEventListener('mousemove', e => { if (!arr) return; ZS.x = arr.x0 + (e.screenX - arr.x); ZS.y = arr.y0 + (e.screenY - arr.y); aplicarZS(); }, true);
+  d.addEventListener('mouseup', () => { arr = null; }, true);
+  d.addEventListener('keydown', e => { if (e.ctrlKey && (e.key === '+' || e.key === '=' || e.key === '-')) { e.preventDefault(); zoomSite(e.key === '-' ? 1 / 1.25 : 1.25); } });
+} catch (e) {} });
+$('#o-cel').addEventListener('change', () => { ZS.z = 1; aplicarZS(); });
+$('#o-cel').addEventListener('change', verEm); addEventListener('resize', () => { if ($('#o-cel').value) verEm(); });
+['#o-modo','#o-base','#o-anim','#o-ent','#o-3d','#o-fundo','#o-sel','#o-raios','#o-tela','#o-cursor'].forEach(s => $(s).addEventListener('change', () => { if (atual) $('#btn-regerar').classList.add('prim'); }));
+function resumo(c){ return Object.entries(c||{}).map(([k,v]) => `${v} ${NOMES[k]||k}`).join(', '); }
+function receber(j){
+  atual = j; if (window.migrarPercursos) { const nm = window.migrarPercursos(); if (nm) $('#btn-regerar').classList.add('prim'); } $('#btn-regerar').classList.remove('prim'); mostrarApr(j.aprendizado); mostrarNota(j); mostrarRealce(j.analise);
+  if (j.aprendidos) aviso(`Aprendi com ${j.aprendidos} correção(ões) suas. Na próxima análise de imagens parecidas eu já uso isso.`);
+  $('#btn-analisar').classList.remove('prim'); $('#btn-analisar').classList.add('apagado');
+  ['#btn-regerar','#btn-aba','#btn-zip','#btn-pasta','#btn-marcar','#btn-exp-marcas'].forEach(s => $(s).disabled = false); if (window.autoSalvar) { window.autoSalvar(); listarTrabalhos(); } MARCAS = []; if (typeof desenharMarcas === 'function') desenharMarcas();
+  $('#site').src = j.url + (j.url.includes('?') ? '' : '?v=' + Date.now()); $('#vazio-site').style.display = 'none'; if ($('#o-cel').value) verEm();
+  $('#info-site').textContent = `${j.geracao.tamanho_kb} KB · saidas\\${j.id}`; $('#info-site').title = j.pasta + '\\index.html';
+  tabela(); desenhar(); trocarEsquerda();
+  const am = (j.geracao && j.geracao.avisos_marcas) || []; if (am.length) setTimeout(() => aviso(am.join(' · '), am.some(t => t.includes('não achei'))), 900);
+  fetch(j.url).then(r => r.text()).then(t => { $('#codigo').textContent = t; $('#cam-codigo').textContent = j.pasta + '\\index.html'; });
+}
+$('#btn-aba').onclick = () => atual && window.open(atual.url, '_blank');
+// ===== marcar erro no site (aprendizado de máquina com as marcações) =====
+let MARCAS = [], marcando = false, ini = null;
+const cvm = $('#marcas'), ctxm = cvm.getContext('2d');
+function palcoRect(){ const f = $('#site'), fr = f.getBoundingClientRect(), dr = $('#dir').getBoundingClientRect();
+  let pr = null; try { const p = f.contentDocument.querySelector('.palco'); if (p) { const q = p.getBoundingClientRect(); pr = {left: q.left * VER_K, top: q.top * VER_K, width: q.width * VER_K, height: q.height * VER_K}; } } catch(e) {}
+  return { fx: fr.left - dr.left, fy: fr.top - dr.top, fw: fr.width, fh: fr.height, p: pr || {left:0, top:0, width:fr.width, height:fr.height} }; }
+function posMarcas(){ const r = palcoRect(); cvm.style.left = r.fx + 'px'; cvm.style.top = r.fy + 'px'; cvm.width = r.fw; cvm.height = r.fh; desenharMarcas(); }
+function desenharMarcas(extra){ const r = palcoRect(); ctxm.clearRect(0, 0, cvm.width, cvm.height); ctxm.lineWidth = 3; ctxm.strokeStyle = '#4cff6a';
+  [...MARCAS, ...(extra ? [extra] : [])].forEach(m => { const [x, y, w, h] = m.caixa; ctxm.beginPath();
+    ctxm.ellipse(r.p.left + (x + w / 2) * r.p.width, r.p.top + (y + h / 2) * r.p.height, Math.max(2, w * r.p.width / 2), Math.max(2, h * r.p.height / 2), 0, 0, 7); ctxm.stroke(); });
+  $('#btn-enviar-marcas').textContent = `ensinar (${MARCAS.length})`; $('#btn-enviar-marcas').disabled = !MARCAS.length; $('#btn-limpar-marcas').disabled = !MARCAS.length; }
+function norm(ev){ const r = palcoRect(), b = cvm.getBoundingClientRect(); return [(ev.clientX - b.left - r.p.left) / r.p.width, (ev.clientY - b.top - r.p.top) / r.p.height]; }
+const caixaDe = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
+$('#btn-marcar').onclick = () => { marcando = !marcando; cvm.hidden = !marcando; $('#btn-marcar').classList.toggle('prim', marcando); if (marcando) posMarcas(); };
+cvm.addEventListener('pointerdown', ev => { ini = norm(ev); cvm.setPointerCapture(ev.pointerId); });
+cvm.addEventListener('pointermove', ev => { if (ini) desenharMarcas({ caixa: caixaDe(ini, norm(ev)) }); });
+cvm.addEventListener('pointerup', ev => { if (!ini) return; const c = caixaDe(ini, norm(ev)); ini = null;
+  if (c[2] < 0.005 || c[3] < 0.005) { desenharMarcas(); return; }
+  const nota = prompt('O que está errado aqui? (opcional)') || ''; MARCAS.push({ caixa: c, nota }); desenharMarcas(); });
+addEventListener('resize', () => { if (marcando) posMarcas(); });
+$('#btn-limpar-marcas').onclick = () => { MARCAS = []; desenharMarcas(); };
+$('#btn-enviar-marcas').onclick = async () => { if (!atual || !MARCAS.length) return; aviso('Aprendendo com as marcações…');
+  const r = await fetch('/api/apontar', { method: 'POST', body: JSON.stringify({ id: atual.id, marcas: MARCAS }) }); const j = await r.json();
+  if (j.erro) return aviso(j.erro, true);
+  MARCAS = []; desenharMarcas(); aviso(`Aprendi com ${j.marcas} marcação(ões). Modelo: ${j.exemplos} página(s) marcada(s)` + (j.auc != null ? `, acerto ${Math.round(j.auc * 100)}%` : '') + '. Clique em “Gerar de novo” para corrigir mais forte nesses lugares.'); };
+$('#btn-zip').onclick = () => atual && (location.href = '/api/exportar?id=' + encodeURIComponent(atual.id) + '&tipo=' + $('#exp-tipo').value);
+$('#btn-pasta').onclick = () => atual && fetch('/api/abrir_pasta', {method:'POST', body:JSON.stringify({id:atual.id})});
+$('#btn-copiar').onclick = () => navigator.clipboard.writeText($('#codigo').textContent).then(() => aviso('Código copiado.'));
+$('#ver-fundo').onchange = trocarEsquerda;
+function trocarEsquerda(){ const v = $('#ver-fundo').value; if (v === 'original' || !atual) { if (imagemDataURL) $('#img-orig').src = imagemDataURL; }
+  else $('#img-orig').src = `/saidas/${atual.id}/assets/${v === 'fundo' ? 'fundo' : 'fundo_extraido'}.jpg?v=${Date.now()}`; }
+
+// detecções desenhadas por cima da imagem
+$('#ver-det').onchange = desenhar; addEventListener('resize', desenhar);
+function desenhar(){
+  const cv = $('#sobre'), im = $('#img-orig'); const w = im.clientWidth, h = im.clientHeight; if (!w) return;
+  // (12/11, Douglas) só desenha a parte que aparece na tela (com zoom alto o canvas inteiro chegava a 8000×8000 e travava ao arrastar).
+  // #sobre continua do tamanho da imagem (cliques e posições), mas o desenho vai para #sobre-v, que cobre só o pedaço visível.
+  const vis = window.__visCv || (window.__visCv = (() => { const v = document.createElement('canvas'); v.id = 'sobre-v';
+    v.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'; cv.parentNode.insertBefore(v, cv);
+    const g0 = HTMLCanvasElement.prototype.getContext; cv.getContext = (t, o) => g0.call(v, t, o); cv.width = 1; cv.height = 1;
+    const vz = $('#visor'); if (vz) vz.addEventListener('scroll', () => { if (!window.__visRaf) window.__visRaf = requestAnimationFrame(() => { window.__visRaf = 0; desenhar(); }); }, {passive: true});
+    return v; })());
+  const ir = im.getBoundingClientRect(), vzr = ($('#visor') || document.body).getBoundingClientRect(), sx = w / (ir.width || w), sy = h / (ir.height || h);
+  const cl = (a, m) => Math.max(0, Math.min(m, a)), vx0 = cl((vzr.left - ir.left) * sx, w), vy0 = cl((vzr.top - ir.top) * sy, h);
+  const vw = Math.max(1, cl((vzr.right - ir.left) * sx, w) - vx0), vh = Math.max(1, cl((vzr.bottom - ir.top) * sy, h) - vy0);
+  const K = Math.min(devicePixelRatio || 1, Math.sqrt((window.__ramEco ? 2e6 : 6e6) / (vw * vh)), 8000 / vw, 8000 / vh), BW = Math.round(vw * K), BH = Math.round(vh * K);
+  if (vis.width !== BW || vis.height !== BH) { vis.width = BW; vis.height = BH; }   // só realoca quando o tamanho muda
+  Object.assign(vis.style, {left: vx0 + 'px', top: vy0 + 'px', width: vw + 'px', height: vh + 'px'});
+  const c = cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,BW,BH); c.setTransform(K,0,0,K,-vx0*K,-vy0*K);
+  window.__visInfo = {w, h, vx0, vy0, vw, vh, K, px: BW * BH};
+  if (!atual) return;
+  if (window.ferramentaAtual === 'tirarfundo') { if (window.desenharExtra) window.desenharExtra(c, w, h); return; }   // (12/11) tirar fundo: só a seleção, sem as detecções por cima
+  if (!$('#ver-det').checked) return;
+  c.font = '11px Segoe UI'; c.lineWidth = 1.5;
+  atual.analise.elementos.forEach(el => { if (el.ignorar || el.tipo === 'percurso' || (window.ocultoNaTela && window.ocultoNaTela(el)) || (el.tipo === 'esfera' && el.nao_achada && !el.criar_se_nao_achar)) return; const [x,y,bw,bh] = el.caixa; const cor = CORES[el.tipo] || '#aaa';
+    const forte = realce === el.id || (window.selecionado && window.selecionado.id === el.id); c.strokeStyle = cor; c.globalAlpha = forte ? 1 : .85; c.lineWidth = forte ? 3 : 1.5;
+    if (el.tipo === 'nuvem_gerada' && window.previaNuvem) { const pi = window.previaNuvem(el, bw*w, bh*h); if (pi && pi.complete && pi.naturalWidth) { c.save(); c.globalAlpha = .95; c.drawImage(pi, x*w, y*h, bw*w, bh*h); c.restore(); } c.globalAlpha = forte ? 1 : .85; }
+    if (el.tipo === 'esfera' || el.tipo === 'estrela' || (el.tipo === 'planeta' && el.cx !== undefined)) { c.beginPath(); c.arc(el.cx*w, el.cy*h, el.r*w, 0, 7); c.stroke();
+      if (el.tipo === 'estrela') { c.save(); c.setLineDash([2, 3]); [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 4; c.beginPath(); c.moveTo(el.cx*w - Math.cos(a)*el.r*w*1.2, el.cy*h - Math.sin(a)*el.r*w*1.2); c.lineTo(el.cx*w + Math.cos(a)*el.r*w*1.2, el.cy*h + Math.sin(a)*el.r*w*1.2); c.stroke(); }); c.restore(); } }
+    else c.strokeRect(x*w, y*h, bw*w, bh*h);
+    if (forte) { c.fillStyle = cor; c.globalAlpha = .18; c.fillRect(x*w, y*h, bw*w, bh*h);
+      // alças de redimensionar
+      c.globalAlpha = 1; c.fillStyle = '#fff'; c.strokeStyle = cor;
+      if (el.tipo === 'esfera' || el.tipo === 'estrela' || (el.tipo === 'planeta' && el.cx !== undefined)) { for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.arc(el.cx*w + Math.cos(a)*el.r*w, el.cy*h + Math.sin(a)*el.r*w, 5, 0, 7); c.fill(); c.stroke(); }
+        c.save(); c.globalAlpha = .35; c.lineWidth = 6; c.beginPath(); c.arc(el.cx*w, el.cy*h, el.r*w, 0, 7); c.stroke(); c.restore(); }
+      else [[x,y],[x+bw,y],[x,y+bh],[x+bw,y+bh]].forEach(([px,py]) => { c.fillRect(px*w-4, py*h-4, 8, 8); c.strokeRect(px*w-4, py*h-4, 8, 8); }); }
+    if (forte && window.travaSel) { c.save(); c.globalAlpha = 1; c.setLineDash([6, 4]); c.strokeStyle = '#ffe14d'; c.lineWidth = 2; const pad = 6;
+      if (el.cx !== undefined && el.r) { c.beginPath(); c.arc(el.cx*w, el.cy*h, el.r*w + pad, 0, 7); c.stroke(); } else c.strokeRect(x*w - pad, y*h - pad, bw*w + 2*pad, bh*h + 2*pad);
+      c.font = 'bold 11px Segoe UI'; c.fillStyle = '#ffe14d'; c.fillText('🎯 só este', x*w, y*h + bh*h + 14); c.restore(); }
+    if (el.tipo !== 'texto' || forte) { c.globalAlpha = 1; c.fillStyle = cor; c.fillText((NOMES[el.tipo]||el.tipo) + (el.texto ? ': ' + el.texto.slice(0,22) : '') + (el.planeta ? ' (planeta 3D)' : '') + (el.novo_da_analise ? ' ✦ novo' : ''), x*w, Math.max(10, y*h - 3)); }
+    (el.percursos || []).forEach(p => seta(c, p, w, h, '#ffe14d'));
+    if ((el.percursos || []).length && (el.percurso_sumir || el.percurso_reaparecer)) {
+      // sinaliza no caminho onde a esfera some (fica atrás) e onde volta — o tempo continua entre os dois
+      const p0 = el.percursos[0], n = Math.max(1, p0.length - 1);
+      const noPonto = f => { const s = Math.max(0, Math.min(n, f * n)), i = Math.floor(s), t = s - i, a = p0[Math.min(n, i)], b = p0[Math.min(n, i + 1)]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+      [[el.percurso_sumir || 0, 'some', '#ff8a9a'], [el.percurso_reaparecer || 0, 'volta', '#7dffb0']].forEach(([f, txt, cor]) => {
+        const q = noPonto((f || 0) / 100); c.save(); c.globalAlpha = 1; c.fillStyle = cor; c.strokeStyle = '#000'; c.lineWidth = 1;
+        c.beginPath(); c.arc(q[0] * w, q[1] * h, 5, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = cor; c.font = 'bold 10px Segoe UI'; c.fillText(txt, q[0] * w + 7, q[1] * h - 5); c.restore(); });
+    }
+    if (el.tipo === 'seta' && el.curva) { const [a, q, b] = el.curva; c.save(); c.strokeStyle = el.cor_seta || '#ffd84d'; c.lineWidth = Math.max(1.5, (el.espessura || 3) * w / 1000); c.globalAlpha = 1;
+      c.beginPath(); c.moveTo(a[0]*w, a[1]*h); c.quadraticCurveTo(q[0]*w, q[1]*h, b[0]*w, b[1]*h); c.stroke();
+      const tx = b[0]*w - q[0]*w, ty = b[1]*h - q[1]*h, ang = Math.atan2(ty, tx); c.fillStyle = c.strokeStyle;
+      c.beginPath(); c.moveTo(b[0]*w, b[1]*h); c.lineTo(b[0]*w - 11*Math.cos(ang-.5), b[1]*h - 11*Math.sin(ang-.5)); c.lineTo(b[0]*w - 11*Math.cos(ang+.5), b[1]*h - 11*Math.sin(ang+.5)); c.closePath(); c.fill();
+      if (forte) { c.setLineDash([3,3]); c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(a[0]*w, a[1]*h); c.lineTo(q[0]*w, q[1]*h); c.lineTo(b[0]*w, b[1]*h); c.stroke(); c.setLineDash([]);
+        [a, q, b].forEach((p, k) => { c.fillStyle = k === 1 ? '#ff6bd6' : '#fff'; c.beginPath(); c.arc(p[0]*w, p[1]*h, 6, 0, 7); c.fill(); c.strokeStyle = '#000'; c.stroke(); }); }
+      c.restore(); }
+    if (forte && el.percursos) el.percursos.forEach(p => p.forEach(pt => { c.fillStyle = '#fff'; c.beginPath(); c.arc(pt[0]*w, pt[1]*h, 5, 0, 7); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1; c.stroke(); })); });
+  if (window.desenharExtra) window.desenharExtra(c, w, h);
+  const np_ = window.percursoEmCurso && window.percursoEmCurso(); if (np_ && np_.length) seta(c, np_, w, h, '#ffffff');
+  c.globalAlpha = 1;
+}
+function seta(c, pts, w, h, cor){   // caminho com a ponta mostrando o sentido do movimento
+  c.save(); c.strokeStyle = cor; c.fillStyle = cor; c.lineWidth = 2.5; c.setLineDash([7, 5]); c.globalAlpha = 1;
+  c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0]*w, p[1]*h) : c.moveTo(p[0]*w, p[1]*h)); c.stroke(); c.setLineDash([]);
+  pts.forEach(p => { c.beginPath(); c.arc(p[0]*w, p[1]*h, 3, 0, 7); c.fill(); });
+  if (pts.length >= 2) { const a = pts[pts.length-2], b = pts[pts.length-1], ang = Math.atan2((b[1]-a[1])*h, (b[0]-a[0])*w);
+    c.beginPath(); c.moveTo(b[0]*w, b[1]*h); c.lineTo(b[0]*w - 12*Math.cos(ang - .45), b[1]*h - 12*Math.sin(ang - .45));
+    c.lineTo(b[0]*w - 12*Math.cos(ang + .45), b[1]*h - 12*Math.sin(ang + .45)); c.closePath(); c.fill(); }
+  c.restore(); }
+
+// (marcação, seleção, apagar, percursos e zoom estão em editor.js)
+
+// tabela de elementos editável
+function tabela(){
+  const els = atual.analise.elementos; const tipos = Object.keys(NOMES);
+  const linhas = els.map((el,i) => `<tr data-i="${i}" data-id="${el.id}"><td><input type="checkbox" ${el.ignorar ? '' : 'checked'} data-k="usar"></td><td>${el.id}</td>
+    <td><select data-k="tipo">${tipos.map(t => `<option value="${t}" ${t===el.tipo?'selected':''}>${NOMES[t]}</option>`).join('')}</select></td>
+    <td><input type="text" data-k="texto" value="${(el.texto||'').replace(/"/g,'&quot;')}" placeholder="(sem texto)"></td>
+    <td><select data-k="movimento">${Object.entries(MOVS).map(([k,n]) => `<option value="${k}" ${(el.movimento||'auto')===k?'selected':''}>${n}</option>`).join('')}</select>
+      <button data-p="novo" title="Desenhar um percurso (sentido do movimento) para este objeto">✎ percurso</button>${(el.percursos||[]).length ? ` <span style="color:var(--ok)">${el.percursos.length}×</span> <button data-p="limpar" title="Apagar os percursos">✕</button>` : ''}</td>
+    <td style="color:var(--fraco)">${el.aprendido !== undefined ? '<span title="ajustado pelo que aprendeu das suas correções" style="color:var(--ok)">aprendido</span> · ' : ''}${el.caixa.map(v => (v*100).toFixed(1)).join(' · ')}</td></tr>`).join('');
+  $('#aba-elementos').innerHTML = `<p style="margin:0 0 6px;color:var(--fraco)">${els.length} elementos (${resumo(atual.analise.contagem)}) · análise ${atual.analise.segundos}s.
+    Passe o mouse numa linha para ver o objeto na imagem; clique no id para selecionar. Corrija tipo, texto, área, movimento ou percurso (barra de ferramentas à esquerda da imagem; Delete apaga) e clique em <b>Gerar de novo</b> — cada correção é guardada e ele usa nas próximas análises.</p>
+    <table><thead><tr><th>usar</th><th>id</th><th>tipo</th><th>texto</th><th>movimento</th><th>posição % (x · y · largura · altura)</th></tr></thead><tbody>${linhas}</tbody></table>`;
+  $('#aba-elementos').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { const el = els[+b.closest('tr').dataset.i];
+    if (b.dataset.p === 'limpar') { el.percursos = []; if (el.movimento === 'percurso') el.movimento = 'auto'; marcarMudou(); return; }
+    window.selecionar(el); window.usarFerramenta('percurso'); });
+  $('#aba-elementos').querySelectorAll('tr[data-i]').forEach(tr => {
+    const el = els[+tr.dataset.i];
+    tr.onmouseenter = () => { realce = el.id; tr.classList.add('realce'); desenhar(); };
+    tr.onmouseleave = () => { realce = null; tr.classList.remove('realce'); desenhar(); };
+    tr.querySelector('td:nth-child(2)').onclick = () => window.selecionar(el);
+    tr.querySelectorAll('[data-k]').forEach(inp => inp.onchange = () => {
+      if (window.guardarHist) window.guardarHist(); const k = inp.dataset.k; if (k === 'usar') el.ignorar = !inp.checked; else if (k === 'tipo') el.tipo = inp.value;
+      else if (k === 'movimento') el.movimento = inp.value; else { el.texto = inp.value; }
+      // (10/11 21:25, Douglas: "o 3D da lista não faz nada, só o da forma") a lista agora marca o item como
+      // ajustado por você (igual ao painel da forma), senão o gerador tratava como achado automático e ignorava
+      el.editado = true; if (k === 'tipo' && ['esfera', 'planeta', 'estrela'].includes(el.tipo) && el.cx === undefined) { const [x_, y_, w_, h_] = el.caixa; el.cx = x_ + w_ / 2; el.cy = y_ + h_ / 2; el.r = w_ / 2; }
+      if (window.autoSalvar) window.autoSalvar();
+      $('#btn-regerar').classList.add('prim'); desenhar(); if (window.selecionado === el && window.painelPropsSuave) window.painelPropsSuave(); });
+  });
+}
+
+// abas e gaveta
+document.querySelectorAll('.abas [data-aba]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.abas [data-aba]').forEach(x => x.classList.toggle('on', x === b));
+  ['elementos','camadas','codigo','estrutura','links','manual'].forEach(n => $('#aba-' + n).hidden = n !== b.dataset.aba); if (window.aoAbrirAba) window.aoAbrirAba(b.dataset.aba); $('#gaveta').classList.remove('fechada'); });
+$('#btn-gaveta').onclick = () => { $('#gaveta').classList.toggle('fechada'); $('#btn-gaveta').textContent = $('#gaveta').classList.contains('fechada') ? '▴' : '▾'; setTimeout(desenhar, 50); };
+
+// divisor arrastável
+(() => { const d = $('#divisor'), esq = $('#esq'); let arr = false;
+  d.addEventListener('pointerdown', e => { arr = true; d.setPointerCapture(e.pointerId); $('#site').style.pointerEvents = 'none'; });
+  d.addEventListener('pointermove', e => { if (!arr) return; const p = Math.min(85, Math.max(15, e.clientX / innerWidth * 100)); esq.style.flex = `0 0 ${p}%`; desenhar(); });
+  d.addEventListener('pointerup', () => { arr = false; $('#site').style.pointerEvents = ''; }); })();
+</script>
+<script>window.aviso=aviso;window.tabela=tabela;window.desenhar=desenhar;</script>
+<script src="/web/paineis_moveis.js"></script>
+<script src="/web/fx_objeto.js"></script>
+<script src="/web/editor.js"></script>
+<script src="/web/tela.js"></script>
+<script src="/web/marca.js"></script>
+<script src="/web/ui_nova.js"></script>
+<script src="/web/ram.js"></script>
+<script src="/web/texto_editar.js"></script>
+<script>(() => { const s = document.getElementById('o-dev'), i = document.getElementById('o-dev-info'); if (!s) return;   // (12/11) CUDA / CPU
+  const mostrar = j => { s.value = j.preferencia; i.textContent = j.usando === 'cuda' ? `usando: ${j.placa || 'placa de vídeo'}${j.memoria_gb ? ' · ' + j.memoria_gb + ' GB' : ''}` : (j.cuda_disponivel ? 'usando: processador (escolha sua)' : `usando: processador (${j.nucleos || '?'} núcleos; sem placa NVIDIA/CUDA aqui)`); };
+  fetch('/api/dispositivo').then(r => r.json()).then(mostrar).catch(() => {});
+  s.onchange = () => fetch('/api/dispositivo', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({preferencia: s.value})}).then(r => r.json()).then(mostrar).catch(() => {}); })();</script>
+<script src="/web/redirecionador_entrada.js"></script>
+<script src="/web/tour_inicio.js"></script>
+</body>
+</html>

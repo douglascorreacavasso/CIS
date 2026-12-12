@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comet Survival</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1009251778164699 ("Comet Survival", HTML+CSS+JS).
+     Trechos TRANSCRITOS do video (classe do cometa):
+       update(dt){ ... if (atingiu o chao) { this.state = "rolling"; this.vy = -this.vy * this.bounce * 0.1;
+         this.rollDir = Math.random() < .5 ? -1 : 1; this.vx = this.rollDir * rand(100, 220) * (this.r / 20); this.heat = 1; this.flash = 1; } }
+       impact(){ const power = clamp(this.r / 8, 2, 5.5); game.onCometImpact(this.x, GROUND_Y, power, this.r); }
+       draw(ctx){ this.drawTrail(ctx); ctx.translate(this.x, this.y); ctx.rotate(this.rotation); ... ctx.globalCompositeOperation = "lighter"; }
+     HUD visto: SCORE, TIME, LEVEL, "SURVIVE // DODGE // CHAIN", "A/D MOVE", "W/SPACE JUMP", tela "MISSION FAILED / GAME OVER". -->
+<style>body{margin:0;background:#020611;display:grid;place-items:center;min-height:100vh;font-family:Consolas,ui-monospace,monospace;color:#7fdcff}
+canvas{width:min(480px,96vw);border:1px solid #1d4f7a;border-radius:8px;box-shadow:0 0 30px #0af3}</style></head><body>
+<canvas id="c" width="480" height="640"></canvas>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"), GROUND_Y = 560;
+const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const keys = {}; addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; if (e.key === " ") e.preventDefault(); if (game.over && e.key === "Enter") game.reset(); });
+addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+class Comet {
+  constructor(level) { this.r = rand(6, 12 + level * 2); this.x = rand(30, 450); this.y = -20; this.vx = rand(-40, 40); this.vy = rand(160, 240) + level * 25;
+    this.state = "falling"; this.bounce = .6; this.rotation = 0; this.trail = []; this.heat = 1; this.flash = 0; this.dead = false; }
+  update(dt) { this.trail.push([this.x, this.y]); if (this.trail.length > 14) this.trail.shift(); this.rotation += dt * 4;
+    if (this.state === "falling") { this.vy += 260 * dt; this.x += this.vx * dt; this.y += this.vy * dt;
+      if (this.y + this.r >= GROUND_Y) { this.y = GROUND_Y - this.r; this.impact(); this.state = "rolling"; this.vy = -this.vy * this.bounce * 0.1;
+        this.rollDir = Math.random() < .5 ? -1 : 1; this.vx = this.rollDir * rand(100, 220) * (this.r / 20); this.heat = 1; this.flash = 1; } }
+    else { this.x += this.vx * dt; this.heat -= dt * .6; this.flash = Math.max(0, this.flash - dt * 3); if (this.heat <= 0 || this.x < -30 || this.x > 510) this.dead = true; } }
+  impact() { const power = clamp(this.r / 8, 2, 5.5); game.onCometImpact(this.x, GROUND_Y, power, this.r); }
+  drawTrail(c) { c.globalCompositeOperation = "lighter"; this.trail.forEach(([x, y], i) => { c.fillStyle = `rgba(255,${120 + i * 8},40,${i / this.trail.length * .5})`; c.beginPath(); c.arc(x, y, this.r * i / this.trail.length, 0, 7); c.fill(); }); }
+  draw(c) { c.save(); this.drawTrail(c); c.translate(this.x, this.y); c.rotate(this.rotation); c.globalCompositeOperation = "lighter";
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, this.r * 2.2); g.addColorStop(0, `rgba(255,240,180,${.6 + this.heat * .4})`); g.addColorStop(.4, "rgba(255,160,40,.8)"); g.addColorStop(1, "transparent");
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, this.r * 2.2, 0, 7); c.fill(); c.restore(); }
+}
+const game = {
+  reset() { Object.assign(this, { p: { x: 240, y: GROUND_Y, vy: 0, chao: true }, comets: [], shocks: [], t: 0, score: 0, level: 1, spawn: 0, over: false, shake: 0 }); },
+  onCometImpact(x, y, power, r) { this.shocks.push({ x, y, raio: 0, max: power * 22, a: 1 }); this.shake = power * 2; },
+  update(dt) { if (this.over) return; this.t += dt; this.level = 1 + Math.floor(this.t / 12); this.score += dt * 10 * this.level;
+    const p = this.p; if (keys.a || keys.arrowleft) p.x -= 220 * dt; if (keys.d || keys.arrowright) p.x += 220 * dt; p.x = clamp(p.x, 12, 468);
+    if ((keys.w || keys[" "] || keys.arrowup) && p.chao) { p.vy = -420; p.chao = false; } p.vy += 1100 * dt; p.y += p.vy * dt; if (p.y >= GROUND_Y) { p.y = GROUND_Y; p.vy = 0; p.chao = true; }
+    this.spawn -= dt; if (this.spawn <= 0) { this.comets.push(new Comet(this.level)); this.spawn = Math.max(.25, 1.1 - this.level * .12); }
+    const graca = this.t < 2; // 2 s de protecao no inicio
+    this.comets.forEach(c => { c.update(dt); if (!graca && Math.hypot(c.x - p.x, c.y - (p.y - 18)) < c.r + 10) this.over = true; }); this.comets = this.comets.filter(c => !c.dead);
+    this.shocks.forEach(s => { s.raio += 160 * dt; s.a -= dt * 1.5; if (!graca && p.chao && Math.abs(p.x - s.x) < s.raio && Math.abs(p.x - s.x) > s.raio - 8 && s.a > .3) this.over = true; });
+    this.shocks = this.shocks.filter(s => s.a > 0); this.shake *= .9; },
+  draw() { ctx.save(); ctx.fillStyle = "#03091a"; ctx.fillRect(0, 0, 480, 640); ctx.translate((Math.random() - .5) * this.shake, (Math.random() - .5) * this.shake);
+    ctx.strokeStyle = "#0e3a66"; for (let i = 0; i < 13; i++) { ctx.beginPath(); ctx.moveTo(240 + (i - 6) * 20, GROUND_Y); ctx.lineTo(240 + (i - 6) * 90, 640); ctx.stroke(); }
+    for (let y = GROUND_Y; y < 640; y += 14) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(480, y); ctx.stroke(); }
+    ctx.strokeStyle = "#39d0ff"; ctx.shadowColor = "#39d0ff"; ctx.shadowBlur = 12; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(480, GROUND_Y); ctx.stroke(); ctx.shadowBlur = 0;
+    this.shocks.forEach(s => { ctx.strokeStyle = `rgba(255,200,80,${s.a})`; ctx.beginPath(); ctx.ellipse(s.x, s.y, s.raio, s.raio * .25, 0, 0, 7); ctx.stroke(); });
+    const p = this.p; ctx.strokeStyle = "#cfefff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y - 34, 6, 0, 7); ctx.moveTo(p.x, p.y - 28); ctx.lineTo(p.x, p.y - 12);
+    const pa = Math.sin(this.t * 14) * 6; ctx.moveTo(p.x, p.y - 12); ctx.lineTo(p.x - pa, p.y); ctx.moveTo(p.x, p.y - 12); ctx.lineTo(p.x + pa, p.y); ctx.moveTo(p.x - 8, p.y - 22); ctx.lineTo(p.x + 8, p.y - 22); ctx.stroke();
+    this.comets.forEach(c => c.draw(ctx)); ctx.restore();
+    ctx.fillStyle = "#7fdcff"; ctx.font = "bold 22px Consolas"; ctx.fillText("COMET", 16, 34); ctx.fillText("SURVIVAL", 16, 56); ctx.font = "12px Consolas";
+    ctx.fillText(`SCORE ${Math.floor(this.score)}`, 200, 30); ctx.fillText(`TIME ${this.t.toFixed(1)}`, 300, 30); ctx.fillText(`LEVEL ${this.level}`, 400, 30);
+    ctx.fillStyle = "#3a7fa8"; ctx.fillText("SURVIVE // DODGE // CHAIN    A/D MOVE   W/SPACE JUMP", 16, 620);
+    if (this.over) { ctx.fillStyle = "#000c"; ctx.fillRect(60, 220, 360, 180); ctx.strokeStyle = "#ff3b5c"; ctx.strokeRect(60, 220, 360, 180); ctx.fillStyle = "#ff3b5c"; ctx.font = "bold 30px Consolas"; ctx.textAlign = "center";
+      ctx.fillText("GAME OVER", 240, 270); ctx.font = "13px Consolas"; ctx.fillStyle = "#cfe"; ctx.fillText(`TIME SURVIVED: ${this.t.toFixed(1)} s`, 240, 305); ctx.fillText(`FINAL SCORE: ${Math.floor(this.score)}   MAX LEVEL: ${this.level}`, 240, 330); ctx.fillText("ENTER = RESTART", 240, 370); ctx.textAlign = "left"; } }
+};
+game.reset(); let ult = performance.now();
+(function loop(t) { game.update(Math.min(.05, (t - ult) / 1000)); ult = t; game.draw(); requestAnimationFrame(loop); })(ult);
+</script></body></html>

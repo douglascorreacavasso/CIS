@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search Wars - Pathfinding Arena</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1519736026224311 ("Search Wars: Pathfinding Arena").
+     Codigo TRANSCRITO do video (linhas 565-587 do editor):
+       function stepAgent(agent) { if (!gameState.running || gameState.finished || agent.finished) return;
+         if (agent.id === "dijkstra") stepDijkstra(agent); else if (agent.id === "astar") stepAStar(agent);
+         else if (agent.id === "dfs") stepDFS(agent); else stepSentinel(agent); }
+       function updatePathAnimations() { for (let i = 0; i < agents.length; i++) { const agent = agents[i];
+         if (!agent.found || agent.pathAnimationDone) continue; const nextIndex = agent.animPath.length;
+         if (nextIndex < agent.finalPath.length) { agent.animPath.push(agent.finalPath[nextIndex]);
+           if (nextIndex % 2 === 0) { const node = agent.finalPath[nextIndex]; agent.pulses.push(makePulse(node.x, node.y, agent.color, 1.5)); }
+         } else agent.pathAnimationDone = true; } }
+     Labirinto gerado por backtracking; 4 agentes exploram o MESMO labirinto um passo por quadro; placar por passos usados. -->
+<style>body{margin:0;background:#050814;color:#cfe;font-family:Consolas,ui-monospace,monospace;display:flex;gap:14px;justify-content:center;padding:14px;flex-wrap:wrap}
+canvas{background:#0a1030;border:1px solid #234;border-radius:6px;width:min(620px,96vw)}
+aside{width:250px;font-size:12px}h1{font-size:14px;color:#7cf;margin:0 0 10px}.ag{display:flex;justify-content:space-between;padding:4px 6px;margin:3px 0;border-left:4px solid;background:#0c1630}
+button{background:#1d3a8a;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;margin-bottom:10px}#feed{color:#89a;height:140px;overflow:auto;border-top:1px solid #234;margin-top:10px;padding-top:6px}</style></head><body>
+<canvas id="c" width="620" height="620"></canvas>
+<aside><h1>SEARCH WARS: PATHFINDING ARENA</h1><button id="novo">New Round</button><div>LEADERBOARD</div><div id="lb"></div><div id="feed">SIGNAL FEED</div></aside>
+<script>
+const N = 31, C = 20, cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let grid, agents, gameState, pulses = [];
+const feed = m => { const f = document.getElementById("feed"); f.innerHTML += "<br>" + m; f.scrollTop = 1e9; };
+function labirinto() { const g = Array.from({ length: N }, () => Array(N).fill(1)); const pilha = [[1, 1]]; g[1][1] = 0;
+  while (pilha.length) { const [x, y] = pilha[pilha.length - 1]; const viz = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy, dx, dy]).filter(([a, b]) => a > 0 && b > 0 && a < N - 1 && b < N - 1 && g[b][a]);
+    if (!viz.length) { pilha.pop(); continue; } const [a, b, dx, dy] = viz[Math.floor(Math.random() * viz.length)]; g[y + dy / 2][x + dx / 2] = 0; g[b][a] = 0; pilha.push([a, b]); }
+  for (let k = 0; k < 60; k++) { const x = 1 + Math.floor(Math.random() * (N - 2)), y = 1 + Math.floor(Math.random() * (N - 2)); g[y][x] = 0; } // atalhos: mais de um caminho
+  return g; }
+const K = (x, y) => y * N + x, viz4 = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => grid[b] && grid[b][a] === 0);
+const INI = { x: 1, y: 1 }, FIM = { x: N - 2, y: N - 2 }, h = (x, y) => Math.abs(x - FIM.x) + Math.abs(y - FIM.y);
+function novoAgente(id, nome, cor) { return { id, nome, color: cor, aberto: [{ x: INI.x, y: INI.y, g: 0 }], veio: new Map([[K(INI.x, INI.y), null]]), custo: new Map([[K(INI.x, INI.y), 0]]),
+  visit: new Set(), passos: 0, found: false, finished: false, finalPath: [], animPath: [], pathAnimationDone: false, pulses: [], scan: 0 }; }
+function achou(agent, x, y) { agent.found = agent.finished = true; let k = K(x, y); while (k !== null) { agent.finalPath.unshift({ x: k % N, y: Math.floor(k / N) }); k = agent.veio.get(k); }
+  if (agent.nome) feed(`<span style="color:${agent.color}">${agent.nome}</span> chegou em ${agent.passos} passos (caminho ${agent.finalPath.length})`); }
+function expandir(agent, pega) { if (!agent.aberto.length) { agent.finished = true; return; } const n = pega(agent.aberto); agent.passos++;
+  if (agent.visit.has(K(n.x, n.y))) return; agent.visit.add(K(n.x, n.y)); if (n.x === FIM.x && n.y === FIM.y) return achou(agent, n.x, n.y);
+  for (const [a, b] of viz4(n.x, n.y)) { const k = K(a, b), g = n.g + 1; if (!agent.custo.has(k) || g < agent.custo.get(k)) { agent.custo.set(k, g); agent.veio.set(k, K(n.x, n.y)); agent.aberto.push({ x: a, y: b, g }); } } }
+const menor = f => arr => { let i = 0; arr.forEach((v, j) => { if (f(v) < f(arr[i])) i = j; }); return arr.splice(i, 1)[0]; };
+const stepDijkstra = a => expandir(a, menor(v => v.g)), stepAStar = a => expandir(a, menor(v => v.g + h(v.x, v.y))), stepDFS = a => expandir(a, arr => arr.pop());
+function stepSentinel(a) { // busca linear sentinela: varre celula por celula ate achar o alvo, depois reconstroi por BFS
+  if (a.scan < N * N) { a.passos++; const x = a.scan % N, y = Math.floor(a.scan / N); if (grid[y][x] === 0) a.visit.add(a.scan); a.scan++;
+    if (x === FIM.x && y === FIM.y) { const b = novoAgente("tmp"); while (!b.finished) expandir(b, arr => arr.shift()); a.veio = b.veio; achou(a, x, y); } } }
+function stepAgent(agent) { if (!gameState.running || gameState.finished || agent.finished) return;
+  if (agent.id === "dijkstra") stepDijkstra(agent); else if (agent.id === "astar") stepAStar(agent); else if (agent.id === "dfs") stepDFS(agent); else stepSentinel(agent); }
+const makePulse = (x, y, color, s) => ({ x, y, color, r: 2, s, a: 1 });
+function updatePathAnimations() { for (let i = 0; i < agents.length; i++) { const agent = agents[i]; if (!agent.found || agent.pathAnimationDone) continue;
+  const nextIndex = agent.animPath.length; if (nextIndex < agent.finalPath.length) { agent.animPath.push(agent.finalPath[nextIndex]);
+    if (nextIndex % 2 === 0) { const node = agent.finalPath[nextIndex]; agent.pulses.push(makePulse(node.x, node.y, agent.color, 1.5)); } } else agent.pathAnimationDone = true; } }
+function novaRodada() { grid = labirinto(); agents = [novoAgente("dijkstra", "Dijkstra", "#ff4fd8"), novoAgente("astar", "A*", "#ffd23f"), novoAgente("dfs", "DFS", "#4fd2ff"), novoAgente("sentinel", "Sentinel", "#7dff6a")];
+  gameState = { running: true, finished: false }; feed("Nova rodada"); }
+document.getElementById("novo").onclick = novaRodada; novaRodada();
+function desenha() { ctx.fillStyle = "#0a1030"; ctx.fillRect(0, 0, 620, 620);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) { ctx.fillStyle = "#1b2a6b"; ctx.fillRect(x * C, y * C, C - 1, C - 1); }
+  agents.forEach((a, i) => { ctx.fillStyle = a.color + "33"; a.visit.forEach(k => ctx.fillRect((k % N) * C + (i % 2) * 9 + 1, Math.floor(k / N) * C + (i > 1) * 9 + 1, 8, 8)); });
+  agents.forEach(a => { if (a.animPath.length > 1) { ctx.strokeStyle = a.color; ctx.lineWidth = 3; ctx.shadowColor = a.color; ctx.shadowBlur = 10; ctx.beginPath();
+    a.animPath.forEach((p, i) => i ? ctx.lineTo(p.x * C + C / 2, p.y * C + C / 2) : ctx.moveTo(p.x * C + C / 2, p.y * C + C / 2)); ctx.stroke(); ctx.shadowBlur = 0; }
+    a.pulses.forEach(p => { ctx.strokeStyle = p.color; ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(p.x * C + C / 2, p.y * C + C / 2, p.r, 0, 7); ctx.stroke(); p.r += p.s; p.a -= .04; });
+    a.pulses = a.pulses.filter(p => p.a > 0); ctx.globalAlpha = 1; });
+  ctx.fillStyle = "#fff"; ctx.fillRect(INI.x * C + 4, INI.y * C + 4, C - 8, C - 8); ctx.fillStyle = "#f44"; ctx.fillRect(FIM.x * C + 4, FIM.y * C + 4, C - 8, C - 8);
+  document.getElementById("lb").innerHTML = [...agents].sort((a, b) => (b.found - a.found) || (a.passos - b.passos)).map(a => `<div class="ag" style="border-color:${a.color}"><span>${a.nome}</span><span>${a.found ? "✔ " : ""}${a.passos} passos</span></div>`).join(""); }
+(function loop() { for (let k = 0; k < 3; k++) agents.forEach(stepAgent); if (agents.every(a => a.finished)) gameState.finished = true; updatePathAnimations(); desenha(); requestAnimationFrame(loop); })();
+</script></body></html>

@@ -1,0 +1,200 @@
+# -*- coding: utf-8 -*-
+"""Importar uma PASTA DE SITE (12/11, Douglas): o CIS abre o index.html num navegador sem janela, tira a foto da página
+inteira (vira a imagem do trabalho) e MEDE os elementos de verdade (botões e links com texto e destino, campos de
+formulário, títulos, imagens, menus). Depois a análise normal roda na foto e os itens medidos entram no lugar dos
+detectados — no editor dá para mexer em tudo como em qualquer imagem.
+"""
+import base64
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+EXT_OK = {".html", ".htm", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".ico",
+          ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".webm", ".mp3", ".txt", ".xml"}
+LARG = 1440
+ALT_MAX = 4200
+
+MEDIR = r"""<script>(function(){ function go(){ try {
+  const S = 'a,button,[role=button],input,select,textarea,h1,h2,h3,h4,img,video,nav,form,label,p,li';
+  const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.width > 6 && r.height > 6; };
+  const L = []; document.querySelectorAll(S).forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect();
+    if (e.closest('a,button') && e.closest('a,button') !== e && !/^(IMG)$/.test(e.tagName)) return;
+    const cs = getComputedStyle(e);
+    L.push({tag: e.tagName.toLowerCase(), x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, texto: (e.innerText || e.value || e.alt || e.placeholder || '').trim().slice(0, 120),
+      href: e.getAttribute('href') || '', tipo: e.getAttribute('type') || '', nome: e.getAttribute('name') || e.id || '', src: e.getAttribute('src') || '',
+      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius}); });
+  const H = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+  const o = document.createElement('script'); o.type = 'application/json'; o.id = 'cis-medidas';
+  o.textContent = JSON.stringify({H, W: innerWidth, titulo: document.title, itens: L}).replace(/</g, '\\u003c'); document.body.appendChild(o);
+ } catch (er) { document.title = 'CISERRO ' + er; } }
+ function rolar(k){ const H = document.documentElement.scrollHeight; if (k * innerHeight < H && k < 12) { scrollTo(0, k * innerHeight); setTimeout(() => rolar(k + 1), 250); } else { scrollTo(0, 0); setTimeout(go, 500); } }
+ if (document.readyState === 'complete') setTimeout(() => rolar(1), 600); else addEventListener('load', () => setTimeout(() => rolar(1), 600)); })();</script>"""
+
+
+def salvar_arquivos(arquivos, destino):
+    """arquivos: [{caminho, dados(base64 ou dataURL)}] → grava em destino mantendo as pastas (sem sair dela)."""
+    os.makedirs(destino, exist_ok=True)
+    n = 0
+    for a in arquivos:
+        rel = str(a.get("caminho") or "").replace("\\", "/").lstrip("/")
+        partes = [p for p in rel.split("/") if p not in ("", ".", "..")]
+        if not partes or os.path.splitext(partes[-1])[1].lower() not in EXT_OK:
+            continue
+        if any(p.startswith(".") or p == "node_modules" for p in partes):
+            continue
+        alvo = os.path.join(destino, *partes)
+        if not os.path.abspath(alvo).startswith(os.path.abspath(destino) + os.sep):
+            continue
+        os.makedirs(os.path.dirname(alvo), exist_ok=True)
+        d = str(a.get("dados") or "")
+        d = d.split(",", 1)[1] if d.startswith("data:") else d
+        with open(alvo, "wb") as fh:
+            fh.write(base64.b64decode(d))
+        n += 1
+    # se tudo veio dentro de uma pasta só (a pasta escolhida), ela vira a raiz
+    return n
+
+
+def achar_entrada(raiz):
+    melhores = []
+    for d, _subs, fs in os.walk(raiz):
+        for f in fs:
+            if f.lower().endswith((".html", ".htm")):
+                prof = os.path.relpath(os.path.join(d, f), raiz).count(os.sep)
+                melhores.append((0 if f.lower() in ("index.html", "index.htm") else 1, prof, os.path.join(d, f)))
+    return sorted(melhores)[0][2] if melhores else None
+
+
+def _com_medidor(entrada):
+    """Cópia do html com o medidor no fim (na mesma pasta, para os caminhos relativos funcionarem)."""
+    txt = open(entrada, encoding="utf-8", errors="replace").read()
+    txt = re.sub(r"</body\s*>", MEDIR + "</body>", txt, count=1, flags=re.I) if re.search(r"</body\s*>", txt, re.I) else txt + MEDIR
+    cop = os.path.join(os.path.dirname(entrada), "__cis_medir.html")
+    with open(cop, "w", encoding="utf-8") as fh:
+        fh.write(txt)
+    return cop
+
+
+def _uri(p):
+    return "file:///" + os.path.abspath(p).replace("\\", "/").lstrip("/")
+
+
+def medir_e_fotografar(entrada, png):
+    """Devolve (medidas, caminho da foto). Edge sem janela; se não tiver Edge, tenta o Playwright do Node."""
+    cop = _com_medidor(entrada)
+    try:
+        import calibrar as CAL
+        edge = CAL.EDGE if os.path.exists(CAL.EDGE) else None
+    except Exception:
+        edge = None
+    perfil = tempfile.mkdtemp(prefix="cis_edge_")
+    try:
+        extra = ["--no-first-run", "--no-default-browser-check"] + (["--no-sandbox"] if os.name != "nt" and hasattr(os, "geteuid") and os.geteuid() == 0 else [])
+        if edge:
+          try:
+            r = subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + perfil, "--window-size=%d,900" % LARG] + extra + [
+                                "--virtual-time-budget=12000", "--dump-dom", _uri(cop)], capture_output=True, timeout=90)
+            dom = r.stdout.decode("utf-8", "replace")
+            m = re.search(r'<script type="application/json" id="cis-medidas">(.*?)</script>', dom, re.S)
+            med = json.loads(m.group(1)) if m else {"H": 900, "itens": []}
+            H = int(min(ALT_MAX, max(600, med.get("H") or 900)))
+            subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + perfil, "--window-size=%d,%d" % (LARG, H)] + extra + [
+                            "--virtual-time-budget=8000", "--screenshot=" + png, _uri(entrada)], capture_output=True, timeout=90)
+            med["H_foto"] = H
+            if os.path.exists(png) and med.get("itens") is not None:
+                return med, png
+          except Exception:
+            pass                      # (12/11) navegador travou (Mac/Linux sem sandbox, perfil preso): tenta o Playwright
+        js = os.path.join(perfil, "medir.js")
+        with open(js, "w", encoding="utf-8") as fh:
+            fh.write("""const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:900}});
+await p.goto(%s);await p.waitForFunction(()=>document.getElementById('cis-medidas'),null,{timeout:20000}).catch(()=>{});const t=await p.evaluate(()=>{const e=document.getElementById('cis-medidas');return e?e.textContent:null});
+const m=t?JSON.parse(t):{H:900,itens:[]};const H=Math.min(%d,Math.max(600,m.H||900));m.H_foto=H;await p.setViewportSize({width:%d,height:H});await p.waitForTimeout(500);
+await p.screenshot({path:%s});console.log(JSON.stringify(m));await b.close();})();""" % (LARG, json.dumps(_uri(cop)), ALT_MAX, LARG, json.dumps(png)))
+        r = subprocess.run(["node", js], capture_output=True, timeout=180)
+        med = json.loads(r.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
+        return med, (png if os.path.exists(png) else None)
+    finally:
+        shutil.rmtree(perfil, ignore_errors=True)
+        try:
+            os.remove(cop)
+        except OSError:
+            pass
+
+
+def elementos_medidos(med):
+    """Medidas do navegador → elementos do CIS (caixas 0..1 da foto)."""
+    W, H = float(med.get("W") or LARG), float(med.get("H_foto") or med.get("H") or 900)
+    out, n = [], 0
+    for it in med.get("itens") or []:
+        x, y, w, h = it["x"] / W, it["y"] / H, it["w"] / W, it["h"] / H
+        if y >= 1 or x >= 1 or w <= 0 or h <= 0:
+            continue
+        w, h = min(w, 1 - x), min(h, 1 - y)
+        tg = it.get("tag")
+        base = dict(caixa=[round(x, 5), round(y, 5), round(w, 5), round(h, 5)], manual=True, editado=True, do_site=True,
+                    estilo_site={k: it.get(k) for k in ("cor", "fundo", "fonte", "tam", "raio")})
+        if tg in ("a", "button") or (tg == "input" and it.get("tipo") in ("submit", "button")):
+            if not it.get("texto") and w * h < 1e-4:
+                continue
+            e = dict(base, tipo="botao", texto=it.get("texto") or "", link=it.get("href") or "")
+        elif tg in ("input", "select", "textarea"):
+            e = dict(base, tipo="campo", texto=it.get("texto") or it.get("nome") or "", campo_tipo=it.get("tipo") or tg)
+        elif tg in ("h1", "h2", "h3", "h4"):
+            e = dict(base, tipo="texto", texto=it.get("texto") or "", nivel=tg)
+        elif tg in ("img", "video"):
+            if w * h < 0.0004:
+                continue
+            e = dict(base, tipo="imagem", texto=it.get("texto") or "", src_site=it.get("src") or "")
+        elif tg == "nav":
+            e = dict(base, tipo="area", texto="menu")
+        elif tg == "form":
+            e = dict(base, tipo="painel", texto="formulário")
+        else:
+            continue
+        n += 1
+        e["id"] = "s%d" % n
+        out.append(e)
+    return out
+
+
+def _iou(a, b):
+    ax, ay, aw, ah = a; bx, by, bw, bh = b
+    ix, iy = max(0, min(ax + aw, bx + bw) - max(ax, bx)), max(0, min(ay + ah, by + bh) - max(ay, by))
+    i = ix * iy
+    return i / max(1e-9, aw * ah + bw * bh - i)
+
+
+def juntar(analise, medidos):
+    """Os itens medidos no site mandam: o que o detector achou no mesmo lugar (botão/texto/campo) sai."""
+    tipos_sub = {"botao", "botao_icone", "texto", "campo", "imagem", "painel", "area", "info", "cartao"}
+    els = []
+    for e in analise.get("elementos") or []:
+        if e.get("tipo") in tipos_sub and e.get("caixa") and any(_iou(e["caixa"], m["caixa"]) > .3 for m in medidos):
+            continue
+        els.append(e)
+    analise["elementos"] = els + medidos
+    analise["site_importado"] = True
+    return analise
+
+
+def dinamico(raiz):
+    """(12/11) O que o site importado tem de dinâmico (API, formulário que envia, WebSocket, CDN...) e de recurso novo."""
+    try:
+        import compat_site as CS
+        txt = []
+        for d, _s, fs in os.walk(raiz):
+            for f in fs:
+                if f.lower().endswith((".html", ".htm", ".js", ".mjs", ".css")) and not f.startswith("__cis"):
+                    try:
+                        with open(os.path.join(d, f), encoding="utf-8", errors="replace") as fh:
+                            t = fh.read(2000000)
+                        txt.append("<script>%s</script>" % t if f.lower().endswith((".js", ".mjs")) else "<style>%s</style>" % t if f.lower().endswith(".css") else t)
+                    except Exception:
+                        pass
+        return CS.analisar("\n".join(txt))
+    except Exception:
+        return dict(recursos=[], dinamico=[])

@@ -1,0 +1,63 @@
+{
+ "versao": "regras do doug 27/11/2026",
+ "fonte": "aval_doug.jsonl (anotações de 27/11, sites [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32])",
+ "regras_clique_ligadas": [
+  "cartoes_repetidos",
+  "menu_no_topo",
+  "rodape_links",
+  "rotulo_de_campo",
+  "texto_em_painel",
+  "verbo_de_acao"
+ ],
+ "precisao": {
+  "rodape_links": {
+   "sugestoes": 27,
+   "acertos": 10,
+   "precisao": 0.37
+  },
+  "texto_em_painel": {
+   "sugestoes": 8,
+   "acertos": 6,
+   "precisao": 0.75
+  },
+  "rotulo_de_campo": {
+   "sugestoes": 1,
+   "acertos": 1,
+   "precisao": 1.0
+  },
+  "verbo_de_acao": {
+   "sugestoes": 6,
+   "acertos": 4,
+   "precisao": 0.67
+  },
+  "cartoes_repetidos": {
+   "sugestoes": 5,
+   "acertos": 5,
+   "precisao": 1.0
+  },
+  "menu_no_topo": {
+   "sugestoes": 37,
+   "acertos": 31,
+   "precisao": 0.84
+  }
+ },
+ "caixas_por_categoria": {
+  "botao": 85,
+  "efeito": 11,
+  "area": 29,
+  "campo": 18
+ },
+ "historico": [
+  {
+   "quando": "2026-11-27 09:28",
+   "ligadas": [
+    "cartoes_repetidos",
+    "menu_no_topo",
+    "rodape_links",
+    "rotulo_de_campo",
+    "texto_em_painel",
+    "verbo_de_acao"
+   ]
+  }
+ ]
+}

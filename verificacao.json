@@ -1,0 +1,63 @@
+{
+ "quando": "2026-12-12 08:35:42",
+ "sistema": {
+  "sistema": "windows",
+  "versao": "Windows-10-10.0.19045-SP0",
+  "python": "3.14.6",
+  "tesseract": "C:\\Program Files\\Tesseract-OCR\\tesseract.EXE",
+  "navegador": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+ },
+ "pronto": true,
+ "itens": [
+  {
+   "item": "Python",
+   "ok": true,
+   "detalhe": "3.14.6 (C:\\Users\\Douglas\\Downloads\\ARCH-NEURAL 3D-MNLS v3\\.venv\\Scripts\\python.exe)"
+  },
+  {
+   "item": "numpy",
+   "ok": true,
+   "detalhe": "2.5.3"
+  },
+  {
+   "item": "opencv-python",
+   "ok": true,
+   "detalhe": "5.0.0"
+  },
+  {
+   "item": "Pillow",
+   "ok": true,
+   "detalhe": "12.3.0"
+  },
+  {
+   "item": "scipy",
+   "ok": true,
+   "detalhe": "1.18.1"
+  },
+  {
+   "item": "Tesseract (OCR)",
+   "ok": true,
+   "detalhe": "tesseract v5.5.0.20241111 · idiomas: eng, por"
+  },
+  {
+   "item": "Navegador",
+   "ok": true,
+   "detalhe": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+  },
+  {
+   "item": "Pastas",
+   "ok": true,
+   "detalhe": "saídas externas e aprendizado/ graváveis"
+  },
+  {
+   "item": "Porta 8765",
+   "ok": true,
+   "detalhe": "livre"
+  },
+  {
+   "item": "Teste do CIS",
+   "ok": true,
+   "detalhe": "módulos carregam e a imagem de teste foi lida"
+  }
+ ]
+}

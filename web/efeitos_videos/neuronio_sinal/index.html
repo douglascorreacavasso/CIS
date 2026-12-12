@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuron Signal Transmission</title>
+<!-- Reproducao feita por Claude (15/11/2026) de 3 videos de neuronio/rede neural:
+     1765695284421258 ("Neuron Animation"), 2077373372873947 ("Neuron Signal Transmission") e 1554384036173127 ("Quantum Neural Network").
+     Funcao TRANSCRITA do video 1765695284421258 (Three.js, linhas 1-19; OCR corrigido):
+       function createWanderingPath(start, dir, length, segments, jitterScale, endPoint) {
+         let pts = [start.clone()]; let curr = start.clone(); let cDir = dir.clone().normalize();
+         for (let s = 0; s < segments; s++) { cDir.x += (Math.random() - 0.5) * jitterScale; cDir.y += (Math.random() - 0.5) * jitterScale;
+           cDir.z += (Math.random() - 0.5) * jitterScale; cDir.normalize();
+           curr = curr.clone().add(cDir.clone().multiplyScalar(length / segments)); pts.push(curr); }
+         if (endPoint) { const approach = endPoint.clone().add(new THREE.Vector3(-1.5, 0, 0)); pts[pts.length - 1] = approach; pts.push(endPoint.clone()); }
+         return new THREE.CatmullRomCurve3(pts); }
+     Aqui a mesma funcao em 2D (canvas): dendritos sao caminhos "errantes" com ramificacoes; um pulso laranja corre pelo
+     axonio, explode no corpo da celula e uma onda colorida se espalha pelos dendritos (o efeito do video). Clique para disparar. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,serif}canvas{position:fixed;inset:0}
+h1{position:fixed;top:14px;width:100%;text-align:center;margin:0;font-size:20px;color:#fff;pointer-events:none}h1 span{color:#f2a83b}</style></head><body>
+<canvas id="c"></canvas><h1><span>NEURON SIGNAL</span> TRANSMISSION</h1>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"); let W, H;
+function rs() { W = cv.width = innerWidth; H = cv.height = innerHeight; montar(); } addEventListener("resize", rs);
+function createWanderingPath(start, dir, length, segments, jitterScale, endPoint) {
+  let pts = [{ ...start }], curr = { ...start }, n = Math.hypot(dir.x, dir.y), c = { x: dir.x / n, y: dir.y / n };
+  for (let s = 0; s < segments; s++) { c.x += (Math.random() - .5) * jitterScale; c.y += (Math.random() - .5) * jitterScale; const m = Math.hypot(c.x, c.y); c.x /= m; c.y /= m;
+    curr = { x: curr.x + c.x * length / segments, y: curr.y + c.y * length / segments }; pts.push(curr); }
+  if (endPoint) { pts[pts.length - 1] = { x: endPoint.x - 1.5, y: endPoint.y }; pts.push({ ...endPoint }); }
+  return pts; }
+let soma, axonio, dendritos, t0 = -1e9;
+function montar() { soma = { x: W * .55, y: H * .52 }; axonio = createWanderingPath({ x: -20, y: H * .5 }, { x: 1, y: 0 }, soma.x * 1.02, 40, .12, soma);
+  dendritos = [];
+  const galho = (p, ang, comp, nivel, dist0) => { const path = createWanderingPath(p, { x: Math.cos(ang), y: Math.sin(ang) }, comp, 14, .5);
+    dendritos.push({ path, nivel, dist0 }); if (nivel < 3) for (let k = 0; k < 2 + (nivel < 1); k++) { const i = 5 + Math.floor(Math.random() * 8);
+      galho(path[i], ang + (Math.random() - .5) * 1.6, comp * .55, nivel + 1, dist0 + i / 14 * comp); } };
+  for (let k = 0; k < 9; k++) galho(soma, -2.6 + k * .62 + Math.random() * .2, Math.min(W, H) * .26, 0, 0); }
+rs();
+function linha(path, cor, larg) { ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.beginPath(); path.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); }
+addEventListener("pointerdown", () => t0 = performance.now()); setInterval(() => t0 = performance.now(), 5200); t0 = performance.now();
+(function quadro(t) { const f = (t - t0) / 1000; ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(0, 0, W, H);
+  ctx.lineCap = "round"; linha(axonio, "#555a66", 3); dendritos.forEach(d => linha(d.path, "#4a4f5a", Math.max(.6, 2.6 - d.nivel * .7)));
+  ctx.globalCompositeOperation = "lighter";
+  if (f < 1.6) { // pulso laranja no axonio
+    const k = Math.min(1, f / 1.5), i = Math.floor(k * (axonio.length - 1)), p = axonio[i];
+    for (let j = Math.max(0, i - 8); j <= i; j++) { const q = axonio[j], a = (j - i + 8) / 8; ctx.fillStyle = `rgba(255,${120 + a * 80},40,${a * .6})`; ctx.beginPath(); ctx.arc(q.x, q.y, 6 + a * 8, 0, 7); ctx.fill(); } }
+  if (f > 1.5 && f < 2.3) { const a = 1 - (f - 1.5) / .8; const g = ctx.createRadialGradient(soma.x, soma.y, 0, soma.x, soma.y, 120); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, "transparent"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(soma.x, soma.y, 120, 0, 7); ctx.fill(); }
+  if (f > 1.6) { const frente = (f - 1.6) * Math.min(W, H) * .35; // onda colorida pelos dendritos
+    dendritos.forEach((d, n) => { const L = d.path.length; for (let i = 1; i < L; i++) { const dist = d.dist0 + i / 14 * Math.min(W, H) * .26 / (1 + d.nivel * .8);
+      const b = Math.max(0, 1 - Math.abs(dist - frente) / 120) * Math.max(0, 1 - (f - 1.6) / 3.4); if (b <= 0) continue;
+      ctx.strokeStyle = `hsla(${(n * 37 + i * 12 + t / 10) % 360},100%,60%,${b})`; ctx.lineWidth = 3 + b * 4; ctx.beginPath(); ctx.moveTo(d.path[i - 1].x, d.path[i - 1].y); ctx.lineTo(d.path[i].x, d.path[i].y); ctx.stroke(); } }); }
+  ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "#777c88"; ctx.beginPath(); ctx.arc(soma.x, soma.y, 10, 0, 7); ctx.fill();
+  requestAnimationFrame(quadro); })(t0);
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Carousel</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1371627313942331 (@codewith_muhilan / lightswind.com, "3d Carousel").
+     Trechos transcritos do video: .carousel{position:relative; transform-style:preserve-3d; transition:transform 0.5s ease}
+     titulo com background:linear-gradient(90deg,var(--primary),var(--secondary)); background-clip:text; color:transparent;
+     text-shadow:0 0 15px rgba(157,0,255,0.5); animation:pulse 3s infinite alternate.
+     O fundo do video e a "WebGL Fluid Simulation" (config transcrita: SIM_RESOLUTION:128, DYE_RESOLUTION:1440,
+     CAPTURE_RESOLUTION:512, DENSITY_DISSIPATION:3.5, VELOCITY_DISSIPATION:2, PRESSURE:0.1, PRESSURE_ITERATIONS:20,
+     CURL:10, SPLAT_RADIUS:0.5, SPLAT_FORCE:6000, SHADING:true, COLOR_UPDATE_SPEED:10, TRANSPARENT:true).
+     Aqui o fundo e um substituto leve em canvas (manchas de cor que seguem o mouse); o carrossel e fiel ao video. -->
+<style>
+:root{--primary:#9d00ff;--secondary:#00d4ff;--n:6;--raio:330px}
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:#07031a;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center}
+canvas{position:fixed;inset:0;z-index:0}
+.palco{position:relative;z-index:1;perspective:1100px;width:240px;height:320px}
+.carousel{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s ease}
+.card{position:absolute;inset:0;border-radius:16px;padding:22px;background:linear-gradient(160deg,#2a1260cc,#120632ee);border:1px solid #9d00ff66;box-shadow:0 0 30px #9d00ff33;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.card h3{margin:0 0 .5rem;font-size:1.25rem;background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 15px rgba(157,0,255,.5);animation:pulse 3s infinite alternate}
+.card p{margin:0;color:#c9bff0;font-size:.85rem;line-height:1.4}
+@keyframes pulse{to{text-shadow:0 0 25px rgba(0,212,255,.7)}}
+h1{position:fixed;z-index:2;top:24px;left:28px;margin:0;font-family:Georgia,serif;font-size:34px;color:#b9a5ff}h1 small{display:block;font-size:15px;color:#8b7fc0}
+.nav{position:fixed;z-index:2;bottom:30px;display:flex;gap:12px}.nav button{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:20px;padding:8px 18px;cursor:pointer}
+</style></head><body>
+<canvas id="bg"></canvas>
+<h1>3d Carousel<small>with animated</small></h1>
+<div class="palco"><div class="carousel" id="car"></div></div>
+<div class="nav"><button id="ant">◀</button><button id="prox">▶</button></div>
+<script>
+const dados = [["First Line of Code", "Onde tudo começa: um print, um console.log e a curiosidade."], ["Debugging the Matrix", "Achar o bug é ler o que o programa faz, não o que você queria."],
+  ["The Algorithm Library", "Ordenar, buscar, dividir e conquistar."], ["The Abstract Void", "Interfaces, classes e o que fica escondido atrás delas."],
+  ["Async Dreams", "Promises que um dia se resolvem."], ["Pixel Pushers", "CSS, cor e movimento: a parte que todo mundo vê."]];
+const car = document.getElementById("car"), n = dados.length, raio = 330; let ang = 0;
+dados.forEach(([t, p], i) => { const c = document.createElement("div"); c.className = "card"; c.innerHTML = `<h3>${t}</h3><p>${p}</p>`;
+  c.style.transform = `rotateY(${i * 360 / n}deg) translateZ(${raio}px)`; car.appendChild(c); });
+const gira = d => { ang += d * 360 / n; car.style.transform = `translateZ(${-raio}px) rotateY(${ang}deg)`; };
+document.getElementById("prox").onclick = () => gira(-1); document.getElementById("ant").onclick = () => gira(1);
+addEventListener("keydown", e => { if (e.key === "ArrowRight") gira(-1); if (e.key === "ArrowLeft") gira(1); });
+gira(0); setInterval(() => gira(-1), 3500);
+// fundo: manchas de "tinta" que seguem o mouse e se dissipam (substituto leve do fluido WebGL)
+const cv = document.getElementById("bg"), ctx = cv.getContext("2d"); let manchas = [];
+const rs = () => { cv.width = innerWidth; cv.height = innerHeight; }; rs(); addEventListener("resize", rs);
+let hue = 270, ult = null;
+addEventListener("pointermove", e => { if (ult) manchas.push({ x: e.clientX, y: e.clientY, vx: (e.clientX - ult.x) * .3, vy: (e.clientY - ult.y) * .3, r: 40, a: .5, h: hue }); ult = { x: e.clientX, y: e.clientY }; });
+(function loop() { ctx.fillStyle = "rgba(7,3,26,.12)"; ctx.fillRect(0, 0, cv.width, cv.height); hue = (hue + .3) % 360;
+  ctx.globalCompositeOperation = "lighter";
+  manchas.forEach(m => { m.x += m.vx; m.y += m.vy; m.vx *= .95; m.vy *= .95; m.r += 1.2; m.a *= .965;
+    const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r); g.addColorStop(0, `hsla(${m.h},100%,60%,${m.a})`); g.addColorStop(1, "transparent");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fill(); });
+  ctx.globalCompositeOperation = "source-over"; manchas = manchas.filter(m => m.a > .02); requestAnimationFrame(loop); })();
+</script></body></html>

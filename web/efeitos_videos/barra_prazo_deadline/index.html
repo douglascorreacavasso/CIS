@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deadline Loading</title>
+<!-- Reproducao feita por Claude (15/11/2026) do video 1142552094445178 (@the_coding_wizard, "Deadline Loading").
+     JS transcrito do video (jQuery):
+       var deadlineText = function(){ var $el = $('.deadline-days'); var html = '<div class="mask-red"><div class="inner">' + ... ; $el.html(html); }
+       deadlineText(); deadlineAnimation(); timer(animationTime, days);
+       setInterval(function(){ timer(animationTime, days); deadlineAnimation(); console.log('begin interval', animationTime * 1000); }, animationTime * 1000);
+     Efeito: a barra vermelha (prazo) avanca da esquerda, um bonequinho corre na frente dela e o texto "Deadline N"
+     tem uma mascara vermelha que cobre o branco conforme o tempo passa. Aqui sem jQuery (JS puro). -->
+<style>
+:root{--t:0}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b120d;font-family:"Press Start 2P",ui-monospace,Consolas,monospace;color:#fff}
+h1{font-size:20px;text-align:center;margin:0 0 40px;letter-spacing:1px}
+.pista{position:relative;width:min(560px,90vw);height:120px}
+.barra{position:absolute;left:0;right:0;top:64px;height:14px;background:#fff;border-radius:2px}
+.fogo{position:absolute;left:0;top:64px;height:14px;width:calc(var(--t)*100%);background:#e0153b;box-shadow:0 0 12px #e0153b}
+.boneco{position:absolute;top:30px;left:calc(var(--t)*100% + 6px);width:26px;height:34px}
+.boneco i{position:absolute;background:#fff}
+.cab{left:9px;top:0;width:9px;height:9px;border-radius:50%}.corpo{left:12px;top:9px;width:3px;height:14px}
+.br{left:6px;top:12px;width:14px;height:3px;transform-origin:center;animation:braco .3s infinite alternate}
+.pe1,.pe2{top:22px;width:3px;height:12px;transform-origin:top center}.pe1{left:12px;animation:perna .3s infinite alternate}.pe2{left:12px;animation:perna .3s infinite alternate-reverse}
+@keyframes perna{from{transform:rotate(30deg)}to{transform:rotate(-30deg)}}@keyframes braco{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
+.diabo{position:absolute;top:28px;left:calc(var(--t)*100% - 34px);font-size:30px;filter:drop-shadow(0 0 6px #e0153b)}
+.chegada{position:absolute;right:-6px;top:36px;font-size:24px}
+.texto{position:relative;margin:26px auto 0;width:max-content;font-size:14px;color:#fff}
+.mask-red{position:absolute;left:0;top:0;height:100%;width:calc(var(--t)*100%);overflow:hidden;color:#e0153b;white-space:nowrap}
+</style></head><body><main>
+<h1>Deadline Loading</h1>
+<div class="pista" id="pista"><div class="barra"></div><div class="fogo"></div><div class="diabo">😈</div>
+ <div class="boneco"><i class="cab"></i><i class="corpo"></i><i class="br"></i><i class="pe1"></i><i class="pe2"></i></div><div class="chegada">🏁</div></div>
+<div class="texto deadline-days" id="txt"></div>
+</main>
+<script>
+const animationTime = 8, days = 7, raiz = document.documentElement, el = document.getElementById("txt");
+function deadlineText(n) { const t = "Deadline " + n; el.innerHTML = t + '<div class="mask-red"><div class="inner">' + t + "</div></div>"; }
+function deadlineAnimation() { const t0 = performance.now();
+  (function f(t) { const p = Math.min(1, (t - t0) / (animationTime * 1000)); raiz.style.setProperty("--t", p.toFixed(4)); if (p < 1) requestAnimationFrame(f); })(t0); }
+function timer(totalTime, deadline) { const passo = totalTime * 1000 / deadline; let d = deadline; deadlineText(d);
+  const id = setInterval(() => { d--; deadlineText(Math.max(d, 0)); if (d <= 0) clearInterval(id); }, passo); }
+deadlineAnimation(); timer(animationTime, days);
+setInterval(function () { timer(animationTime, days); deadlineAnimation(); console.log("begin interval", animationTime * 1000); }, animationTime * 1000);
+</script></body></html>

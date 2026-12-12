@@ -1,0 +1,68 @@
+{
+ "quando": "2026-11-13 17:17:16",
+ "direcoes": [
+  {
+   "id": "e2",
+   "tipo": "orbita",
+   "caixa": [
+    0.66,
+    0.92875,
+    0.06111,
+    0.02687
+   ],
+   "manual": false,
+   "movimento": "girar"
+  },
+  {
+   "id": "e11",
+   "tipo": "painel",
+   "caixa": [
+    0.61222,
+    0.3927413068646574,
+    0.1728448982633971,
+    0.2372586931353426
+   ],
+   "manual": false,
+   "texto": "baralho dinosauros",
+   "editado": true,
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   }
+  },
+  {
+   "id": "e14",
+   "tipo": "painel",
+   "caixa": [
+    0.39778,
+    0.375,
+    0.21222,
+    0.26687
+   ],
+   "manual": false,
+   "texto": "baralho Carros",
+   "editado": true,
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   }
+  },
+  {
+   "id": "m3",
+   "tipo": "painel",
+   "caixa": [
+    0.0958004218528733,
+    0.35473069904989624,
+    0.2861560512782291,
+    0.29640082069674273
+   ],
+   "manual": true,
+   "texto": "baralho TUbaroes",
+   "editado": true,
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   }
+  }
+ ]
+}

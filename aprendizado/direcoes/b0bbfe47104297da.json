@@ -1,0 +1,1918 @@
+{
+ "quando": "2026-12-07 14:02:57",
+ "direcoes": [
+  {
+   "id": "f1",
+   "tipo": "esfera",
+   "caixa": [
+    0.14379,
+    0.3731,
+    0.20798,
+    0.23047
+   ],
+   "manual": false,
+   "movimento": "auto",
+   "aparencia": "copia"
+  },
+  {
+   "id": "f2",
+   "tipo": "esfera",
+   "caixa": [
+    0.38958,
+    0.36536,
+    0.2153,
+    0.23857
+   ],
+   "manual": false,
+   "movimento": "auto",
+   "aparencia": "copia"
+  },
+  {
+   "id": "vp1",
+   "tipo": "esfera",
+   "caixa": [
+    -0.00621,
+    0.04706,
+    0.10414,
+    0.13911
+   ],
+   "manual": false,
+   "movimento": "girar3d",
+   "texto": "planeta",
+   "editado": true,
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   },
+   "pl_fx": {},
+   "planeta": true
+  },
+  {
+   "id": "vp2",
+   "tipo": "efeito",
+   "caixa": [
+    0.20149,
+    0.04116,
+    0.63638,
+    0.17008
+   ],
+   "manual": true,
+   "efeito": {
+    "alvo": "texto",
+    "nome": "pulsar",
+    "modo": "ciclo",
+    "pulso": 1,
+    "espera": 0.6,
+    "cor": "auto",
+    "intensidade": 8,
+    "sentido": "horario",
+    "velocidade": 4,
+    "gatilho": "sempre",
+    "suave": "suave",
+    "atraso": 0,
+    "acao": "nenhuma",
+    "url": "",
+    "nova_aba": true,
+    "alvo_id": "",
+    "janela_texto": ""
+   },
+   "editado": true
+  },
+  {
+   "id": "vp3",
+   "tipo": "esfera",
+   "caixa": [
+    0.8769375327441092,
+    0.29256648891609216,
+    0.007897686319948043,
+    0.008751490246428913
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "aparencia": "3d",
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.8809,
+     0.2969,
+     0.0039
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.8809,
+     0.2969,
+     0.0039
+    ]
+   },
+   "cx": 0.8808863759040833,
+   "cy": 0.29694223403930664,
+   "r": 0.0039488431599740215
+  },
+  {
+   "id": "vp4",
+   "tipo": "esfera",
+   "caixa": [
+    0.8475106364290663,
+    0.20290437726778673,
+    0.00614189986373021,
+    0.00680588903818753
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.7572587404214559,
+    0.18923709585933068,
+    0.00416275121150611
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.8506,
+     0.2063,
+     0.0031
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.8506,
+     0.2063,
+     0.0031
+    ]
+   },
+   "cx": 0.8505815863609314,
+   "cy": 0.2063073217868805,
+   "r": 0.003070949931865105
+  },
+  {
+   "id": "vp5",
+   "tipo": "esfera",
+   "caixa": [
+    0.7490697473023191,
+    0.05587034440010532,
+    0.006461864762732392,
+    0.00716044473708184
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.6790339639208174,
+    0.04686613726602382,
+    0.005755875295553552
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.7523,
+     0.0595,
+     0.0032
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.7523,
+     0.0595,
+     0.0032
+    ]
+   },
+   "cx": 0.7523006796836853,
+   "cy": 0.05945056676864624,
+   "r": 0.003230932381366196
+  },
+  {
+   "id": "vp6",
+   "tipo": "esfera",
+   "caixa": [
+    0.1313529889491915,
+    0.31541656188335637,
+    0.005854908484673615,
+    0.006487871564097789
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.21266225200506542,
+    0.2907914478619655,
+    0.004566201069134484
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.1343,
+     0.3187,
+     0.0029
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.1343,
+     0.3187,
+     0.0029
+    ]
+   },
+   "cx": 0.13428044319152832,
+   "cy": 0.3186604976654053,
+   "r": 0.0029274542423368076
+  },
+  {
+   "id": "vp7",
+   "tipo": "esfera",
+   "caixa": [
+    0.2900327927371583,
+    0.05552556203702976,
+    0.00654729475563332,
+    0.007255110404890977
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.32958922541156604,
+    0.03947861965491373,
+    0.00746886772629726
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.2933,
+     0.0592,
+     0.0033
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.2933,
+     0.0592,
+     0.0033
+    ]
+   },
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   },
+   "cx": 0.293306440114975,
+   "cy": 0.05915311723947525,
+   "r": 0.00327364737781666
+  },
+  {
+   "id": "vp8",
+   "tipo": "esfera",
+   "caixa": [
+    0.12780471549985128,
+    0.6078396689700785,
+    0.005745432643943662,
+    0.006366560497342978
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.22026039468130013,
+    0.5676106526631658,
+    0.007610930003006235
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.1307,
+     0.611,
+     0.0029
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.1307,
+     0.611,
+     0.0029
+    ]
+   },
+   "cx": 0.13067743182182312,
+   "cy": 0.61102294921875,
+   "r": 0.002872716321971831
+  },
+  {
+   "id": "vp9",
+   "tipo": "esfera",
+   "caixa": [
+    0.14385334879070089,
+    0.6537512354019237,
+    0.009338116051563289,
+    0.010347642111191753
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.23545668003376952,
+    0.6126219054763691,
+    0.006675205072102375
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.1485,
+     0.6589,
+     0.0047
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.1485,
+     0.6589,
+     0.0047
+    ]
+   },
+   "cx": 0.14852240681648254,
+   "cy": 0.6589250564575195,
+   "r": 0.004669058025781644
+  },
+  {
+   "id": "vp10",
+   "tipo": "esfera",
+   "caixa": [
+    0.8648809389344945,
+    0.6017025892770931,
+    0.0056567994610282534,
+    0.006268345348706984
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.7832002569750367,
+    0.5711839530332681,
+    0.004701343263915846
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.8677,
+     0.6048,
+     0.0028
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.8677,
+     0.6048,
+     0.0028
+    ]
+   },
+   "cx": 0.8677093386650085,
+   "cy": 0.6048367619514465,
+   "r": 0.0028283997305141267
+  },
+  {
+   "id": "vp11",
+   "tipo": "estrela",
+   "caixa": [
+    0.11328,
+    0.09399,
+    0.02785,
+    0.0372
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {},
+   "cx": 0.12720412015914917,
+   "cy": 0.11258677393198013,
+   "r": 0.01170795704804957
+  },
+  {
+   "id": "vp12",
+   "tipo": "estrela",
+   "caixa": [
+    0.17234,
+    0.00561,
+    0.04178,
+    0.0558
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {
+    "intensidade": 3,
+    "amplitude": 2.5,
+    "periodo": 1.3
+   },
+   "cx": 0.1932331621646881,
+   "cy": 0.03351595252752304,
+   "r": 0.01756194106595279
+  },
+  {
+   "id": "vp13",
+   "tipo": "estrela",
+   "caixa": [
+    0.00354,
+    0.70244,
+    0.03535,
+    0.04722
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {
+    "intensidade": 2.5,
+    "periodo": 1.4,
+    "amplitude": 1
+   },
+   "cx": 0.021217182278633118,
+   "cy": 0.7260484099388123,
+   "r": 0.014860863573677496
+  },
+  {
+   "id": "vp14",
+   "tipo": "estrela",
+   "caixa": [
+    0.93064,
+    0.50787,
+    0.02491,
+    0.03328
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {
+    "intensidade": 3,
+    "amplitude": 3
+   },
+   "cx": 0.9430962204933167,
+   "cy": 0.524505078792572,
+   "r": 0.010471919502722731
+  },
+  {
+   "id": "vp15",
+   "tipo": "estrela",
+   "caixa": [
+    0.94467,
+    0.30604,
+    0.02731,
+    0.03647
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {},
+   "cx": 0.958318293094635,
+   "cy": 0.3242796063423157,
+   "r": 0.0114780495551317
+  },
+  {
+   "id": "vp16",
+   "tipo": "estrela",
+   "caixa": [
+    0.77093,
+    0.25441,
+    0.07086,
+    0.09465
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {
+    "amplitude": 2.5,
+    "intensidade": 3.5
+   },
+   "cx": 0.8063627481460571,
+   "cy": 0.30173054337501526,
+   "r": 0.029785713650468188
+  },
+  {
+   "id": "vp17",
+   "tipo": "estrela",
+   "caixa": [
+    0.86697,
+    0.10948,
+    0.00623,
+    0.00832
+   ],
+   "manual": true,
+   "editado": true,
+   "estrela": {},
+   "cx": 0.8700838685035706,
+   "cy": 0.11363515257835388,
+   "r": 0.0026179798756806507
+  },
+  {
+   "id": "vp18",
+   "tipo": "nuvem",
+   "caixa": [
+    -0.17993,
+    0.4128,
+    0.19071,
+    0.27167
+   ],
+   "manual": true,
+   "editado": true,
+   "raio": {
+    "cor_clara": "preto",
+    "cor_escura": "violeta",
+    "paleta": "violeta",
+    "direcao": "baixo",
+    "espessura": 5,
+    "ordem": 1,
+    "modo": "os_dois",
+    "duracao": 240,
+    "intervalo_max": 10.5,
+    "intervalo_min": 1.2
+   }
+  },
+  {
+   "id": "vp19",
+   "tipo": "esfera",
+   "caixa": [
+    0.5027087700798525,
+    0.27944067998461614,
+    0.020012066277978156,
+    0.022175532902624442
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": true,
+   "aparencia": "3d",
+   "marcado": [
+    0.49774548512954697,
+    0.27130077419622656,
+    0.009033419074251621
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.5127,
+     0.2905,
+     0.01
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.5127,
+     0.2905,
+     0.01
+    ]
+   },
+   "cx": 0.5127148032188416,
+   "cy": 0.29052844643592834,
+   "r": 0.010006033138989078
+  },
+  {
+   "id": "vp20",
+   "tipo": "planeta",
+   "caixa": [
+    -0.0154,
+    0.27403,
+    0.05327,
+    0.07119
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "texto": "planeta",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "marcado": [
+    0.12677607166391097,
+    0.2555555401426373,
+    0.02432996339538096
+   ],
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   },
+   "pl_fx": {},
+   "planeta": true,
+   "cx": 0.011239960789680481,
+   "cy": 0.3096279203891754,
+   "r": 0.022392554392279152
+  },
+  {
+   "id": "vp21",
+   "tipo": "planeta",
+   "caixa": [
+    0.89904,
+    0.57047,
+    0.03758,
+    0.0502
+   ],
+   "manual": true,
+   "movimento": "pulsar",
+   "texto": "planeta",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "marcado": [
+    0.8258383052529988,
+    0.5626262780391809,
+    0.015294631019803528
+   ],
+   "fxo": {
+    "forca": 5,
+    "cor": "auto",
+    "sempre": "cintilar"
+   },
+   "pl_fx": {},
+   "planeta": true,
+   "cx": 0.9178360104560852,
+   "cy": 0.5955674052238464,
+   "r": 0.015797997326391682
+  },
+  {
+   "id": "vp22",
+   "tipo": "esfera",
+   "caixa": [
+    0.4090357325079563,
+    0.3297594814303314,
+    0.028354783534502444,
+    0.03142016553823244
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "percurso_id": "p1",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.43899521531100477,
+    0.3152674676001262,
+    0.010397475333181453
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.4232,
+     0.3455,
+     0.0142
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.4232,
+     0.3455,
+     0.0142
+    ]
+   },
+   "cx": 0.4232131242752075,
+   "cy": 0.34546956419944763,
+   "r": 0.014177391767251222
+  },
+  {
+   "id": "vp23",
+   "tipo": "esfera",
+   "caixa": [
+    0.35046305054415533,
+    0.49461767199704243,
+    0.02492817652246812,
+    0.027623114524897106
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "percurso_id": "p1",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.3943381423585153,
+    0.4668792497592322,
+    0.008588777337190372
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.3629,
+     0.5084,
+     0.0125
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.3629,
+     0.5084,
+     0.0125
+    ]
+   },
+   "cx": 0.3629271388053894,
+   "cy": 0.508429229259491,
+   "r": 0.01246408826123406
+  },
+  {
+   "id": "vp24",
+   "tipo": "esfera",
+   "caixa": [
+    0.3543864666930398,
+    0.4120142593039424,
+    0.020110869504698033,
+    0.022285017559259983
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "percurso_id": "p1",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.3927431973544034,
+    0.38753101701564163,
+    0.008014237930628146
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.3644,
+     0.4232,
+     0.0101
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.3644,
+     0.4232,
+     0.0101
+    ]
+   },
+   "cx": 0.3644419014453888,
+   "cy": 0.4231567680835724,
+   "r": 0.010055434752349017
+  },
+  {
+   "id": "vp25",
+   "tipo": "esfera",
+   "caixa": [
+    0.33853,
+    0.57316,
+    0.03064,
+    0.04095
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.3943381423585153,
+    0.556145987272516,
+    0.01069888984449665
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.3538,
+     0.5936,
+     0.0129
+    ],
+    "sig": [
+     0.3538,
+     0.5936,
+     0.0129
+    ]
+   },
+   "cx": 0.3538459837436676,
+   "cy": 0.5936294198036194,
+   "r": 0.012878981727922548
+  },
+  {
+   "id": "vp26",
+   "tipo": "esfera",
+   "caixa": [
+    0.48504,
+    0.6296,
+    0.02503,
+    0.03345
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.5035885167464115,
+    0.6057385759829969,
+    0.007974462189756183
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.4976,
+     0.6463,
+     0.0105
+    ],
+    "sig": [
+     0.4976,
+     0.6463,
+     0.0105
+    ]
+   },
+   "cx": 0.497552752494812,
+   "cy": 0.6463251113891602,
+   "r": 0.010521397401637737
+  },
+  {
+   "id": "vp27",
+   "tipo": "esfera",
+   "caixa": [
+    0.48938,
+    0.56992,
+    0.02247,
+    0.03002
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.5099680777371786,
+    0.5433935961991897,
+    0.00999197551427708
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.5006,
+     0.5849,
+     0.0094
+    ],
+    "sig": [
+     0.5006,
+     0.5849,
+     0.0094
+    ]
+   },
+   "cx": 0.5006185173988342,
+   "cy": 0.5849260091781616,
+   "r": 0.009445680183179187
+  },
+  {
+   "id": "vp28",
+   "tipo": "esfera",
+   "caixa": [
+    0.63011,
+    0.57282,
+    0.03055,
+    0.04083
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.6160287081339713,
+    0.5533121009688828,
+    0.008477015464208407
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.6454,
+     0.5932,
+     0.0128
+    ],
+    "sig": [
+     0.6454,
+     0.5932,
+     0.0128
+    ]
+   },
+   "cx": 0.6453817486763,
+   "cy": 0.5932295918464661,
+   "r": 0.012841919795216202
+  },
+  {
+   "id": "vp29",
+   "tipo": "esfera",
+   "caixa": [
+    0.6319366820138199,
+    0.4934385172599651,
+    0.02396426052222596,
+    0.026554991389493632
+   ],
+   "manual": true,
+   "movimento": "percurso",
+   "editado": true,
+   "percurso_fase": "auto",
+   "percurso_id": "p1",
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.611244019138756,
+    0.47396386822529224,
+    0.011333849110257418
+   ],
+   "deteccao": {
+    "achou": true,
+    "motivo": "esfera ligada a um percurso: usei a sua marcação (o detector não achou o disco)",
+    "marcado": [
+     0.6439,
+     0.5067,
+     0.012
+    ],
+    "pela_marcacao": true,
+    "sig": [
+     0.6439,
+     0.5067,
+     0.012
+    ]
+   },
+   "cx": 0.6439188122749329,
+   "cy": 0.5067160129547119,
+   "r": 0.01198213026111298
+  },
+  {
+   "id": "vp30",
+   "tipo": "esfera",
+   "caixa": [
+    0.63745,
+    0.40543,
+    0.02417,
+    0.0323
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.6064593301435407,
+    0.39744952178533477,
+    0.008210219553728465
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.6495,
+     0.4216,
+     0.0102
+    ],
+    "sig": [
+     0.6495,
+     0.4216,
+     0.0102
+    ]
+   },
+   "cx": 0.6495375633239746,
+   "cy": 0.42157649993896484,
+   "r": 0.01015824514403106
+  },
+  {
+   "id": "vp31",
+   "tipo": "esfera",
+   "caixa": [
+    0.28211,
+    0.2941,
+    0.02643,
+    0.03532
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.3353269294118197,
+    0.2897626854534737,
+    0.008014237930628153
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.2953,
+     0.3118,
+     0.0111
+    ],
+    "sig": [
+     0.2953,
+     0.3118,
+     0.0111
+    ]
+   },
+   "cx": 0.29532390832901,
+   "cy": 0.31175509095191956,
+   "r": 0.011108550406892995
+  },
+  {
+   "id": "vp32",
+   "tipo": "esfera",
+   "caixa": [
+    0.23091,
+    0.62285,
+    0.02784,
+    0.03721
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.30422645094292017,
+    0.6085724622866299,
+    0.008915749155550276
+   ],
+   "deteccao": {
+    "achou": false,
+    "cx": 0.24279379157427938,
+    "cy": 0.6351351351351351,
+    "r": 0.011086474501108648,
+    "acerto": 0,
+    "contraste": 0.99,
+    "sobreposicao": 0.7,
+    "fonte": "borda",
+    "motivo": "o que tem ali não parece uma esfera (borda 0%, contraste 0.99)",
+    "marcado": [
+     0.2448,
+     0.6415,
+     0.0117
+    ],
+    "sig": [
+     0.2448,
+     0.6415,
+     0.0117
+    ]
+   },
+   "cx": 0.24483588337898254,
+   "cy": 0.6414539217948914,
+   "r": 0.01170420749737914
+  },
+  {
+   "id": "vp33",
+   "tipo": "esfera",
+   "caixa": [
+    0.0965,
+    0.45738,
+    0.04218,
+    0.05637
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.19976076555023922,
+    0.45412685868590597,
+    0.01392683209663061
+   ],
+   "deteccao": {
+    "achou": false,
+    "cx": 0.14287374066912598,
+    "cy": 0.5025758831766524,
+    "r": 0.029481553088509676,
+    "acerto": 0.74,
+    "contraste": 1.01,
+    "sobreposicao": 0.43,
+    "fonte": "borda",
+    "motivo": "o que tem ali não parece uma esfera (borda 74%, contraste 1.01)",
+    "marcado": [
+     0.1176,
+     0.4856,
+     0.0177
+    ],
+    "sig": [
+     0.1176,
+     0.4856,
+     0.0177
+    ]
+   },
+   "cx": 0.11759364604949951,
+   "cy": 0.4855659604072571,
+   "r": 0.01773080422863977
+  },
+  {
+   "id": "vp34",
+   "tipo": "esfera",
+   "caixa": [
+    0.14833,
+    0.3446,
+    0.0302,
+    0.04036
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.2332535885167464,
+    0.33652145272233663,
+    0.009992007561217823
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.1634,
+     0.3648,
+     0.0127
+    ],
+    "sig": [
+     0.1634,
+     0.3648,
+     0.0127
+    ]
+   },
+   "cx": 0.16342851519584656,
+   "cy": 0.364780068397522,
+   "r": 0.012694891035462133
+  },
+  {
+   "id": "vp35",
+   "tipo": "esfera",
+   "caixa": [
+    0.73612,
+    0.61895,
+    0.02861,
+    0.03824
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.6917862595553603,
+    0.6029047545413788,
+    0.00929975335358021
+   ],
+   "deteccao": {
+    "achou": false,
+    "cx": 0.7527716186252772,
+    "cy": 0.6351351351351351,
+    "r": 0.011086474501108648,
+    "acerto": 0,
+    "contraste": 0.98,
+    "sobreposicao": 0.87,
+    "fonte": "borda",
+    "motivo": "o que tem ali não parece uma esfera (borda 0%, contraste 0.98)",
+    "marcado": [
+     0.7504,
+     0.6381,
+     0.012
+    ],
+    "sig": [
+     0.7504,
+     0.6381,
+     0.012
+    ]
+   },
+   "cx": 0.7504233717918396,
+   "cy": 0.6380655765533447,
+   "r": 0.012026816715108815
+  },
+  {
+   "id": "vp36",
+   "tipo": "esfera",
+   "caixa": [
+    0.86944,
+    0.44943,
+    0.04707,
+    0.06291
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.7954546184631056,
+    0.4498760616614639,
+    0.013719853790459908
+   ],
+   "deteccao": {
+    "achou": false,
+    "cx": 0.8937876069284186,
+    "cy": 0.48124867694956597,
+    "r": 0.015451548191865621,
+    "acerto": 1,
+    "contraste": 0.99,
+    "sobreposicao": 1,
+    "fonte": "borda",
+    "motivo": "o que tem ali não parece uma esfera (borda 100%, contraste 0.99)",
+    "marcado": [
+     0.893,
+     0.4809,
+     0.0198
+    ],
+    "sig": [
+     0.893,
+     0.4809,
+     0.0198
+    ]
+   },
+   "cx": 0.8929720520973206,
+   "cy": 0.48088201880455017,
+   "r": 0.019786397173188676
+  },
+  {
+   "id": "vp37",
+   "tipo": "esfera",
+   "caixa": [
+    0.71423,
+    0.29137,
+    0.02765,
+    0.03695
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.6638755980861244,
+    0.2883457747326647,
+    0.007565257560211429
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.7281,
+     0.3098,
+     0.0116
+    ],
+    "sig": [
+     0.7281,
+     0.3098,
+     0.0116
+    ]
+   },
+   "cx": 0.7280526757240295,
+   "cy": 0.3098446726799011,
+   "r": 0.011622929739193197
+  },
+  {
+   "id": "vp38",
+   "tipo": "esfera",
+   "caixa": [
+    0.84327,
+    0.33905,
+    0.02273,
+    0.03037
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.7603668504924865,
+    0.3379383634431456,
+    0.009092319754481423
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.8546,
+     0.3542,
+     0.0096
+    ],
+    "sig": [
+     0.8546,
+     0.3542,
+     0.0096
+    ]
+   },
+   "cx": 0.8546290993690491,
+   "cy": 0.35423505306243896,
+   "r": 0.009552686418909818
+  },
+  {
+   "id": "vp39",
+   "tipo": "efeito",
+   "caixa": [
+    0.27942,
+    0.32233,
+    0.37191,
+    0.35297
+   ],
+   "manual": true,
+   "efeito": {
+    "alvo": "objeto",
+    "nome": "brilho",
+    "modo": "ciclo",
+    "pulso": 1.2,
+    "espera": 2,
+    "cor": "auto",
+    "intensidade": 6,
+    "sentido": "horario",
+    "velocidade": 4,
+    "gatilho": "sempre",
+    "suave": "suave",
+    "atraso": 0,
+    "acao": "nenhuma",
+    "url": "",
+    "nova_aba": true,
+    "alvo_id": "",
+    "janela_texto": "",
+    "tem_texto": false
+   },
+   "editado": true,
+   "forma": "data:image/png;base64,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"
+  },
+  {
+   "id": "vp40",
+   "tipo": "esfera",
+   "caixa": [
+    0.83675,
+    0.64785,
+    0.01368,
+    0.01828
+   ],
+   "manual": true,
+   "movimento": "girar3d",
+   "editado": true,
+   "percurso_fase": "auto",
+   "criar_se_nao_achar": false,
+   "marcado": [
+    0.7677962703027873,
+    0.6170288564303527,
+    0.005574671298648068
+   ],
+   "deteccao": {
+    "achou": false,
+    "motivo": "nenhum disco redondo nessa área",
+    "marcado": [
+     0.8436,
+     0.657,
+     0.0057
+    ],
+    "sig": [
+     0.8436,
+     0.657,
+     0.0057
+    ]
+   },
+   "cx": 0.8435927629470825,
+   "cy": 0.6569908857345581,
+   "r": 0.005748492208087147
+  },
+  {
+   "id": "vp41",
+   "tipo": "planeta",
+   "caixa": [
+    -0.13227,
+    0.10754,
+    0.14998,
+    0.20033
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "texto": "planeta",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "marcado": [
+    0.0702674357629785,
+    0.1751688795713953,
+    0.04793454606431161
+   ],
+   "fxo": {
+    "forca": 5,
+    "cor": "auto"
+   },
+   "pl_fx": {},
+   "planeta": true,
+   "cx": -0.05727953463792801,
+   "cy": 0.20770074427127838,
+   "r": 0.06304357907674438
+  },
+  {
+   "id": "h7",
+   "tipo": "esfera",
+   "caixa": [
+    0.7468731307777028,
+    0.4383010516668793,
+    0.07546499155914534,
+    0.08362336902499888
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "deteccao": {
+    "achou": true,
+    "cx": 0.7846056265572755,
+    "cy": 0.4801127361793788,
+    "r": 0.03773249577957267,
+    "acerto": 0.71,
+    "contraste": 0.62,
+    "sobreposicao": 1,
+    "fonte": "detector",
+    "marcado": [
+     0.7563,
+     0.4769,
+     0.0779
+    ],
+    "sig": [
+     0.7846,
+     0.4801,
+     0.0377
+    ]
+   },
+   "cx": 0.7846056265572755,
+   "cy": 0.4801127361793788,
+   "r": 0.03773249577957267
+  },
+  {
+   "id": "h8",
+   "tipo": "esfera",
+   "caixa": [
+    0.17705446106419548,
+    0.4135996355568355,
+    0.13638981050413618,
+    0.1511346548829617
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "deteccao": {
+    "achou": true,
+    "cx": 0.24524936631626357,
+    "cy": 0.48916696299831636,
+    "r": 0.06819490525206809,
+    "acerto": 0.69,
+    "contraste": 0.89,
+    "sobreposicao": 1,
+    "fonte": "detector",
+    "marcado": [
+     0.2486,
+     0.4875,
+     0.0767
+    ],
+    "sig": [
+     0.2452,
+     0.4892,
+     0.0682
+    ]
+   },
+   "cx": 0.24524936631626357,
+   "cy": 0.48916696299831636,
+   "r": 0.06819490525206809
+  },
+  {
+   "id": "h12",
+   "tipo": "esfera",
+   "caixa": [
+    0.4466983657973516,
+    0.3939063109768275,
+    0.10618904292865368,
+    0.1176689394614811
+   ],
+   "manual": true,
+   "movimento": "auto",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "deteccao": {
+    "achou": true,
+    "cx": 0.4997928872616785,
+    "cy": 0.452740780707568,
+    "r": 0.05309452146432684,
+    "acerto": 0.62,
+    "contraste": 1,
+    "sobreposicao": 0.97,
+    "fonte": "detector",
+    "marcado": [
+     0.4972,
+     0.4525,
+     0.0532
+    ],
+    "sig": [
+     0.4998,
+     0.4527,
+     0.0531
+    ]
+   },
+   "cx": 0.4997928872616785,
+   "cy": 0.452740780707568,
+   "r": 0.05309452146432684
+  },
+  {
+   "id": "m1",
+   "tipo": "esfera",
+   "caixa": [
+    0.7469386833394884,
+    0.438900443466593,
+    0.07538232178835079,
+    0.083531761981686
+   ],
+   "manual": true,
+   "movimento": "girar3d",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.7549889135254989,
+    0.484144656019656,
+    0.10700601784491043
+   ],
+   "deteccao": {
+    "achou": true,
+    "cx": 0.7846298442336638,
+    "cy": 0.480666324457436,
+    "r": 0.037691160894175395,
+    "acerto": 0.68,
+    "contraste": 0.62,
+    "sobreposicao": 1,
+    "fonte": "detector",
+    "marcado": [
+     0.7583,
+     0.4799,
+     0.107
+    ],
+    "sig": [
+     0.7846,
+     0.4807,
+     0.0377
+    ]
+   },
+   "cx": 0.7846298442336638,
+   "cy": 0.480666324457436,
+   "r": 0.037691160894175395
+  },
+  {
+   "id": "m2",
+   "tipo": "esfera",
+   "caixa": [
+    0.1796629991876616,
+    0.4172103243846479,
+    0.13386577913660555,
+    0.1483377552594818
+   ],
+   "manual": true,
+   "movimento": "girar3d",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.24279379157427938,
+    0.4743166461916462,
+    0.10909902084383631
+   ],
+   "deteccao": {
+    "achou": true,
+    "cx": 0.2465958887559644,
+    "cy": 0.4913792020143888,
+    "r": 0.06693288956830278,
+    "acerto": 0.75,
+    "contraste": 0.89,
+    "sobreposicao": 1,
+    "fonte": "detector",
+    "marcado": [
+     0.2515,
+     0.4815,
+     0.1076
+    ],
+    "sig": [
+     0.2466,
+     0.4914,
+     0.0669
+    ]
+   },
+   "cx": 0.2465958887559644,
+   "cy": 0.4913792020143888,
+   "r": 0.06693288956830278
+  },
+  {
+   "id": "m6",
+   "tipo": "esfera",
+   "caixa": [
+    0.4470030287345971,
+    0.395211450636876,
+    0.10634894156312714,
+    0.11784612443481657
+   ],
+   "manual": true,
+   "movimento": "girar3d",
+   "editado": true,
+   "criar_se_nao_achar": false,
+   "aparencia": "3d",
+   "marcado": [
+    0.4977827050997783,
+    0.4792306511056511,
+    0.11086474501108645
+   ],
+   "deteccao": {
+    "achou": true,
+    "cx": 0.5001774995161606,
+    "cy": 0.4541345128542843,
+    "r": 0.05317447078156357,
+    "acerto": 0.65,
+    "contraste": 1,
+    "sobreposicao": 1,
+    "fonte": "detector",
+    "marcado": [
+     0.4944,
+     0.4753,
+     0.1109
+    ],
+    "sig": [
+     0.5002,
+     0.4541,
+     0.0532
+    ]
+   },
+   "cx": 0.5001774995161606,
+   "cy": 0.4541345128542843,
+   "r": 0.05317447078156357
+  },
+  {
+   "id": "p1",
+   "tipo": "percurso",
+   "caixa": [
+    0.3702882483370289,
+    0.3379530098280099,
+    0.2549889135254988,
+    0.2825552825552824
+   ],
+   "manual": true,
+   "editado": true,
+   "pontos": [
+    [
+     0.4977827050997783,
+     0.3379530098280099
+    ],
+    [
+     0.514424071070184,
+     0.3391616596339212
+    ],
+    [
+     0.5307806986549777,
+     0.34276692871837494
+    ],
+    [
+     0.5465727214212698,
+     0.34870712992776665
+    ],
+    [
+     0.561529933481153,
+     0.3568806247724688
+    ],
+    [
+     0.5753964127893602,
+     0.3671475624895676
+    ],
+    [
+     0.5879349000404135,
+     0.3793322729281905
+    ],
+    [
+     0.598930858241122,
+     0.3932262723144928
+    ],
+    [
+     0.608196143498016,
+     0.40859183046683045
+    ],
+    [
+     0.6155722242115277,
+     0.4251660384250795
+    ],
+    [
+     0.6209328935956129,
+     0.44266530689583555
+    ],
+    [
+     0.6241864291108516,
+     0.4607902185438502
+    ],
+    [
+     0.6252771618625277,
+     0.4792306511056511
+    ],
+    [
+     0.6241864291108516,
+     0.497671083667452
+    ],
+    [
+     0.6209328935956129,
+     0.5157959953154667
+    ],
+    [
+     0.6155722242115277,
+     0.5332952637862227
+    ],
+    [
+     0.608196143498016,
+     0.5498694717444716
+    ],
+    [
+     0.598930858241122,
+     0.5652350298968094
+    ],
+    [
+     0.5879349000404135,
+     0.5791290292831117
+    ],
+    [
+     0.5753964127893602,
+     0.5913137397217346
+    ],
+    [
+     0.561529933481153,
+     0.6015806774388335
+    ],
+    [
+     0.5465727214212698,
+     0.6097541722835356
+    ],
+    [
+     0.5307806986549777,
+     0.6156943734929272
+    ],
+    [
+     0.5144240710701841,
+     0.619299642577381
+    ],
+    [
+     0.4977827050997783,
+     0.6205082923832923
+    ],
+    [
+     0.48114133912937257,
+     0.619299642577381
+    ],
+    [
+     0.46478471154457884,
+     0.6156943734929272
+    ],
+    [
+     0.4489926887782868,
+     0.6097541722835356
+    ],
+    [
+     0.43403547671840365,
+     0.6015806774388335
+    ],
+    [
+     0.4201689974101964,
+     0.5913137397217346
+    ],
+    [
+     0.40763051015914314,
+     0.5791290292831117
+    ],
+    [
+     0.3966345519584346,
+     0.5652350298968094
+    ],
+    [
+     0.3873692667015406,
+     0.5498694717444718
+    ],
+    [
+     0.3799931859880289,
+     0.5332952637862227
+    ],
+    [
+     0.3746325166039437,
+     0.5157959953154666
+    ],
+    [
+     0.37137898108870493,
+     0.497671083667452
+    ],
+    [
+     0.3702882483370289,
+     0.4792306511056511
+    ],
+    [
+     0.37137898108870493,
+     0.46079021854385027
+    ],
+    [
+     0.3746325166039437,
+     0.4426653068958356
+    ],
+    [
+     0.3799931859880289,
+     0.42516603842507955
+    ],
+    [
+     0.3873692667015406,
+     0.40859183046683045
+    ],
+    [
+     0.39663455195843456,
+     0.3932262723144929
+    ],
+    [
+     0.4076305101591431,
+     0.3793322729281905
+    ],
+    [
+     0.4201689974101964,
+     0.3671475624895676
+    ],
+    [
+     0.43403547671840353,
+     0.35688062477246885
+    ],
+    [
+     0.44899268877828685,
+     0.34870712992776665
+    ],
+    [
+     0.4647847115445788,
+     0.342766928718375
+    ],
+    [
+     0.4811413391293726,
+     0.3391616596339212
+    ]
+   ],
+   "fechado": true,
+   "tempo_volta": 8,
+   "ocultos": [
+    {
+     "de": 74.2,
+     "ate": 80.5,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    },
+    {
+     "de": 0,
+     "ate": 25.6,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    },
+    {
+     "de": 74.4,
+     "ate": 100,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    },
+    {
+     "de": 19.8,
+     "ate": 25.3,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    },
+    {
+     "de": 75.7,
+     "ate": 81.7,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    },
+    {
+     "de": 0,
+     "ate": 24.8,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    },
+    {
+     "de": 75.2,
+     "ate": 100,
+     "tempo": null,
+     "modo": "baixo",
+     "nivel": 6,
+     "auto_tras": true
+    }
+   ],
+   "suavidade": 0.5
+  }
+ ]
+}
