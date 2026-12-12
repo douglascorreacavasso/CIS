@@ -22,6 +22,169 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 - `modelos/`: modelos pequenos necessários a recursos opcionais.
 - Big-LAMA: não é versionado por exceder o limite prático do GitHub; a cópia histórica permanece na área de recuperação.
 
+## Desenvolvimento da ferramenta de remoção de marcas d'água e restauração autorizada — 12/12/2026
+
+**Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
+
+### Rodada 03 — segurança da importação web (12/12/2026)
+
+Base: `3d37264ff0451f23df47a9163f9affe3fa66b5de`. Objetivo: proteger o servidor local e as imagens de trabalho sem modificar os motores de restauração.
+
+| ID | Melhoria | Estado da verificação |
+| --- | --- | --- |
+| S01 | Restringir importação remota a HTTP/HTTPS e portas padrão, sem credenciais na URL | APROVADO em teste isolado |
+| S02 | Verificar endereços DNS públicos, incluindo IPv4/IPv6, e rejeitar destinos privados, locais, reservados, multicast, endereços de transição e respostas mistas | APROVADO nos casos simulados |
+| S03 | Conectar ao IP validado preservando o hostname HTTP/TLS, sem proxy implícito | APROVADO com transporte simulado; TLS real pendente |
+| S04 | Validar cada redirecionamento antes de nova conexão e limitar a cinco redirecionamentos | Bloqueio de redirect privado APROVADO; cadeia real pendente |
+| S05 | Aceitar resposta HTTP 200 com tipo de imagem, octet-stream ou sem tipo declarado; rejeitar HTML declarado e entradas vazias | APROVADO nos casos simulados |
+| S06 | Limitar a 40 MiB pelo cabeçalho e pelos bytes efetivamente recebidos | APROVADO nos casos simulados |
+| S07 | Limitar corpo HTTP das rotas /api/marca/ a 56 MiB antes da leitura; rejeitar comprimento inválido e Transfer-Encoding | APROVADO em teste isolado do tratador |
+| S08 | Adicionar servidor.py aos gatilhos de regressão da restauração | Alteração publicada |
+
+Decisão de segurança: links de rede interna, localhost, portas alternativas e URLs com credenciais não são aceitos na importação remota; para imagens próprias nesses ambientes, utilizar a importação por arquivo local. Algumas origens públicas podem declarar MIME incorreto ou depender de autenticação; não há promessa de compatibilidade com todas as páginas. Sem cookies nem autenticação automática. A política não tenta contornar restrições de acesso nem substitui a autorização de uso da imagem. O prazo de download é verificado entre etapas e leituras, com timeout de socket; não constitui garantia absoluta de 30 segundos, especialmente durante DNS e operações bloqueantes. Limite de pixels antes da decodificação, timeout do corpo recebido, concorrência e TLS real ainda precisam de validação.
+
+Commits: `548b609faa48f5eb23a76cffc1bceaf6f336bc07` (importação), `03ee3cd6cb06b6769bc0870fbdf19602028e300b` (HTTP), `fa727791695e60393779ba6aa530744e6f96028f` (regressões), `774fb3b8c24fdedf93a573cf2998a86d82cd5baf` (gatilhos CI).
+
+**Evidência confirmada:** execução https://github.com/douglascorreacavasso/CIS/actions/runs/49019173735, job 150776419151. 20 métodos de regressão aprovados, zero reprovados (0,368 s); seis métodos novos com subcasos de DNS, URL, download, redirect, tamanho e tipo da resposta, e envelope HTTP. O benchmark sintético anterior de 24 execuções também concluiu e o artefato foi publicado. A rede, DNS, transporte e tratador foram simulados nos novos testes; não houve teste contra sites de terceiros, TLS real, Windows ou GPU. Nenhum motor ou dado de aprendizagem foi removido. Homologação integral: NÃO TESTADO.
+
+### Rodada 02 — integridade e persistência (12/12/2026)
+
+Base: `0fd692df84417e58eb06f20fa595efbe0d38840a`. A primeira prioridade é evitar perda de dados, antes de ajustar a qualidade visual.
+
+| ID | Alteração | Evidência / limite |
+| --- | --- | --- |
+| I01 | Todas as gravações PNG da API usam codificação validada e arquivo temporário único no mesmo diretório, flush/fsync e substituição atômica | Código publicado; não é uma transação envolvendo todos os arquivos da sessão |
+| I02 | Estado JSON usa o mesmo mecanismo atômico; falha de publicação mantém a versão anterior | Teste de falha simulada adicionado |
+| I03 | Alocação de índices de fotos protegida por trava em uma instância do servidor, com recusa de sobrescrita | Não garante exclusão mútua entre processos ou instalações distintas |
+| I04 | SHA-256 dos bytes de entrada e do PNG normalizado registrado no estado de novos uploads | Não armazena os bytes brutos de origem nem verifica automaticamente uploads históricos |
+| I05 | Limite de 40 MiB para base64, validação de formato e rejeição de entrada vazia | Limite do corpo HTTP e de pixels antes do decode ainda pendentes |
+| I06 | Se nenhum motor produzir candidato, ou toda a área estiver protegida, o resultado anterior não é substituído | Testes isolados da rota com dependências simuladas |
+| I07 | Ampliação calculada antes da publicação do resultado final | Falha da ampliação não substitui a imagem anterior neste fluxo; metadados/candidatos não são transacionais |
+| I08 | Identificador de candidato validado e arquivo ausente/ilegível rejeitado antes de seleção | Teste de integração da interface pendente |
+
+Commits: `f0cf0dc1732539544f4b9cf93c3a627fd9c9b4d0` (código), `1ebdf28b6ec73c732c241b5bcb8cf12e30bd4607` (testes). Execução CI sobre o código, antes dos nove testes adicionais: https://github.com/douglascorreacavasso/CIS/actions/runs/49018365939 — sucesso. Os novos testes cobrem PNG de 16 bits e hash, recusa de sobrescrita, falha de publicação, falha de codificação, JSON, base64 válido/inválido, limite, ausência de motor e proteção total. **Resultado confirmado da nova execução:** 14 testes de regressão aprovados, zero reprovados (0,160 s), incluindo os nove novos testes. O benchmark de CPU de 24 casos foi novamente concluído e seu artefato publicado. Evidência: https://github.com/douglascorreacavasso/CIS/actions/runs/49018421562 (job 150773973428). Os testes de persistência utilizam arquivos temporários reais; as falhas de codificação/publicação e dependências de rota são simuladas. O conjunto não comprova queda de energia real, concorrência multiprocesso ou instalação em Windows.
+
+Continuam pendentes: validação de destino/redirect de URL, limites de recursos antes da decodificação, concorrência entre processos e entre etapas de uma sessão, transação de múltiplos arquivos, inspeção do hash na leitura, retenção do original bruto com política de espaço, recuperação após queda de energia e regressão integral de UI, GPU e instaladores. A atomicidade aqui é por arquivo, não promessa de durabilidade total após perda de energia. Não foram removidos motores nem alterados os dados de aprendizagem.
+
+### 1. Inventário técnico da versão encontrada
+
+| Componente | Papel observado | Situação |
+| --- | --- | --- |
+| marca_api.py | Rotas de importação, escaneamento, seleção, remoção, galeria, biblioteca, retoques, ampliação e feedback | Código revisado; fluxo integral não testado |
+| marca_dagua.py | Máscaras, esqueletos, camada, identificação de repetições e preenchimento | Funções identificadas; acurácia pendente |
+| carimbo.py | Modelo de carimbo, decomposição de sobreposição e tratamento de regiões opacas | Código parcialmente revisado; acurácia pendente |
+| restaurador.py | Candidatos, auditor, seletor, consenso, mapa de confiança, variantes e LaMa | Fluxo principal revisado |
+| apagador.py | Reconstrução especializada de objetos circulares, textura, halo e linhas | Preservado; não confundir com a API de marcas |
+| receitas_marca.py / oficina_marca.py | Combinações, avaliação e aprendizagem | Contratos observados na API; avaliação completa pendente |
+| retoque_marca.py | Retoque direcional, interpolação e Telea | Revisado |
+| imagem_robusta.py | Decodificação e normalização de imagens | Revisado parcialmente |
+| cena.py / restaurar_cena.py | Estrutura e preenchimento orientado pela cena | Contratos observados |
+| biblioteca_carimbos.py | Biblioteca de modelos | Contrato observado |
+| superres.py | Ampliação opcional | Contrato observado |
+| servidor.py / web/ | Integração do servidor local com interface existente | Rotas identificadas; navegação real pendente |
+
+Motores cadastrados no restaurador: camada, frequências, partículas, Telea, Navier–Stokes, clonagem, LaMa, várias fotos, tons, grupos e consenso. Não substituir essa arquitetura por um único algoritmo. O seletor utiliza notas e experiências; o julgamento visual sem original não comprova exatidão.
+
+### 2. Diagnóstico e primeira rodada aplicada
+
+| ID | Achado e efeito | Tratamento | Estado |
+| --- | --- | --- | --- |
+| M01 | Listagem aceitando somente dois dígitos: o índice 100 era ignorado e podia ser reutilizado | Reconhecer nomes canônicos de originais com mais dígitos; ignorar derivados e diretórios | APROVADO no teste unitário; fluxo de upload pendente |
+| M02 | Retoque expande a máscara e podia atingir áreas protegidas | Reaplicar proteção ao resultado final; rejeitar máscara totalmente protegida | Alteração publicada; regressão pendente |
+| M03 | Resultado anterior ilegível ou variante inexistente não recebia tratamento explícito | Validar antes de chamar o motor | Alteração publicada; regressão pendente |
+| M04 | Galeria assumia sucesso mesmo quando nenhum motor produzia resultado | Informar ausência de resultado e motivo, sem sobrescrever o resultado anterior | Alteração publicada; regressão pendente |
+| M05 | Carimbo declarava 100% recuperado apesar de haver estimativas e áreas opacas | Classificar conservadoramente como estimado; registrar contagem de opacos já fornecida pelo motor, excluir áreas protegidas da máscara e corrigir contagem vazia | Alteração publicada; classificação granular pendente |
+| M06 | Variantes aplicavam dilatação sem reaplicar proteção ao candidato e mapa | Limitar ambos à área autorizada | APROVADO no teste isolado com candidato simulado; UI pendente |
+| M07 | Configuração temporária podia permanecer alterada após exceção fora do motor | Usar gerenciador de contexto no ciclo dos motores | Alteração publicada; concorrência ainda não resolvida |
+| M08 | Consenso não aplicava explicitamente o limite ao mapa de tipos | Aplicar a mesma máscara de autorização ao mapa | Alteração publicada; regressão pendente |
+
+Riscos adicionais de auditoria (não corrigidos nesta rodada): download por URL sem política de destino/redirect completa; sessões e índices alocados sem trava explícita; gravações de imagens sem verificação de retorno de imwrite; alteração simultânea de configuração global; consumo de memória do consenso e da galeria; normalização para BGR 8 bits e composição da transparência sobre branco; perda de resolução no retoque posterior à ampliação; falhas do LaMa memorizadas até reinicialização/troca de dispositivo. Revisar antes de modificar contratos existentes. Não confundir achado estático com falha reproduzida.
+
+### 3. Pesquisa comparativa e decisões técnicas
+
+| Referência | Contribuição | Uso proposto no CIS |
+| --- | --- | --- |
+| OpenCV Telea e Navier–Stokes | Preenchimento local por informação do entorno | Baselines rápidos de CPU; testar bordas, máscaras estreitas e fundos lisos |
+| Criminisi, Pérez e Toyama (2004) | Propagação de estruturas e síntese por exemplos | Comparar com clonagem e preenchimento de textura existente |
+| Barnes et al., PatchMatch (2009) | Correspondência aproximada de patches | Avaliar custo e qualidade em fundos repetitivos; sem importar implementação sem licença |
+| GIMP / Resynthesizer | Fluxo de cura por textura e seleção manual | Referência de usabilidade; GPL-3.0 exige revisão antes de incorporar código |
+| LaMa (WACV 2022) / IOPaint | Inpainting neural para regiões extensas | Manter motor opcional existente; verificar pesos, licença, desempenho e fallback |
+| GIMP, máscaras de camada | Edição não destrutiva | Separar máscara, proteção, histórico e saída |
+| scikit-image metrics | Métricas de qualidade com referência | Avaliação independente, sem exigir dependência de produção |
+| Dekel et al. (CVPR 2017) | Evidencia limites e riscos de marcas visíveis | Referência de contexto e proteção de autoria; ensaios somente em material autorizado |
+| WDNet (WACV 2021) | Estudo de decomposição de marcas visíveis | Referência científica; não confundir reconstrução estimada com original |
+
+A pesquisa não implica que os projetos foram instalados nem que um modelo novo supera os motores atuais. Avaliar licença do código, dos pesos, dos datasets e de redistribuição separadamente. Não utilizar imagens coletadas indiscriminadamente de sites; criar fixtures e utilizar materiais com permissão.
+
+Fontes consultadas em 12/12/2026:
+- https://docs.opencv.org/4.5.3/d7/d8b/group__photo__inpaint.html
+- https://www.microsoft.com/en-us/research/publication/region-filling-and-object-removal-by-exemplar-based-inpainting/
+- https://gfx.cs.princeton.edu/pubs/Barnes_2009_PAR/index.php
+- https://github.com/bootchk/resynthesizer
+- https://developer.gimp.org/core/algorithm/inpainting/
+- https://www.gimp.org/tutorials/Layer_Masks/
+- https://github.com/advimman/lama
+- https://www.iopaint.com/models/erase/lama
+- https://scikit-image.org/docs/stable/api/skimage.metrics.html
+- https://research.google/pubs/on-the-effectiveness-of-visible-watermarks/
+- https://ieeexplore.ieee.org/abstract/document/9423339
+
+### 4. Backlog priorizado de evolução (propostas; não implementadas salvo seção 2)
+
+| Área | Prioridade | Entregáveis |
+| --- | --- | --- |
+| Integridade | P0 | 1. Original imutável; 2. hash do original; 3. escrita atômica e validação de PNG; 4. prevenção de sobrescrita e conflitos; 5. limite de pixels antes de decodificar; 6. rejeição clara de entrada malformada; 7. tratamento de disco cheio; 8. recuperação após interrupção |
+| Segurança | P0 | 9. Validar protocolo, destino e redirecionamentos de downloads; 10. impedir acesso involuntário a serviços privados; 11. limitar corpo, tempo e concorrência; 12. validar nomes e parâmetros; 13. política de privacidade das imagens; 14. auditoria de dependências e pesos; 15. permitir apagar sessões próprias de forma segura |
+| Máscaras | P1 | 16. Prévia separada da imagem; 17. edição por pincel/borracha e zoom; 18. máscara de proteção sempre dominante; 19. precisão de bordas e transparência; 20. múltiplas regiões independentes; 21. undo/redo; 22. indicar áreas não selecionadas; 23. validar tamanho e coordenadas no servidor |
+| Fidelidade | P1 | 24. Comparação por fundo liso, gradiente, textura e desenho geométrico; 25. proteção de texto, ícones, linhas e logotipos legítimos; 26. usar original/layer autorizado quando disponível; 27. avaliar continuidade de borda; 28. evitar halos e desfoque; 29. manter perfil de cor e transparência quando suportado; 30. diferenciar estimativa de reconstrução neural; 31. medir diferenças fora da região; 32. evitar ampliação automática que mascare defeitos |
+| Seleção | P1 | 33. Comparar motores sob o mesmo orçamento e máscara; 34. usar conjunto de validação separado do treino; 35. medir taxa de escolha do melhor candidato; 36. apresentar alternativas e motivo da escolha; 37. lidar com empate, ausência de motor e notas não finitas; 38. calibração de confiança; 39. revisão manual nos casos ambíguos |
+| Performance | P1 | 40. Medir latência p50/p95 e RAM/VRAM; 41. evitar carregar galeria integralmente quando possível; 42. dividir regiões grandes em blocos com emenda validada; 43. fila com cancelamento/progresso; 44. CPU fallback; 45. tratar falta de VRAM; 46. evitar concorrência em configuração mutável; 47. verificar pesos e cache antes de uso |
+| Interface e aprendizagem | P2 | 48. Antes/depois com divisor e zoom sincronizado; 49. sobreposição de diferenças; 50. mapa de confiança com legenda explícita; 51. histórico de tentativas e desfazer; 52. tutorial com imagens sintéticas; 53. tooltips PT/EN; 54. mensagens acionáveis; 55. exportação com nome distinto; 56. fluxo guiado para iniciantes; 57. teclado e acessibilidade |
+| Validação e distribuição | P2 | 58. Testes de todos os formatos aceitos; 59. regressão da API e UI; 60. testes Windows 10/11, Linux/macOS; 61. instalação/atualização/rollback; 62. CI com artefatos de logs; 63. capturas reais; 64. documentação e manual bilíngues; 65. downloads reais e índice profissional |
+
+Sequência: integridade e segurança antes de otimizar qualidade; instrumentação e conjunto de referência antes de ajustar o seletor; somente promover novo motor após comparação e aprovação. Os requisitos de UI/distribuição são transversais ao CIS, não devem causar regressão na geração de sites.
+
+### 5. Arquitetura desejada e contratos
+
+Entrada autorizada → leitura validada → cópia de trabalho → seleção e proteção → candidatos com metadados → auditoria de integridade → ranking e revisão → saída não destrutiva → feedback opcional. Preservar rotas atuais e os dados de aprendizagem. A proteção deve dominar todas as operações, inclusive variantes, consenso, receitas e retoques. A ampliação deve ser um passo distinto, com mapa e dimensões coerentes. Registrar identificador da sessão, hash, versão de motor, parâmetros, tempo, status e métricas; não armazenar credenciais ou imagens em logs. A falha de um motor não deve impedir os demais; a falha de todos não deve substituir uma saída válida anterior. Disponibilizar trilha de revisão sem afirmar que o conteúdo oculto foi recuperado com certeza.
+
+### 6. Bancada de testes e resultados desta rodada
+
+Benchmark de referência: `testes/benchmark_marca_sintetico.py`, executado em Python/Linux, CPU, OpenCV 4.13.0 e NumPy 2.3.5. Quatro fundos sintéticos de 300 × 180 px (gradiente, textura aleatória, grade, interface) e três opacidades (25%, 65%, 100%), com texto TESTE criado pelo script. Cada caso tem original conhecido e máscara exata. Duas técnicas × 12 casos = **24 execuções reais**. As 24 passaram nas verificações de dimensão, dtype, imutabilidade da entrada e igualdade exata fora da máscara. Isso mede OpenCV isolado, não o pipeline completo do CIS. Não existem limiares de qualidade homologados.
+
+| Motor | MAE médio na máscara (menor melhor) | PSNR médio por caso na máscara (dB; maior melhor) | Tempo médio nesta execução |
+| --- | ---: | ---: | ---: |
+| Telea | 20,265 | 23,658 | 4,820 ms |
+| Navier–Stokes | 21,790 | 25,243 | 4,433 ms |
+
+MAE por fundo, Telea / NS: gradiente 0,935 / 0,264; textura 20,546 / 21,205; grade 40,484 / 44,868; interface 19,094 / 20,824. As médias das diferentes métricas podem ordenar os motores de forma diferente. O teste indica que não há vencedor universal e que a estrutura da cena precisa de atenção. O tempo é de referência, não representa a máquina do usuário nem imagens grandes.
+
+Regressões adicionadas em `testes/test_regressao_marca.py`: cinco métodos de teste (sintaxe, índices canônicos, máscara vazia/protegida, motores clássicos com proteção e variantes protegidas). Executados no GitHub Actions, Ubuntu/Python 3.11, com checkout do repositório: 5 aprovados, 0 reprovados (0,091 s). Os testes usam mocks para isolar seletor, receitas, rostos e candidato de variante; não constituem homologação de todos os motores. O workflow `.github/workflows/marca-regressao.yml` também executou novamente o benchmark de 24 casos com sucesso e publicou o JSON. Evidência: https://github.com/douglascorreacavasso/CIS/actions/runs/49018097798 (job 150772916746; artefato benchmark-marca-cpu, ID 16636020046). Total nesta rodada: 24 execuções sintéticas locais + 24 no CI, além dos cinco métodos de regressão. Comandos de desenvolvedor a partir da raiz:
+
+```text
+python testes/benchmark_marca_sintetico.py
+python -m unittest discover -s testes -p test_regressao_marca.py -v
+```
+
+Matriz futura: fundos uniformes, gradientes, padrões repetidos, texto pequeno, bordas e fotografias autorizadas; diferentes tamanhos de região, opacidades e compressões; RGBA, JPEG, PNG, WEBP, TIFF; máscara vazia, integral, no limite, totalmente protegida e conflitante; lote com 100+ imagens; arquivos danificados; falta de GPU, pesos, disco, RAM e interrupções; cliques simultâneos; comparação com original; testes de fluxo UI → API → arquivo e de geração posterior de site. Usar dados sintéticos reproduzíveis e separar imagens de ajuste/validação. Métricas: MAE, PSNR e SSIM na região e borda, pixels alterados fora da autorização, cobertura de máscara, latência, memória, taxa de falhas, acerto de seleção e inspeção humana. Limiar obrigatório de integridade: zero pixels alterados em área protegida e fora da região autorizada, sem ampliação; zero sobrescritas de originais. Limiares perceptuais por categoria a calibrar, não inventar.
+
+### 7. Homologação e evidências
+
+| Verificação | Estado |
+| --- | --- |
+| Acesso ao GitHub e identificação da base | APROVADO |
+| Benchmark isolado OpenCV: integridade dos 24 casos | APROVADO |
+| Qualidade perceptual dos motores do CIS | NÃO TESTADO |
+| Regressões adicionadas no repositório (5 métodos; cobertura limitada) | APROVADO |
+| GitHub Actions: benchmark e publicação do artefato | APROVADO |
+| Rotas de galeria e retoque em servidor real | NÃO TESTADO |
+| LaMa, CUDA, CPU fallback e pesos | NÃO TESTADO |
+| Segurança, concorrência, arquivos grandes e recuperação | NÃO TESTADO |
+| UI, capturas reais e distribuição multiplataforma | NÃO TESTADO |
+| Homologação integral | NÃO TESTADO |
+
+O ambiente de execução não conseguiu clonar o GitHub (DNS indisponível); a leitura e escrita ocorreram pelo conector GitHub. O GitHub Actions compensou parcialmente a restrição de clonagem local e concluiu o conjunto automatizado de CPU. A pasta Windows local não foi acessada. Nenhum teste completo em Windows, instalador ou GPU foi realizado. Os commits desta rodada são revisáveis e reversíveis; não representam uma versão final. Não foram alterados arquivos de aprendizagem nem removidos motores. Não criar outro documento de desenvolvimento por versão: acrescentar evidências, correções e resultados nesta seção, mantendo o histórico consolidado em ordem decrescente.
+
 ## Histórico da consolidação
 
 ### 12/12/2026 — consolidação e limpeza

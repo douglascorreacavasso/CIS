@@ -293,6 +293,20 @@ class Tratador(BaseHTTPRequestHandler):
             _ULTIMO_PING = time.time(); _SAINDO = "saindo" in urlparse(self.path).query
             return self._json(dict(ok=True))
         try:
+            if rota.startswith("/api/marca/"):
+                # 40 MiB binários em base64 + margem para o envelope JSON.
+                limite = 56 * 1024 * 1024
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    self.close_connection = True
+                    return self._json({"erro": "tamanho da requisição inválido"}, 400)
+                if n < 0 or self.headers.get("Transfer-Encoding"):
+                    self.close_connection = True
+                    return self._json({"erro": "formato de requisição inválido"}, 400)
+                if n > limite:
+                    self.close_connection = True
+                    return self._json({"erro": "requisição de imagem muito grande"}, 413)
             dados = self._corpo()
             if rota == "/api/analisar":
                 return self._json(self.analisar(dados))
