@@ -132,6 +132,99 @@ class TestPersistencia(unittest.TestCase):
         self.assertEqual(target.read_bytes(), b"anterior")
 
 
+class TestImportacaoWeb(unittest.TestCase):
+    def setUp(self):
+        import time
+        self.env = api_isolada("_destino_publico", "_baixar_imagem_publica", time=time)
+
+    @staticmethod
+    def dns(*ips):
+        import socket
+        return [(socket.AF_INET6 if ":" in ip else socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 443)) for ip in ips]
+
+    def test_destinos_locais_reservados_e_mistos(self):
+        import socket
+        for ip in ("127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.1.1", "::1", "::ffff:127.0.0.1", "224.0.0.1", "100.64.0.1", "0.0.0.0", "64:ff9b::7f00:1"):
+            with self.subTest(ip=ip), patch.object(socket, "getaddrinfo", return_value=self.dns("8.8.8.8", ip)):
+                with self.assertRaises(ValueError):
+                    self.env["_destino_publico"]("https://example.com/x.png")
+
+    def test_esquemas_credenciais_e_portas(self):
+        import socket
+        for url in ("file:///etc/passwd", "ftp://example.com/x", "https://a:b@example.com", "https://example.com:8080/x", "https://example.com/\nfoo"):
+            with self.subTest(url=url), patch.object(socket, "getaddrinfo") as dns:
+                with self.assertRaises(ValueError):
+                    self.env["_destino_publico"](url)
+                dns.assert_not_called()
+
+    def test_download_publico_e_ip_fixado(self):
+        import socket
+        import http.client
+        import io
+        class Resposta(io.BytesIO):
+            status = 200
+            def getheader(self, k):
+                return {"Content-Type": "image/png", "Content-Length": "3"}.get(k)
+        conn = unittest.mock.MagicMock()
+        conn.getresponse.return_value = Resposta(b"abc")
+        with patch.object(socket, "getaddrinfo", return_value=self.dns("8.8.8.8")) as dns, patch.object(http.client, "HTTPSConnection", return_value=conn) as https, patch.object(socket, "create_connection") as criar:
+            self.assertEqual(self.env["_baixar_imagem_publica"]("https://example.com/a%20b.png?q=1"), b"abc")
+            conn._create_connection(("example.com", 443), 1)
+            criar.assert_called_once_with(("8.8.8.8", 443), 1, None)
+            https.assert_called_once()
+            self.assertEqual(https.call_args.args[:2], ("example.com", 443))
+            self.assertEqual(conn.request.call_args.args[:2], ("GET", "/a%20b.png?q=1"))
+            self.assertEqual(dns.call_count, 1)
+
+    def test_redirecionamento_para_rede_privada(self):
+        import socket
+        import http.client
+        conn = unittest.mock.MagicMock()
+        res = conn.getresponse.return_value
+        res.status = 302
+        res.getheader.return_value = "http://127.0.0.1/segredo"
+        with patch.object(socket, "getaddrinfo", side_effect=[self.dns("8.8.8.8"), self.dns("127.0.0.1")]), patch.object(http.client, "HTTPSConnection", return_value=conn), patch.object(http.client, "HTTPConnection") as http:
+            with self.assertRaises(ValueError):
+                self.env["_baixar_imagem_publica"]("https://example.com/a")
+            http.assert_not_called()
+            conn.close.assert_called_once()
+
+    def test_limite_e_tipo_de_resposta(self):
+        import socket
+        import http.client
+        import io
+        self.env["_LIMITE_ENVIO"] = 4
+        class Resposta(io.BytesIO):
+            status = 200
+            def __init__(self, dados, cab):
+                super().__init__(dados)
+                self.cab = cab
+            def getheader(self, k):
+                return self.cab.get(k)
+        for dados, cab in ((b"abcde", {}), (b"abc", {"Content-Length": "5"}), (b"abc", {"Content-Type": "text/html"}), (b"", {})):
+            with self.subTest(cab=cab), patch.object(socket, "getaddrinfo", return_value=self.dns("8.8.8.8")), patch.object(http.client, "HTTPSConnection") as https:
+                https.return_value.getresponse.return_value = Resposta(dados, cab)
+                with self.assertRaises(ValueError):
+                    self.env["_baixar_imagem_publica"]("https://example.com/x")
+                https.return_value.close.assert_called_once()
+
+
+class TestLimiteHTTP(unittest.TestCase):
+    def test_corpo_excessivo_e_invalido_sem_leitura(self):
+        tree = ast.parse((ROOT / "servidor.py").read_text(encoding="utf-8"))
+        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Tratador")
+        fn = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "_do_post")
+        from urllib.parse import urlparse
+        env = {"urlparse": urlparse}
+        exec(compile(ast.Module(body=[fn], type_ignores=[]), "servidor.py", "exec"), env)
+        for headers, status in (({"Content-Length": str(57*1024*1024)}, 413), ({"Content-Length": "-1"}, 400), ({"Content-Length": "xx"}, 400), ({"Transfer-Encoding": "chunked"}, 400)):
+            fake = SimpleNamespace(path="/api/marca/enviar", headers=headers, close_connection=False,
+                                   _corpo=unittest.mock.MagicMock(), _json=lambda obj, code: code)
+            self.assertEqual(env["_do_post"](fake), status)
+            self.assertTrue(fake.close_connection)
+            fake._corpo.assert_not_called()
+
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
