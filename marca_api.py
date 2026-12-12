@@ -114,6 +114,113 @@ def _decodificar_envio(valor):
     return bruto
 
 
+def _destino_publico(url):
+    """Resolve uma única vez por salto; somente destinos HTTP(S) públicos."""
+    import ipaddress
+    import socket
+    from urllib.parse import urlsplit
+    try:
+        u = urlsplit(url)
+        host = u.hostname
+        porta = u.port or (443 if u.scheme == "https" else 80)
+        if (u.scheme not in ("http", "https") or not host or u.username is not None
+                or u.password is not None or porta != (443 if u.scheme == "https" else 80)
+                or "%" in host or any(ord(ch) < 33 for ch in url)):
+            raise ValueError("link inválido ou porta não permitida")
+        host = host.encode("idna").decode("ascii")
+        respostas = socket.getaddrinfo(host, porta, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError, ValueError) as ex:
+        raise ValueError("endereço de imagem inválido ou indisponível") from ex
+    ips = []
+    for resposta in respostas:
+        ip = ipaddress.ip_address(resposta[4][0])
+        efetivo = ip.ipv4_mapped if ip.version == 6 and ip.ipv4_mapped else ip
+        if not efetivo.is_global or efetivo.is_multicast or efetivo.is_reserved:
+            raise ValueError("o endereço da imagem deve ser público")
+        if ip.version == 6 and (ip.sixtofour or ip.teredo or ip in ipaddress.ip_network("64:ff9b::/96") or ip in ipaddress.ip_network("64:ff9b:1::/48")):
+            raise ValueError("endereço de transição IPv6 não permitido")
+        ips.append(str(ip))
+    if not ips:
+        raise ValueError("endereço da imagem não encontrado")
+    return u, host, porta, tuple(dict.fromkeys(ips))
+
+
+def _baixar_imagem_publica(url):
+    """Download limitado, sem proxy, cookies ou credenciais, com TLS validado.
+    O socket conecta ao IP já validado: não há uma segunda resolução do host.
+    Cada redirecionamento passa novamente pela política de destino.
+    """
+    import http.client
+    import socket
+    import ssl
+    from urllib.parse import urljoin, quote
+    prazo = time.monotonic() + 30
+    atual = str(url)
+    for salto in range(6):
+        u, host, porta, ips = _destino_publico(atual)
+        restante = prazo - time.monotonic()
+        if restante <= 0:
+            raise TimeoutError("tempo limite de download")
+        conn = None
+        resposta = None
+        ultimo = None
+        alvo = quote(u.path or "/", safe="/%:@!def _estado(p, idx):'()*+,;=-._~")
+        if u.query:
+            alvo += "?" + quote(u.query, safe="/?%:@!def _estado(p, idx):'()*+,;=-._~")
+        for ip in ips:
+            restante = prazo - time.monotonic()
+            if restante <= 0:
+                raise TimeoutError("tempo limite de download")
+            cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+            conn = cls(host, porta, timeout=min(10, restante))
+            def conectar(endereco, timeout=None, source_address=None, *, _ip=ip):
+                return socket.create_connection((_ip, endereco[1]), timeout, source_address)
+            conn._create_connection = conectar
+            try:
+                conn.request("GET", alvo, headers={"User-Agent": "Mozilla/5.0 CIS", "Accept": "image/*, application/octet-stream", "Accept-Encoding": "identity"})
+                resposta = conn.getresponse()
+                break
+            except (OSError, http.client.HTTPException) as ex:
+                ultimo = ex
+                conn.close()
+        if resposta is None:
+            raise ValueError("não foi possível baixar a imagem") from ultimo
+        try:
+            if resposta.status in (301, 302, 303, 307, 308):
+                destino = resposta.getheader("Location")
+                if not destino or salto == 5:
+                    raise ValueError("redirecionamento de imagem inválido ou excessivo")
+                atual = urljoin(atual, destino)
+                continue
+            if resposta.status != 200:
+                raise ValueError("download da imagem retornou HTTP %d" % resposta.status)
+            tipo = (resposta.getheader("Content-Type") or "").split(";")[0].strip().lower()
+            if tipo and not (tipo.startswith("image/") or tipo == "application/octet-stream"):
+                raise ValueError("o link não retornou uma imagem")
+            tamanho = resposta.getheader("Content-Length")
+            if tamanho is not None:
+                n = int(tamanho)
+                if n < 0 or n > _LIMITE_ENVIO:
+                    raise ValueError("imagem maior que 40 MB ou tamanho inválido")
+            bruto = bytearray()
+            while True:
+                if time.monotonic() >= prazo:
+                    raise TimeoutError("tempo limite de download")
+                bloco = resposta.read1(min(65536, _LIMITE_ENVIO + 1 - len(bruto)))
+                if not bloco:
+                    break
+                bruto.extend(bloco)
+                if len(bruto) > _LIMITE_ENVIO:
+                    raise ValueError("imagem maior que 40 MB")
+            if not bruto:
+                raise ValueError("imagem vazia")
+            return bytes(bruto)
+        finally:
+            resposta.close()
+            conn.close()
+    raise ValueError("redirecionamentos demais")
+
+
 def _estado(p, idx):
     a = os.path.join(p, "%02d.json" % int(idx))
     if not os.path.isfile(a):
@@ -201,14 +308,8 @@ def tratar(rota, d):
         import imagem_robusta as IR
         if d.get("url"):
             # imagem arrastada de uma página da internet: o servidor baixa (só http/https, até 40 MB)
-            from urllib.request import Request, urlopen
             u = str(d["url"])
-            if not re.match(r"^https?://", u):
-                raise ValueError("link de imagem inválido")
-            with urlopen(Request(u, headers={"User-Agent": "Mozilla/5.0 CIS"}), timeout=25) as r:
-                bruto = r.read(_LIMITE_ENVIO + 1)
-            if len(bruto) > _LIMITE_ENVIO:
-                raise ValueError("imagem maior que 40 MB")
+            bruto = _baixar_imagem_publica(u)
             nome = os.path.basename(u.split("?")[0])[:80] or "imagem_da_web"
         else:
             bruto = _decodificar_envio(d.get("imagem"))
