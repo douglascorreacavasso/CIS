@@ -560,7 +560,7 @@ addEventListener('keyup', e => { if (e.key === ' ' && S.comparar) { S.comparar =
     const pal = box.querySelector('[data-pp=palavra]'); if (pal) pal.oninput = () => { const t = PP.texto || (PP.texto = novoTexto()); t.str = pal.value; desenhar(); };
     const tam = box.querySelector('[data-pp=tam]'); if (tam) tam.oninput = () => { const t = PP.texto || (PP.texto = novoTexto()); t.px = +tam.value; desenhar(); };
   }
-  const NOME_VAR = {lados: 'reconstruir pelos lados (continua o padrão)', lados_liso: 'ligar as cores dos lados', entorno: 'preencher pelo entorno'};
+  const NOME_VAR = {lados: 'reconstruir pelos lados (continua o padrão)', lados_liso: 'ligar as cores dos lados', entorno: 'preencher pelo entorno', plano: 'reconstruir iluminação em superfície lisa'};
   const novoTexto = () => { const r = PP.rect || [0, 0, f_().w, f_().h]; return {str: '', px: Math.max(8, r[3] * 0.35), x: r[0] + r[2] * 0.3, y: r[1] + r[3] * 0.7}; };
   async function iniciar() { const f = f_(); if (!f || f.limpa || f.carimbo) { box.hidden = true; PP.passo = -1; etapa(null); return; }
     PP.rect = null; PP.texto = null; PP.temLetras = null; PP.ultimaVar = null; PP.bib = []; PP.reforco = false; ir(0); ET.voltas = 0; etapa('identifique');
@@ -603,8 +603,9 @@ addEventListener('keyup', e => { if (e.key === ' ' && S.comparar) { S.comparar =
   async function recarregar(f) { f.limpa = f.limpa.split('?')[0] + '?t=' + Date.now(); f.imgLimpa = await carregarImg(f.limpa); desenhar(); }
   async function tentar(variante) { const f = f_(); if (!f.marcas || !temTinta(f.marcas)) return aviso('Passe a caneta verde onde ficou diferente.', true);
     etapa('removendo'); carga(true); try { const j = await api('retocar', {idx: f.idx, marcas: marcasJuntas(f).toDataURL('image/png'), proteger: f.prot.toDataURL('image/png'), variante});
+      PP.ordem = j.ordem; PP.tentadas = variante === 'auto' ? [j.variante] : (PP.tentadas || []).concat(j.variante);
       if(j.aceito === false){ PP.ultimaVar = null; etapa('pincel'); aviso('Esta ferramenta não alterou a região. O resultado anterior foi mantido.'); return; }
-      PP.ultimaVar = j.variante; PP.ordem = j.ordem; PP.tentadas = variante === 'auto' ? [j.variante] : (PP.tentadas || []).concat(j.variante);
+      PP.ultimaVar = j.variante;
       f.limpa = j.resultado; f.imgLimpa = await carregarImg(j.resultado); S.ver = 'depois'; marcarVer(); mostrar(); desenhar(); ET.voltas++; etapa('avalie'); } finally { carga(false); } }
   const temTinta = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 20) return true; return false; };
   async function todas(f0) { let id = f0.bibId; if (!id) { const g = await api('biblioteca_guardar', {idx: f0.idx}); id = g.id; }
