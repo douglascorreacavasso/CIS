@@ -19,6 +19,45 @@ import numpy as np
 
 ASSINATURAS = [b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n", b"GIF8", b"RIFF", b"BM", b"II*\x00", b"MM\x00*", b"\x00\x00\x01\x00"]
 LIMITE_LADO = 12000
+# Orçamento de pixels decodificados, distinto do limite de tamanho em bytes.
+LIMITE_PIXELS = 36_000_000
+
+
+def _validar_dimensoes(w, h, limite_pixels=LIMITE_PIXELS):
+    if w <= 0 or h <= 0:
+        raise ValueError("dimensões de imagem inválidas")
+    if w * h > limite_pixels:
+        raise ValueError("imagem excede o limite de %d megapixels; reduza uma cópia antes de importar" % (limite_pixels // 1_000_000))
+
+
+def verificar_cabecalho(b, limite_pixels=LIMITE_PIXELS, exigir=False):
+    """Inspeciona dimensões sem carregar pixels; preserva formatos legados quando
+    exigir=False. Retorna (largura, altura) ou None se o cabeçalho for ilegível.
+    """
+    import struct
+    import warnings
+    if b.startswith(b"\x89PNG\r\n\x1a\n") and len(b) >= 24 and b[12:16] == b"IHDR":
+        w, h = struct.unpack(">II", b[16:24])
+        _validar_dimensoes(w, h, limite_pixels)
+        return w, h
+    try:
+        from PIL import Image
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(b)) as im:
+                w, h = im.size
+    except ImportError:
+        if exigir:
+            raise ValueError("não foi possível validar o cabeçalho da imagem")
+        return None
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as ex:
+        raise ValueError("imagem excede o limite seguro de dimensões") from ex
+    except (OSError, ValueError, SyntaxError):
+        if exigir:
+            raise ValueError("cabeçalho da imagem inválido ou não reconhecido")
+        return None
+    _validar_dimensoes(w, h, limite_pixels)
+    return w, h
 
 
 def _normalizar(im):
@@ -225,6 +264,12 @@ def ler(b, nome=""):
         raise ValueError("SVG é desenho vetorial, não foto: abra no navegador e salve como PNG (ou use Ctrl+V de um print)")
     if head.startswith(b"<!doctype html") or head.startswith(b"<html"):
         raise ValueError("isto é uma página da internet (HTML), não uma imagem: abra a imagem sozinha e salve de novo")
+    # Validação antes da primeira tentativa de decodificação. Examinar também
+    # o candidato que o reparador de prefixo poderá entregar ao OpenCV.
+    verificar_cabecalho(b)
+    limpo = _cortar_lixo(b)
+    if limpo:
+        verificar_cabecalho(limpo)
     avisos_dec = {"t": ""}
 
     def _cv_primeiro():
@@ -235,7 +280,6 @@ def ler(b, nome=""):
     png_ok = _consertar_png(b)
     if png_ok and png_ok != b:
         tent += [("PNG consertado (CRC/fim)", lambda: _por_cv(png_ok)), ("PNG consertado + pillow", lambda: _por_pil(png_ok))]
-    limpo = _cortar_lixo(b)
     if limpo:
         tent += [("sem lixo no começo", lambda: _por_cv(limpo)), ("sem lixo no começo + pillow", lambda: _por_pil(limpo))]
     if b[:3] == b"\xff\xd8\xff" and not b.rstrip(b"\x00").endswith(b"\xff\xd9"):
@@ -252,6 +296,7 @@ def ler(b, nome=""):
             break
     if im is None:
         raise ValueError("não consegui ler essa imagem (formato desconhecido ou arquivo muito estragado)")
+    _validar_dimensoes(im.shape[1], im.shape[0])
     im = _normalizar(im)
     H, W = im.shape[:2]
     if max(H, W) > LIMITE_LADO:
