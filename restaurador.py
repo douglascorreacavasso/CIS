@@ -286,7 +286,10 @@ def _varias_fotos(img, M, ctx):
         if jan.shape[0] < alvo.shape[0] or jan.shape[1] < alvo.shape[1]:
             continue
         R = cv2.matchTemplate(jan, alvo, cv2.TM_CCORR_NORMED, mask=np.repeat(anel[..., None], 3, 2).astype(np.float32))
-        R = np.nan_to_num(R)
+        # NaN e infinito não representam alinhamento válido.
+        R = np.where(np.isfinite(R), R, -np.inf).astype(np.float32)
+        if not np.isfinite(R).any():
+            continue
         _, v, _, q = cv2.minMaxLoc(R)
         sy, sx = oy0 + q[1], ox0 + q[0]
         cand = o[sy:sy + (y1 - y0), sx:sx + (x1 - x0)].astype(np.float32)
@@ -297,14 +300,21 @@ def _varias_fotos(img, M, ctx):
         if not np.isfinite(c) or c < 0.92:
             continue                      # outro cenário: não serve
         # onde a outra foto também tem marca não pode usar: ela tem a mesma marca no mesmo lugar? confere pelo resíduo
-        dif = np.abs(cand - alvo).mean(2)
-        limpo = dif > np.percentile(dif[anel], 90) * 0.5
+        cor = np.median(a1 - a2, axis=0)
+        corrigido = np.clip(cand + cor, 0, 255)
+        dif = np.abs(corrigido - alvo).mean(2)
+        erro_anel = float(np.percentile(dif[anel], 90))
+        # Correlação alta sozinha não prova correspondência: exigir também
+        # erro fotométrico baixo no entorno, depois de compensar a iluminação.
+        if erro_anel > 12.0:
+            continue
+        # A mesma imagem contaminada com brilho diferente não é referência limpa.
+        limpo = dif > max(2.0, erro_anel * 2.0)
         pega = falta & ~usou & limpo
         if not pega.any():
             continue
-        cor = (a1 - a2).mean(0)
         reg = res[y0:y1, x0:x1]
-        reg[pega] = cand[pega] + cor
+        reg[pega] = corrigido[pega]
         usou |= pega
     if not usou.any():
         return None
