@@ -85,8 +85,65 @@ def executar():
     return rows
 
 
+def avaliar_seletor(rows):
+    """Comparação exclusivamente offline: o original nunca entra no seletor."""
+    resumo = []
+    for caso in sorted({r["caso"] for r in rows}):
+        cand = [r for r in rows if r["caso"] == caso and r["estado"] == "avaliado"]
+        escolhidos = [r for r in cand if r["escolhido"]]
+        if not cand or len(escolhidos) != 1:
+            resumo.append(dict(caso=caso, estado="indisponivel"))
+            continue
+        melhor = min(cand, key=lambda r:r["mae"])
+        e = escolhidos[0]
+        resumo.append(dict(caso=caso, estado="avaliado", escolhido=e["motor"],
+                           melhor_mae=melhor["motor"], mae_escolhido=e["mae"], mae_minimo=melhor["mae"],
+                           diferenca_mae=round(e["mae"]-melhor["mae"],3),
+                           empate_ou_melhor=e["mae"]==melhor["mae"]))
+    return resumo
+
+
+def avaliar_referencia():
+    rng = np.random.default_rng(20261213)
+    ref = rng.integers(30,190,(80,120,3),dtype=np.uint8)
+    m = np.zeros((80,120),np.uint8)
+    m[32:42,52:60] = 255
+    prot = np.zeros_like(m)
+    prot[29:45,51:53] = 255
+    im = ref.copy()
+    im[m>0] = 220
+    alternativas = {
+        "limpa_deslocada": (cv2.warpAffine(ref,np.float32([[1,0,3],[0,1,-2]]),(120,80),borderMode=cv2.BORDER_REFLECT).astype(np.int16)+10).astype(np.uint8),
+        "mesmo_defeito": (im.astype(np.int16)+10).astype(np.uint8),
+        "outra_cena": rng.integers(30,190,im.shape,dtype=np.uint8),
+    }
+    # Sem proteção interna na referência, para avaliar alinhamento/fotometria isolados.
+    resultados = []
+    for nome, alternativa in alternativas.items():
+        before = im.copy()
+        with patch.object(RS,"seletor",return_value=SimpleNamespace(treinado=False)), patch.object(RS,"receita_para",return_value=None), patch.object(RS,"rostos",return_value=[]):
+            with redirect_stdout(sys.stderr):
+                j, rel, cand = RS.restaurar(im,m,motores=["varias_fotos"],outras=[alternativa])
+        assert np.array_equal(before,im)
+        esperado = nome == "limpa_deslocada"
+        assert ("varias_fotos" in cand) == esperado, nome
+        if esperado:
+            roi = m>0
+            assert np.array_equal(j[roi],ref[roi])
+            assert np.all(cand["varias_fotos"][1][roi]==RS.RECUP)
+            resultados.append(dict(caso=nome, estado="avaliado", **metricas(ref,j,roi)))
+        else:
+            assert np.array_equal(j,im)
+            resultados.append(dict(caso=nome, estado="recusada"))
+    return resultados
+
+
 if __name__ == "__main__":
     rows = executar()
     summary = {k: sum(r["motor"]==k and r["estado"]=="avaliado" for r in rows) for k in RS.MOTORES}
     print("COBERTURA", json.dumps(summary), file=sys.stderr)
-    print(json.dumps(dict(resultados=rows, cobertura=summary), indent=2))
+    seletor = avaliar_seletor(rows)
+    referencias = avaliar_referencia()
+    print("SELETOR", json.dumps(seletor), file=sys.stderr)
+    print("REFERENCIAS", json.dumps(referencias), file=sys.stderr)
+    print(json.dumps(dict(resultados=rows, cobertura=summary, seletor=seletor, referencias=referencias), indent=2))
