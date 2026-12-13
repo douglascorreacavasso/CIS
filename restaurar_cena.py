@@ -73,7 +73,20 @@ def _saidas(B, ang, L):
     return ys, xs, res
 
 
-def preencher_direcional(img, B, angulos_cena=(), L=40, translada=None):
+def _direcao_reserva(sel, melhor_c, melhor_v, melhor_a, por_ang, melhor_reserva=False):
+    """Escolhe alternativas para pixels não alcançados pela direção principal."""
+    faltam = sel & ~np.isfinite(melhor_c)
+    for a, custo, v in por_ang:
+        if melhor_reserva:
+            m = faltam & np.isfinite(custo) & (custo < melhor_c)
+        else:
+            m = faltam & ~np.isfinite(melhor_c) & np.isfinite(custo)
+        melhor_c[m] = custo[m]
+        melhor_v[m] = v[m]
+        melhor_a[m] = a
+
+
+def preencher_direcional(img, B, angulos_cena=(), L=40, translada=None, melhor_reserva=False):
     """Preenche o buraco B ligando os dois lados pela melhor direção (sem borrão). Devolve (imagem, mapa de ângulo)."""
     if not B.any():
         return img.copy(), None
@@ -151,9 +164,7 @@ def preencher_direcional(img, B, angulos_cena=(), L=40, translada=None):
         m = sel & np.isfinite(custo)
         melhor_c[m] = custo[m]; melhor_v[m] = v[m]; melhor_a[m] = a
         # o que essa direção não alcança: a melhor das outras
-        for a2, custo2, v2 in por_ang:
-            m2 = sel & ~np.isfinite(melhor_c) & np.isfinite(custo2)
-            melhor_c[m2] = custo2[m2]; melhor_v[m2] = v2[m2]; melhor_a[m2] = a2
+        _direcao_reserva(sel, melhor_c, melhor_v, melhor_a, por_ang, melhor_reserva)
     out = J.copy()
     feito = np.isfinite(melhor_c)
     out[ys[feito], xs[feito]] = melhor_v[feito]
