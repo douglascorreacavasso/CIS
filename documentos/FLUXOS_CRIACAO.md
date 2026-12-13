@@ -16,7 +16,8 @@ Abra o CIS local pelo inicializador existente. A central de projetos oferece tr�
 2. O CIS preserva arquivos importados em site_original, captura a página, mede elementos reais e reconstrói uma versão editável.
 3. Na tela única, alterne **Editar / Site**. Selecione elementos, altere textos, cores, links e efeitos; Atualizar aplica as alterações.
 4. A aba Código permite editar o HTML/CSS/JS da versão reconstruída; use Aplicar para prévia e Gravar no site para persistir. Atualizar pode substituir código manual (há cópia index_editado.html).
-5. Salve e exporte o resultado. A importação não altera o site original nem publica mudanças na hospedagem. A reconstrução não preserva necessariamente scripts, rotas, autenticação ou serviços de backend; não é um editor integral do código-fonte original. Use Edge/Chrome/Chromium ou Node + Playwright com navegador instalado.
+5. Para editar sem reconstruir, clique em **Arquivos** na barra do modo Por site. Escolha um HTML, CSS ou JS, edite, salve e exporte o ZIP da cópia. Os recursos e as demais páginas importadas são mantidos em site_editavel; site_original permanece intacto. A prévia é estática e isolada (sem executar scripts ou formulários). Arquivos de texto UTF-8 de até 2 MiB são editáveis; os demais recursos continuam no ZIP. Teste os scripts do site exportado separadamente.
+6. Salve e exporte o resultado pelo caminho correspondente. A importação não altera o site original nem publica mudanças na hospedagem. A reconstrução não preserva necessariamente scripts, rotas, autenticação ou serviços de backend; o botão Arquivos é o editor separado do código-fonte estático importado. Use Edge/Chrome/Chromium ou Node + Playwright com navegador instalado.
 
 ## 3. Criar do zero
 1. Selecione **Novo projeto — Do zero**.

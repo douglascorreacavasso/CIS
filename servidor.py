@@ -75,7 +75,7 @@ class Tratador(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(corpo)
 
-    def _arquivo(self, p, baixar=None):
+    def _arquivo(self, p, baixar=None, previa_isolada=False):
         if not p or not os.path.isfile(p):
             return self._json({"erro": "não encontrado"}, 404)
         with open(p, "rb") as fh:
@@ -87,6 +87,9 @@ class Tratador(BaseHTTPRequestHandler):
         self.send_header("Content-Type", tipo)
         self.send_header("Content-Length", str(len(dados)))
         self.send_header("Cache-Control", "no-store")
+        if previa_isolada:
+            self.send_header("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'self' 'unsafe-inline' data:; img-src 'self' data:; font-src 'self' data:; media-src 'self' data:; script-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
         if baixar:
             self.send_header("Content-Disposition", 'attachment; filename="%s"' % baixar)
         self.end_headers()
@@ -111,6 +114,22 @@ class Tratador(BaseHTTPRequestHandler):
             return self._arquivo(caminho_seguro(RAIZ, rota[8:]))
         if rota.startswith("/saidas/"):
             return self._arquivo(caminho_seguro(SAIDAS, rota[8:]))
+        if rota == "/api/site_fonte_zip" or rota.startswith("/api/site_fonte_preview/"):
+            import site_fonte as SF
+            try:
+                if rota == "/api/site_fonte_zip":
+                    dados = SF.exportar(SAIDAS, q.get("id", [""])[0])
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/zip")
+                    self.send_header("Content-Disposition", 'attachment; filename="CIS-site-editado.zip"')
+                    self.send_header("Content-Length", str(len(dados)))
+                    self.end_headers()
+                    self.wfile.write(dados)
+                    return
+                idt, rel = rota[len("/api/site_fonte_preview/"):].split("/", 1)
+                return self._arquivo(str(SF.arquivo(SAIDAS, idt, rel)), previa_isolada=True)
+            except (ValueError, OSError) as ex:
+                return self._json({"erro": str(ex)}, 400)
         if rota == "/api/v3_campos":
             import esfera_v3 as E3
             return self._json(dict(campos=E3.CAMPOS, padrao=E3.PADRAO))
@@ -309,6 +328,9 @@ class Tratador(BaseHTTPRequestHandler):
                     self.close_connection = True
                     return self._json({"erro": "requisição de imagem muito grande"}, 413)
             dados = self._corpo()
+            if rota == "/api/site_fonte":
+                import site_fonte as SF
+                return self._json(SF.tratar(SAIDAS, dados))
             if rota == "/api/analisar":
                 return self._json(self.analisar(dados))
             if rota == "/api/rascunho":

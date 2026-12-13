@@ -88,7 +88,7 @@ function limparTela(){ if (window.CIS_resetEntrada) window.CIS_resetEntrada(); w
   $('#site').removeAttribute('srcdoc'); $('#site').src = 'about:blank'; $('#vazio-site').style.display = ''; $('#vazio-site').textContent = 'Página nova: jogue a imagem desta página (arraste para a esquerda ou "Escolher imagem") e clique em "Analisar imagem".';
   ['#btn-regerar', '#btn-aba', '#btn-zip', '#btn-pasta', '#btn-marcar', '#btn-exp-marcas'].forEach(s => $(s).disabled = true); $('#btn-analisar').disabled = true;
   $('#aba-elementos').innerHTML = '<p style="color:var(--fraco)">Página nova, ainda sem imagem.</p>'; $('#info-site').textContent = ''; $('#info-img').textContent = ''; $('#selo-site').hidden = true;
-  const pr = $('#props'); if (pr) pr.hidden = true; if (window.desenhar) window.desenhar(); camadas(); links(); }
+  const pr = $('#props'); if (pr) pr.hidden = true; if (window.desenhar) window.desenhar(); camadas(); links(); carregarCodigo(); }
 window.CIS_vincularRascunho = id => { const P = proj(), p = P.paginas[P.aberta]; if (p && !p.id) { p.id = id; salvarProjeto(); desenharPaginas(); } };
 const nova = (modo) => { const P = proj(); modo = typeof modo === 'string' ? modo : ((P.paginas[P.aberta] || {}).modo || 'imagem');
   P.paginas.push({id: null, nome: `Página ${P.paginas.length + 1}`, modo}); const r = irPagina(P.paginas.length - 1);

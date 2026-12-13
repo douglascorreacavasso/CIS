@@ -123,12 +123,25 @@ class FluxosSite(unittest.TestCase):
     def test_site_existente(self):
         html = b'<!doctype html><html><head><title>CIS fixture</title></head><body><h1>Teste local</h1><button>Editar</button></body></html>'
         j = self.post("/api/importar_site", {"nome": "fixture", "arquivos": [
-            {"caminho": "index.html", "dados": data_uri(html, "text/html")}],
+            {"caminho": "index.html", "dados": data_uri(html, "text/html")},
+            {"caminho": "assets/app.js", "dados": data_uri(b"console.log(123);", "text/javascript")}],
             "opcoes": {"usar_visao": False, "variantes": False}})
         self.assertGreater(j["importado"]["itens"], 0)
         idt = self.conferir_site(j)
         self.assertEqual(html, self.get("/saidas/" + idt + "/site_original/index.html"))
         self.editar_codigo(idt)
+        dados = {"id": idt, "acao": "abrir"}
+        fonte = self.post("/api/site_fonte", dados)
+        self.assertIn("assets/app.js", fonte["arquivos"])
+        original = self.post("/api/site_fonte", dict(dados, acao="ler", arquivo="index.html"))
+        self.assertEqual(html.decode(), original["texto"])
+        novo = original["texto"].replace("Teste local", "Editado no código original")
+        self.assertTrue(self.post("/api/site_fonte", dict(dados, acao="salvar", arquivo="index.html", texto=novo))["ok"])
+        self.assertEqual(html, self.get("/saidas/" + idt + "/site_original/index.html"))
+        self.assertEqual(novo.encode(), self.get("/api/site_fonte_preview/" + idt + "/index.html"))
+        with zipfile.ZipFile(io.BytesIO(self.get("/api/site_fonte_zip?id=" + idt))) as z:
+            self.assertEqual(novo.encode(), z.read("index.html"))
+            self.assertEqual(b"console.log(123);", z.read("assets/app.js"))
 
     def test_do_zero(self):
         body = {"nome": "pagina_do_zero.png", "imagem": self.imagem(True),

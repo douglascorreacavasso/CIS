@@ -71,7 +71,7 @@ def achar_entrada(raiz):
 def _com_medidor(entrada):
     """Cópia do html com o medidor no fim (na mesma pasta, para os caminhos relativos funcionarem)."""
     txt = open(entrada, encoding="utf-8", errors="replace").read()
-    txt = re.sub(r"</body\s*>", MEDIR + "</body>", txt, count=1, flags=re.I) if re.search(r"</body\s*>", txt, re.I) else txt + MEDIR
+    txt = re.sub(r"</body\s*>", lambda _: MEDIR + "</body>", txt, count=1, flags=re.I) if re.search(r"</body\s*>", txt, re.I) else txt + MEDIR
     cop = os.path.join(os.path.dirname(entrada), "__cis_medir.html")
     with open(cop, "w", encoding="utf-8") as fh:
         fh.write(txt)
@@ -104,16 +104,16 @@ def medir_e_fotografar(entrada, png):
             subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + perfil, "--window-size=%d,%d" % (LARG, H)] + extra + [
                             "--virtual-time-budget=8000", "--screenshot=" + png, _uri(entrada)], capture_output=True, timeout=90)
             med["H_foto"] = H
-            if os.path.exists(png) and med.get("itens") is not None:
+            if m and os.path.exists(png) and med.get("itens") is not None:
                 return med, png
           except Exception:
             pass                      # (12/11) navegador travou (Mac/Linux sem sandbox, perfil preso): tenta o Playwright
         js = os.path.join(perfil, "medir.js")
         with open(js, "w", encoding="utf-8") as fh:
             fh.write("""const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:900}});
-await p.goto(%s);await p.waitForFunction(()=>document.getElementById('cis-medidas'),null,{timeout:20000}).catch(()=>{});const t=await p.evaluate(()=>{const e=document.getElementById('cis-medidas');return e?e.textContent:null});
-const m=t?JSON.parse(t):{H:900,itens:[]};const H=Math.min(%d,Math.max(600,m.H||900));m.H_foto=H;await p.setViewportSize({width:%d,height:H});await p.waitForTimeout(500);
-await p.screenshot({path:%s});console.log(JSON.stringify(m));await b.close();})();""" % (LARG, json.dumps(_uri(cop)), ALT_MAX, LARG, json.dumps(png)))
+await p.goto(%s);await p.waitForFunction(()=>document.getElementById('cis-medidas'),null,{timeout:20000});const t=await p.evaluate(()=>{const e=document.getElementById('cis-medidas');return e?e.textContent:null});
+const m=t?JSON.parse(t):{H:900,itens:[]};const H=Math.min(%d,Math.max(600,m.H||900));m.H_foto=H;await p.setViewportSize({width:%d,height:H});await p.goto(%s);await p.waitForTimeout(500);
+await p.screenshot({path:%s});console.log(JSON.stringify(m));await b.close();})();""" % (LARG, json.dumps(_uri(cop)), ALT_MAX, LARG, json.dumps(_uri(entrada)), json.dumps(png)))
         env = os.environ.copy()
         local_modules = os.path.join(os.path.dirname(os.path.abspath(__file__)), "node_modules")
         env["NODE_PATH"] = os.pathsep.join(filter(None, [local_modules, env.get("NODE_PATH")]))

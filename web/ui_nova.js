@@ -251,6 +251,8 @@ const bRegerar = mk('', 'regerar', 'Atualizar', 'Atualiza o site com os seus aju
 const bDesf = mk('ico', 'desfazer', '', 'Desfazer (Ctrl+Z)');
 const bSalvar = mk('', 'salvar', 'Salvar', 'Salvar projeto (atualiza o mesmo arquivo; o automático continua)');
 const bExport = mk('', 'exportar', 'Exportar', 'Exportar o site (todas as páginas)');
+const bFonte = mk('', 'codigo', 'Arquivos', 'Editar HTML, CSS e JS do site original em uma cópia separada');
+bFonte.id = 'bp-fonte'; bFonte.hidden = true; bFonte.onclick = () => { if (window.atual) window.CIS_abrirFonte(window.atual.id); else aviso('Importe um site primeiro.', true); };
 const resp = document.createElement('div'); resp.id = 'bp-resp';
 resp.innerHTML = [['', 'desktop', 'computador'], ['1024x768', 'tablet', 'tablet'], ['390x844', 'celular', 'celular em pé'], ['844x390', 'deitado', 'celular deitado']]
   .map(([v, ic, t]) => `<button data-r="${v}" title="${t}">${IC[ic]}</button>`).join('');
@@ -260,7 +262,7 @@ const sp = () => { const d = document.createElement('span'); d.className = 'div'
 const esp = document.createElement('span'); esp.className = 'esp';
 bp.append(bInicio, bProj, sp(), abas, bNovaPg, sp(), modo, ver, esp, bEntrada, bAnalisar, bRegerar, bDesf, sp(), bSalvar);
 const chipSalvo = $('#chip-salvo'); if (chipSalvo) bp.appendChild(chipSalvo);
-bp.append(bExport, sp(), resp);
+bp.append(bExport, bFonte, sp(), resp);
 [bInicio, bEntrada].forEach(b => b.classList.add('so-ic')); [bRegerar, bSalvar, bExport].forEach(b => b.classList.add('so-ic3'));
 // o zoom da imagem vira uma peça do grupo Seleção e navegação
 { zoomBox.className = 'bt-zoom'; zoomBox.title = 'zoom da imagem (Ctrl + rodinha; Ctrl+0 cabe na tela)'; const z = s => $(`[data-zoom="${s}"]`); const l = document.createElement('div'); l.className = 'zl';
@@ -357,7 +359,7 @@ function aplicarModo(){ const p = pagAtual(), m = modoDe(p), un = m !== 'imagem'
   $$('#bp-modo button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   // o botão de "entrada" segue o modo: imagem / pasta do site / retângulo em branco
   bEntrada.innerHTML = IC[m === 'site' ? 'pasta' : m === 'zero' ? 'zero' : 'imagem'] + `<span>${m === 'site' ? 'Importar site' : m === 'zero' ? 'Em branco' : 'Importar imagem'}</span>`;
-  bAnalisar.hidden = m === 'zero';
+  bAnalisar.hidden = m === 'zero'; bFonte.hidden = m !== 'site'; bFonte.disabled = !p || !p.id;
   bAnalisar.title = 'Detectar elementos da imagem e gerar o site';
   bRegerar.title = 'Aplicar ajustes e gerar HTML, CSS e JavaScript';
   bEntrada.title = m === 'site' ? 'Importar a pasta do site desta página' : m === 'zero' ? 'Trocar o retângulo em branco desta página (tamanho e cor)' : 'Escolher a imagem desta página';

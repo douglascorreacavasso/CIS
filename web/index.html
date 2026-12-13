@@ -641,6 +641,8 @@ async function lerArquivo(f){
     await new Promise((resolve, reject) => { const im = new Image(); im.onload = resolve; im.onerror = () => reject(new Error('Imagem inválida.')); im.src = dados; });
     if (seq !== _entradaSeq) return null;
     nomeImagem = f.name || 'imagem.png'; imagemDataURL = dados; mostrarOriginal(dados);
+    $('#site').removeAttribute('srcdoc'); $('#site').src = 'about:blank'; $('#vazio-site').style.display = ''; $('#selo-site').hidden = true;
+    ['#btn-regerar','#btn-aba','#btn-zip','#btn-pasta','#btn-marcar','#btn-exp-marcas'].forEach(s => $(s).disabled = true);
     $('#btn-analisar').disabled = false; $('#btn-analisar').classList.add('prim'); $('#btn-analisar').classList.remove('apagado');
     $('#btn-regerar').classList.remove('prim'); atual = null; desenhar();
     return await criarRascunho();
@@ -649,9 +651,9 @@ async function lerArquivo(f){
 // (13/11, Douglas) imagem importada = já dá para MARCAR à mão (sem ser obrigado a Analisar). A página vira um rascunho
 // (pasta + imagem + lista vazia); o Analisar depois usa a mesma página e só COMPLETA: o que você marcou fica como está.
 let _rascunho = null;
-function criarRascunho(){ const dados = imagemDataURL, nome = nomeImagem;
+function criarRascunho(){ const dados = imagemDataURL, nome = nomeImagem, seq = _entradaSeq;
   _rascunho = fetch('/api/rascunho', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({nome, imagem: dados})})
-    .then(r => r.json()).then(j => { if (j.erro) throw new Error(j.erro); if (imagemDataURL !== dados) return null; if (atual) return atual;
+    .then(r => r.json()).then(j => { if (j.erro) throw new Error(j.erro); if (imagemDataURL !== dados || seq !== _entradaSeq) return null; if (atual) return atual;
       atual = {id: j.id, pasta: j.pasta, url: 'about:blank', analise: j.analise, rascunho: true, entrada_nome: nome, geracao: {tamanho_kb: '—'}};
       try { localStorage.setItem('cis_ultimo_trabalho', j.id); } catch (e) {}
       if (window.CIS_vincularRascunho) window.CIS_vincularRascunho(j.id); listarTrabalhos(); tabela(); desenhar(); return atual; })
@@ -685,12 +687,13 @@ async function listarTrabalhos(){ try { const j = await (await fetch('/api/histo
     .map(t => `<option value="${t.id}">${t.id === ult ? '⭐ ' : ''}${t.quando} · ${t.id.replace(/^\d{8}_\d{6}_/, '').slice(0, 40)}</option>`).join(''); } catch (e) {} }
 listarTrabalhos();
 async function abrirTrabalho(id){
+  ++_entradaSeq; _rascunho = null;
   const j = await (await fetch('/api/trabalho?id=' + encodeURIComponent(id))).json(); if (j.erro) return aviso(j.erro, true);
   const b = await (await fetch(j.entrada)).blob(); imagemDataURL = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
   nomeImagem = j.entrada.split('/').pop(); mostrarOriginal(imagemDataURL); $('#btn-analisar').disabled = false;
   aplicarOpcoesSalvas(j.opcoes);
   if (j.opcoes && j.opcoes.raios) try { localStorage.setItem('cis_raios_v1', JSON.stringify(j.opcoes.raios)); } catch (e) {}
-  receber({id: j.id, url: j.tem_site ? j.url : 'about:blank', pasta: j.pasta, analise: j.analise, geracao: {tamanho_kb: '—'}});
+  receber({id: j.id, url: j.tem_site ? j.url : 'about:blank', pasta: j.pasta, analise: j.analise, rascunho: !j.tem_site, entrada_nome: nomeImagem, geracao: {tamanho_kb: '—'}});
   try { localStorage.setItem('cis_ultimo_trabalho', j.id); } catch (e) {}
   aviso(`Trabalho aberto: ${j.analise.elementos.length} marcações/itens. Continue de onde parou.`); }
 $('#o-realce').addEventListener('change', () => { $('#rl-manual').hidden = $('#o-realce').value !== 'manual'; });
@@ -860,7 +863,7 @@ function receber(j){
   if (j.aprendidos) aviso(`Aprendi com ${j.aprendidos} correção(ões) suas. Na próxima análise de imagens parecidas eu já uso isso.`);
   $('#btn-analisar').classList.remove('prim'); $('#btn-analisar').classList.add('apagado');
   ['#btn-regerar','#btn-aba','#btn-zip','#btn-pasta','#btn-marcar','#btn-exp-marcas'].forEach(s => $(s).disabled = !j.url || j.url === 'about:blank'); if (window.autoSalvar) { window.autoSalvar(); listarTrabalhos(); } MARCAS = []; if (typeof desenharMarcas === 'function') desenharMarcas();
-  $('#site').removeAttribute('srcdoc'); $('#site').src = j.url === 'about:blank' ? j.url : j.url + (j.url.includes('?') ? '' : '?v=' + Date.now()); $('#vazio-site').style.display = 'none'; if ($('#o-cel').value) verEm();
+  $('#site').removeAttribute('srcdoc'); $('#site').src = j.url === 'about:blank' ? j.url : j.url + (j.url.includes('?') ? '' : '?v=' + Date.now()); $('#vazio-site').style.display = j.url === 'about:blank' ? '' : 'none'; if (j.url === 'about:blank') $('#vazio-site').textContent = 'Rascunho salvo. Clique em Analisar para gerar o site.'; if ($('#o-cel').value) verEm();
   $('#info-site').textContent = `${j.geracao.tamanho_kb} KB · saidas\\${j.id}`; $('#info-site').title = j.pasta + '\\index.html';
   tabela(); desenhar(); trocarEsquerda();
   const am = (j.geracao && j.geracao.avisos_marcas) || []; if (am.length) setTimeout(() => aviso(am.join(' · '), am.some(t => t.includes('não achei'))), 900);
@@ -1020,6 +1023,7 @@ $('#btn-gaveta').onclick = () => { $('#gaveta').classList.toggle('fechada'); $('
 <script src="/web/editor.js"></script>
 <script src="/web/tela.js"></script>
 <script src="/web/marca.js"></script>
+<script src="/web/site_fonte.js"></script>
 <script src="/web/ui_nova.js"></script>
 <script src="/web/ram.js"></script>
 <script src="/web/texto_editar.js"></script>
