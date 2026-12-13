@@ -26,6 +26,14 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 13 — escolha direcional alternativa (13/12/2026)
+
+Base: `ecdb7b22874896362709e97f32045b98f1d31f6e`. Confirmação da rodada 12: CI 49151959607, job 151200660427, 60 testes aprovados em 1,907 s. Nove combinações sintéticas reduziram o MAE em relação à imagem com defeito. Nas faixas e diagonais, a variante lados atingiu MAE 0 dentro da seleção original; isso não implica reconstrução perfeita fora dessa região nem generaliza para fotos reais.
+
+No motor direcional, a direção principal por componente continua preservada. Para pixels que ela não alcança, o retoque manual agora escolhe o menor custo finito entre as alternativas, em vez da primeira direção válida. Chamadas legadas mantêm o comportamento anterior por padrão, inclusive o caminho histórico do Carimbo. O custo é heurístico, não garantia de qualidade perceptual. Dois testes novos cobrem a direção principal, a alternativa de menor custo, limites de seleção, comportamento legado e 200 subcasos determinísticos com ordens direta e inversa. Execução: https://github.com/douglascorreacavasso/CIS/actions/runs/49153512058. Resultado a confirmar.
+
+Commits: `248cfd83c0fc1bd1d959482b47d694129f5029ac`, `52bbf6277b9b83d74ee75a2424719610ca8f4883`, `219a737fb412dce78c7363a0a3e23e529713b30b`. Não há nova homologação das fotografias Titanic, interface, GPU ou qualidade perceptual. Nenhuma mudança nos arquivos de aprendizagem nem no algoritmo histórico do Carimbo.
+
 ### Rodada 12 — integridade do histórico e avaliação de superfícies (13/12/2026)
 
 Base: `edb587274d1d7023226aa2c7cc847307e5fe10f7`. O desfazer dependia de uma cópia mutável anterior ao retoque. Uma falha na gravação de uma segunda edição podia substituir essa cópia mesmo sem alterar o resultado. O desfazer agora utiliza a versão anterior arquivada por SHA-256, valida a integridade dos bytes e não depende desse arquivo mutável. Cópias históricas corrompidas são reparadas somente quando os bytes correspondentes ao hash estão disponíveis no resultado corrente. A primeira edição pode retornar aos bytes exatos do original normalizado. Backups antigos sem referência verificável não são restaurados automaticamente.
