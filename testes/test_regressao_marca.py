@@ -772,6 +772,44 @@ class TestTerceiraReceita(unittest.TestCase):
             with self.assertRaises(ValueError):qf.melhorar(im,2)
 
 
+class TestQuartaReceita(unittest.TestCase):
+    setUp=TestSegundaReceita.setUp
+    b64=staticmethod(TestSegundaReceita.b64)
+    chamar=TestSegundaReceita.chamar
+    preparar=TestSegundaReceita.preparar
+
+    def test_residuo_sintetico_e_protecao(self):
+        import acabamento_residual as ar
+        ref=np.full((80,112,3),100,np.uint8)
+        ref[:,80:]=190
+        m=np.zeros(ref.shape[:2],bool);m[20:50,30]=True;m[20:50,45]=True
+        original=ref.copy();original[m]=150
+        primeira=ref.copy();primeira[m]=110
+        primeira[25:45,45]=90
+        prot=np.zeros(m.shape,np.uint8);prot[30:35,30]=255
+        out,info=ar.refinar(primeira,original,primeira,proteger=prot)
+        self.assertGreater(info["pixels_alterados"],0)
+        self.assertLess(np.abs(out[m].astype(float)-ref[m]).mean(),np.abs(primeira[m].astype(float)-ref[m]).mean())
+        np.testing.assert_array_equal(out[~m],primeira[~m])
+        np.testing.assert_array_equal(out[prot>0],primeira[prot>0])
+
+    def test_quarta_etapa_historico_e_previa(self):
+        idx,a,ref,base,m=self.preparar()
+        with self.assertRaisesRegex(ValueError,"terceira receita"):
+            self.chamar("residual",idx=idx)
+        s=self.chamar("acabamento",idx=idx,modo="anterior")
+        self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=s["base_sha"],sha=s["candidatos"]["plano"]["sha"])
+        q=self.chamar("qualidade",idx=idx,fator=2)
+        self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        antes=a.read_bytes()
+        r=self.chamar("residual",idx=idx)
+        self.assertFalse(r["aplicado"])
+        self.assertEqual(a.read_bytes(),antes)
+        self.assertEqual(cv2.imread(str(a.parent/f"{idx:02d}_residual.png")).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
+        self.chamar("aceitar_residual",idx=idx,base_sha=r["base_sha"],sha=r["sha"])
+        self.assertEqual((Path(self.api._pasta_historico(a))/(r["base_sha"]+".png")).read_bytes(),antes)
+
+
 class TestLimitesCarimbo(unittest.TestCase):
     setUp = TestFluxoRealRestauracao.setUp
     b64 = staticmethod(TestFluxoRealRestauracao.b64)
