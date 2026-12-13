@@ -410,6 +410,38 @@ class TestNotasRestauracao(unittest.TestCase):
         self.assertEqual(rel["diagnostico_motores"]["camada"],"sem nota válida")
 
 
+class TestReferenciaAlternativa(unittest.TestCase):
+    def setUp(self):
+        import restaurador as rs
+        self.rs = rs
+        rng = np.random.default_rng(20261213)
+        self.ref = rng.integers(30, 190, (80,120,3), dtype=np.uint8)
+        self.mask = np.zeros((80,120), np.uint8)
+        self.mask[32:42,52:60] = 255
+        self.img = self.ref.copy()
+        self.img[self.mask > 0] = 220
+
+    def test_referencia_limpa_com_deslocamento_e_luz(self):
+        o = cv2.warpAffine(self.ref, np.float32([[1,0,3],[0,1,-2]]), (120,80), borderMode=cv2.BORDER_REFLECT)
+        o = (o.astype(np.int16)+10).astype(np.uint8)
+        out, tipo = self.rs._varias_fotos(self.img, self.mask, {"outras":[o]})
+        roi = self.mask > 0
+        self.assertTrue(np.array_equal(out[roi],self.ref[roi]))
+        self.assertTrue(np.all(tipo[roi]==self.rs.RECUP))
+
+    def test_referencia_mesmo_defeito_com_luz(self):
+        o = (self.img.astype(np.int16)+10).astype(np.uint8)
+        self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[o]}))
+
+    def test_referencia_nao_correspondente(self):
+        o = np.random.default_rng(45).integers(30,190,self.img.shape,dtype=np.uint8)
+        self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[o]}))
+
+    def test_referencia_alinhamento_nao_finito(self):
+        with patch.object(cv2,"matchTemplate",return_value=np.full((3,3),np.inf,np.float32)):
+            self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[self.ref]}))
+
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
