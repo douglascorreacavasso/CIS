@@ -26,6 +26,14 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 07 — referências alternativas e avaliação do seletor (13/12/2026)
+
+Base: `e5d835726946d8733316feea702521fbbf97df76`. O mecanismo de várias fotos rejeita alinhamentos não finitos, usa mediana da diferença de iluminação no anel conhecido, exige erro fotométrico P90 do anel <= 12 e diferença residual superior a max(2, 2 × P90) para aceitar pixels de referência. Limiares iniciais heurísticos, não calibrados em fotografias reais; podem rejeitar referências válidas e não provam ausência de alterações semânticas. Testes sintéticos de referência limpa deslocada com mudança de luz, mesma imagem defeituosa com mudança de luz, outra cena e alinhamento não finito.
+
+A bancada agora compara o MAE do candidato escolhido com o menor MAE dos candidatos produzidos no mesmo cenário; o original é usado apenas para mensuração offline. Empate em MAE arredondado a três casas é contado como melhor/empate. Também executa o motor de várias fotos isoladamente com três alternativas e exige recuperação exata na região sintética limpa e recusa das duas referências incompatíveis. Não houve treinamento nem alteração dos dados de aprendizagem. O benchmark do seletor continua sem modelo treinado, portanto não valida decisões do modelo pessoal. MAE isolado não é métrica de qualidade perceptual universal.
+
+Commits: `2f28a576eb3de4c434f66af94a0a4b8d9f102592` (motor), `7c193efa9dbc79bdd7158eef75b7976f3d75bfbc` (quatro testes novos), `cfca122315c1104cbc09f77327595af0e81d1f4e` (bancada). Execução final: https://github.com/douglascorreacavasso/CIS/actions/runs/49064784593. Resultado ainda a confirmar. Homologação integral: NÃO TESTADO.
+
 ### Rodada 06 — máscaras, elegibilidade do seletor e contornos (13/12/2026)
 
 Base: `20413af516f8c12c7090dc38afa0d3f0b969d23f`. Objetivo: evitar perda silenciosa da proteção declarada pelo usuário, separar notas válidas negativas de notas ausentes e ampliar a avaliação de restauração em imagens sintéticas autorizadas.
