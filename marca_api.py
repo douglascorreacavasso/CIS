@@ -114,6 +114,36 @@ def _gravar_png(arq, im, novo=False):
     return hashlib.sha256(dados).hexdigest()
 
 
+def _ler_versao(arq, sha):
+    with open(arq, "rb") as fh:
+        dados = fh.read()
+    if hashlib.sha256(dados).hexdigest() != sha:
+        raise ValueError("versão histórica corrompida")
+    return dados
+
+
+def _pasta_historico(arq):
+    prefixo = os.path.basename(arq).removesuffix("_limpa.png")
+    return os.path.join(os.path.dirname(arq), "_historico", prefixo)
+
+
+def _arquivar_bytes_resultado(arq, dados):
+    digest = hashlib.sha256(dados).hexdigest()
+    pasta = _pasta_historico(arq)
+    os.makedirs(pasta, exist_ok=True)
+    destino = os.path.join(pasta, digest + ".png")
+    if os.path.isfile(destino):
+        # Não aceitar a existência de um nome como prova da integridade da cópia.
+        # Os bytes correntes conhecidos permitem reparar uma cópia corrompida.
+        try:
+            _ler_versao(destino, digest)
+        except ValueError:
+            _gravar_bytes(destino, dados)
+    else:
+        _gravar_bytes(destino, dados, novo=True)
+    return digest
+
+
 def _arquivar_resultado(arq):
     """Guarda uma versão local por hash antes de substituir o resultado escolhido.
     A foto original e os arquivos de aprendizagem não são alterados.
@@ -122,13 +152,7 @@ def _arquivar_resultado(arq):
         return
     with open(arq, "rb") as fh:
         dados = fh.read()
-    digest = hashlib.sha256(dados).hexdigest()
-    prefixo = os.path.basename(arq).removesuffix("_limpa.png")
-    pasta = os.path.join(os.path.dirname(arq), "_historico", prefixo)
-    os.makedirs(pasta, exist_ok=True)
-    destino = os.path.join(pasta, digest + ".png")
-    if not os.path.isfile(destino):
-        _gravar_bytes(destino, dados, novo=True)
+    return _arquivar_bytes_resultado(arq, dados)
 
 
 def _gravar_resultado(arq, im):
@@ -595,10 +619,7 @@ def tratar(rota, d):
         src = os.path.join(pasta, sha + ".png")
         if not os.path.isfile(src):
             raise ValueError("versão não encontrada")
-        with open(src, "rb") as fh:
-            dados = fh.read()
-        if hashlib.sha256(dados).hexdigest() != sha:
-            raise ValueError("versão histórica corrompida")
+        dados = _ler_versao(src, sha)
         arq = os.path.join(p, "%02d_limpa.png" % idx)
         _arquivar_resultado(arq)
         _gravar_bytes(arq, dados)
@@ -736,9 +757,14 @@ def tratar(rota, d):
         aceito = bool(d.get("aceitar", True)) and info["pixels_alterados"] > 0
         e = _estado(p, idx)
         if aceito:
-            _gravar_png(base_arq + ".antes_retoque.png", base)
+            anterior_sha = _arquivar_resultado(base_arq)
+            if anterior_sha is None:
+                # Primeira edição: a referência é o original normalizado.
+                with open(os.path.join(p, "%02d.png" % idx), "rb") as fh:
+                    anterior_sha = _arquivar_bytes_resultado(base_arq, fh.read())
             sha = _gravar_resultado(base_arq, out)
             e["retoque_desfazer_sha"] = sha
+            e["retoque_anterior_sha"] = anterior_sha
         e.setdefault("retoques", []).append(dict(variante=var, pixels=int((marc > 0).sum()),
                                                  pixels_alterados=info["pixels_alterados"], aceito=aceito))
         _gravar_estado(p, idx, e)
@@ -749,17 +775,28 @@ def tratar(rota, d):
     if acao == "desfazer_retoque":
         a = os.path.join(p, "%02d_limpa.png" % idx)
         e = _estado(p, idx)
-        if os.path.isfile(a + ".antes_retoque.png"):
-            if not e.get("retoque_desfazer_sha") or not os.path.isfile(a):
+        anterior = e.get("retoque_anterior_sha")
+        esperado = e.get("retoque_desfazer_sha")
+        if anterior or esperado:
+            if not esperado or not os.path.isfile(a):
                 raise ValueError("use o histórico para recuperar uma versão anterior")
             with open(a, "rb") as fh:
                 atual = hashlib.sha256(fh.read()).hexdigest()
-            if atual != e["retoque_desfazer_sha"]:
+            if atual != esperado:
                 raise ValueError("o resultado mudou depois do retoque; use o histórico")
+            if not isinstance(anterior, str) or not re.fullmatch(r"[0-9a-f]{64}", anterior):
+                raise ValueError("use o histórico para recuperar uma versão anterior")
+            src = os.path.join(_pasta_historico(a), anterior + ".png")
+            if not os.path.isfile(src):
+                raise ValueError("versão anterior não encontrada; resultado preservado")
+            dados = _ler_versao(src, anterior)
             _arquivar_resultado(a)
-            os.replace(a + ".antes_retoque.png", a)
+            _gravar_bytes(a, dados)
             e.pop("retoque_desfazer_sha", None)
+            e.pop("retoque_anterior_sha", None)
             _gravar_estado(p, idx, e)
+        elif os.path.isfile(a + ".antes_retoque.png"):
+            raise ValueError("use o histórico para recuperar uma versão anterior")
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx))
 
     if acao == "nota":
