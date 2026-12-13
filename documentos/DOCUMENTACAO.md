@@ -32,7 +32,17 @@ Base: `e5d835726946d8733316feea702521fbbf97df76`. O mecanismo de várias fotos r
 
 A bancada agora compara o MAE do candidato escolhido com o menor MAE dos candidatos produzidos no mesmo cenário; o original é usado apenas para mensuração offline. Empate em MAE arredondado a três casas é contado como melhor/empate. Também executa o motor de várias fotos isoladamente com três alternativas e exige recuperação exata na região sintética limpa e recusa das duas referências incompatíveis. Não houve treinamento nem alteração dos dados de aprendizagem. O benchmark do seletor continua sem modelo treinado, portanto não valida decisões do modelo pessoal. MAE isolado não é métrica de qualidade perceptual universal.
 
-Commits: `2f28a576eb3de4c434f66af94a0a4b8d9f102592` (motor), `7c193efa9dbc79bdd7158eef75b7976f3d75bfbc` (quatro testes novos), `cfca122315c1104cbc09f77327595af0e81d1f4e` (bancada). Execução final: https://github.com/douglascorreacavasso/CIS/actions/runs/49064784593. Resultado ainda a confirmar. Homologação integral: NÃO TESTADO.
+Commits: `2f28a576eb3de4c434f66af94a0a4b8d9f102592` (motor), `7c193efa9dbc79bdd7158eef75b7976f3d75bfbc` (quatro testes novos), `cfca122315c1104cbc09f77327595af0e81d1f4e` (bancada). Execução final: https://github.com/douglascorreacavasso/CIS/actions/runs/49064784593. **Resultado confirmado:** 39 regressões aprovadas, zero reprovadas (0,416 s); quatro novos testes aprovados. Benchmark clássico de 24 casos, 45 candidatos do benchmark principal e três cenários adicionais de referência concluídos. Referência limpa deslocada: MAE 0 na ROI, erro de gradiente 24,703; mesma imagem defeituosa e outra cena recusadas. Dez dos 11 motores agora têm pelo menos um candidato medido em bancada; LaMa não testado.
+
+| Cenário | Escolhido pelo seletor sem treino | Menor MAE | MAE escolhido | MAE mínimo |
+| --- | --- | --- | ---: | ---: |
+| contornos | tons | grupos | 75,529 | 4,771 |
+| grade | particulas | grupos | 40,514 | 0 |
+| gradiente | particulas | ns | 1,667 | 1,195 |
+| interface | grupos | frequencias | 85,500 | 65,871 |
+| textura | frequencias | ns | 42,119 | 40,210 |
+
+Achado crítico: 0/5 escolhas coincidiram com o menor MAE arredondado. Média simples da diferença de MAE: 26,6564. A maior divergência é em contornos (70,758), seguida de grade (40,514). Não declarar aprovação da qualidade do seletor; a bancada passou nos testes de execução e integridade, mas a heurística sem treino precisa de revisão, especialmente para estruturas geométricas. Comparações restritas aos candidatos gerados nestes cinco cenários. Não alterar os pesos para decorar estes cinco casos; separar calibração e avaliação futura. Job 150924435129, artefato 16655102567. Homologação integral: NÃO TESTADO.
 
 ### Rodada 06 — máscaras, elegibilidade do seletor e contornos (13/12/2026)
 
