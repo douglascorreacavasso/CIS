@@ -1,0 +1,22 @@
+name: CIS - exportacao de codigo para QA local
+on:
+  push:
+    branches: [qa-local-titanic-20261213]
+permissions:
+  contents: read
+jobs:
+  codigo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 74d0a551637ce244fd14072382b2cc21d2b2354a
+      - run: |
+          mkdir export
+          cp *.py export/
+          git rev-parse HEAD > export/REVISAO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cis-qa-codigo-python
+          path: export/
+          retention-days: 1
