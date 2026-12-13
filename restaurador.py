@@ -651,9 +651,16 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
                 r = None
             if r is None:
                 continue
+            if not isinstance(r, (tuple, list)) or len(r) != 2:
+                diagnostico[k] = "resultado inválido"
+                continue
+            J, tipo = r
+            if (not isinstance(J, np.ndarray) or J.shape != img.shape or J.dtype != np.uint8
+                    or not isinstance(tipo, np.ndarray) or tipo.shape != M.shape or tipo.dtype != np.uint8):
+                diagnostico[k] = "dimensões ou tipos incompatíveis"
+                continue
             if k == "camada":
                 ctx["_cam"] = r
-            J, tipo = r
             J = np.where(autorizado[..., None], J, img)       # regra: nada muda fora da área autorizada
             tipo = np.where(autorizado, tipo, 0).astype(np.uint8)
             aud = auditar(img, J, M)
@@ -668,7 +675,7 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
                 diagnostico[k] = "sem nota válida"
             cands[k] = (J, tipo)
     if not cands:
-        return img.copy(), dict(escolhido=None, motivo="nenhum motor conseguiu"), {}
+        return img.copy(), dict(escolhido=None, motivo="nenhum motor conseguiu", diagnostico_motores=diagnostico), {}
     if "consenso" in (motores or MOTORES):
         try:
             r = consenso(cands, notas, pesos_pessoa(), elegiveis=elegiveis)
@@ -693,7 +700,10 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
     if "varias_fotos" in cands:
         # pixel real de outra foto vale mais que qualquer estimativa, se cobriu quase tudo
         tv = cands["varias_fotos"][1]
-        rec = (tv == RECUP).sum() / max(1, (tv > 0).sum())
+        # Mede cobertura da região solicitada, não a fração dos pixels
+        # que o próprio motor resolveu declarar. Uma pequena ilha não é
+        # evidência de recuperação de toda a área.
+        rec = ((tv == RECUP) & (M > 0)).sum() / max(1, (M > 0).sum())
         outros = [v for k, v in notas.items() if k != "varias_fotos" and k in elegiveis]
         if "varias_fotos" in elegiveis:
             notas["varias_fotos"] = round(float(max(outros) + 1) if rec > 0.7 and outros else min(outros or [0]) - 1, 2)
