@@ -651,6 +651,69 @@ class TestFluxoRealRestauracao(unittest.TestCase):
             self.assertEqual(state["sha256_original_png"],hashlib.sha256(original.read_bytes()).hexdigest())
             self.assertTrue(np.all(cv2.imread(str(original))==20+i*10))
 
+class TestSegundaReceita(unittest.TestCase):
+    setUp = TestFluxoRealRestauracao.setUp
+    b64 = staticmethod(TestFluxoRealRestauracao.b64)
+    chamar = TestFluxoRealRestauracao.chamar
+
+    def preparar(self):
+        y,x=np.mgrid[:80,:112]
+        ref=np.stack([40+x,50+y,30+x+y],axis=-1).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],np.uint8);m[29:43,46:60]=255
+        im=ref.copy();im[m>0]=225;im[5,5]=250
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa";a=p/f"{idx:02d}_limpa.png"
+        base=im.copy();base[5,5]=ref[5,5]
+        self.api._gravar_png(a,base)
+        self.api._gravar_png(p/f"{idx:02d}_marca_total.png",m)
+        return idx,a,ref,base,m
+
+    def test_segunda_receita_preserva_primeira_e_recupera_gradiente(self):
+        idx,a,ref,base,m=self.preparar()
+        antes=a.read_bytes()
+        original=(a.parent/f"{idx:02d}.png").read_bytes()
+        with patch.object(self.api.CB,"tirar",side_effect=AssertionError("não deve repetir Carimbo")):
+            res=self.chamar("acabamento",idx=idx,modo="anterior")
+        self.assertFalse(res["aplicado"])
+        self.assertEqual(set(res["candidatos"]),{"plano"})
+        self.assertEqual(a.read_bytes(),antes)
+        cand=res["candidatos"]["plano"]
+        np.testing.assert_array_equal(cv2.imread(str(a.parent/f"{idx:02d}_acabamento_plano.png")),ref)
+        out=self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=res["base_sha"],sha=cand["sha"])
+        self.assertFalse(out["aprendizado"])
+        np.testing.assert_array_equal(cv2.imread(str(a)),ref)
+        self.assertEqual((a.parent/f"{idx:02d}.png").read_bytes(),original)
+        hist=Path(self.api._pasta_historico(a))/(res["base_sha"]+".png")
+        self.assertEqual(hist.read_bytes(),antes)
+
+    def test_previa_obsoleta_nao_substitui_edicao_posterior(self):
+        idx,a,ref,base,m=self.preparar()
+        res=self.chamar("acabamento",idx=idx,modo="anterior")
+        self.api._gravar_resultado(a,base+1)
+        antes=a.read_bytes()
+        with self.assertRaisesRegex(ValueError,"desatualizada"):
+            self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=res["base_sha"],sha=res["candidatos"]["plano"]["sha"])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_previa_marcada_preserva_protecao_e_entorno(self):
+        idx,a,ref,base,m=self.preparar()
+        prot=np.zeros_like(m);prot[35:38,50:53]=255
+        antes=a.read_bytes()
+        res=self.chamar("acabamento",idx=idx,modo="marcado",marcas=self.b64(m),proteger=self.b64(prot))
+        self.assertTrue(res["candidatos"])
+        allowed=(cv2.dilate(np.where(prot>0,0,m).astype(np.uint8),np.ones((3,3),np.uint8))>0)&(prot==0)
+        for var in res["candidatos"]:
+            out=cv2.imread(str(a.parent/f"{idx:02d}_acabamento_{var}.png"))
+            np.testing.assert_array_equal(out[~allowed],base[~allowed])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_exige_primeira_etapa(self):
+        idx,a,ref,base,m=self.preparar()
+        a.unlink()
+        with self.assertRaisesRegex(ValueError,"primeira restauração"):
+            self.chamar("acabamento",idx=idx,modo="anterior")
+
+
 class TestLimitesCarimbo(unittest.TestCase):
     setUp = TestFluxoRealRestauracao.setUp
     b64 = staticmethod(TestFluxoRealRestauracao.b64)
