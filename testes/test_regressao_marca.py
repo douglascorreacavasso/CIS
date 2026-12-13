@@ -225,6 +225,223 @@ class TestLimiteHTTP(unittest.TestCase):
             fake._corpo.assert_not_called()
 
 
+class TestConcorrencia(unittest.TestCase):
+    def test_operacao_concorrente_e_consulta(self):
+        entrou, sair = threading.Event(), threading.Event()
+        def tratar(rota, d):
+            if rota.endswith("/remover"):
+                entrou.set()
+                if not sair.wait(5):
+                    raise TimeoutError("teste")
+            return {"ok": True}
+        lock = threading.Lock()
+        env = api_isolada("tratar_serializado", tratar=tratar, _OPERACAO_TRAVA=lock)
+        fn = env["tratar_serializado"]
+        resultado = []
+        thread = threading.Thread(target=lambda: resultado.append(fn("/api/marca/remover", {})))
+        thread.start()
+        try:
+            self.assertTrue(entrou.wait(2))
+            with self.assertRaisesRegex(ValueError, "outra operação"):
+                fn("/api/marca/retocar", {})
+            self.assertEqual(fn("/api/marca/oficina", {}), {"ok": True})
+            self.assertEqual(fn("/api/marca/aprendizado", {}), {"ok": True})
+            with self.assertRaises(ValueError):
+                fn("/api/marca/oficina", {"ligar": False})
+        finally:
+            sair.set()
+            thread.join(5)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(resultado, [{"ok": True}])
+        self.assertEqual(fn("/api/marca/enviar", {}), {"ok": True})
+
+    def test_trava_liberada_em_excecao(self):
+        lock = threading.Lock()
+        def tratar(rota, d):
+            raise OSError("falha")
+        env = api_isolada("tratar_serializado", tratar=tratar, _OPERACAO_TRAVA=lock)
+        with self.assertRaises(OSError):
+            env["tratar_serializado"]("/api/marca/remover", {})
+        self.assertFalse(lock.locked())
+
+
+class TestConsensoMemoria(unittest.TestCase):
+    def test_blocos_equivalentes_ao_algoritmo_anterior(self):
+        import restaurador as rs
+        rng = np.random.default_rng(125)
+        for h, w, n in ((1, 11, 3), (19, 31, 4), (45, 21, 7)):
+            cands = {str(k): (rng.integers(0, 256, (h,w,3), dtype=np.uint8),
+                              rng.integers(0, 4, (h,w), dtype=np.uint8)) for k in range(n)}
+            notas = {k: float(i)/2 for i,k in enumerate(cands)}
+            pesos = {k: 0.1+0.1*i for i,k in enumerate(cands)}
+            ks = list(cands)
+            v = np.array([notas[k] for k in ks], np.float32)
+            weights = np.exp((v-v.max())/2)
+            weights *= np.array([pesos[k] for k in ks], np.float32)
+            weights /= weights.sum()
+            s = np.stack([cands[k][0].astype(np.float32) for k in ks])
+            o = np.argsort(s, 0)
+            ss = np.take_along_axis(s,o,0)
+            i = (np.cumsum(weights[o],0)<0.5).sum(0,keepdims=True)
+            expected = np.take_along_axis(ss,np.minimum(i,n-1),0)[0].astype(np.uint8)
+            tipo = np.stack([cands[k][1] for k in ks]).max(0)
+            for limite in (1, 300, 1_000_000):
+                with self.subTest(h=h,w=w,n=n,limite=limite), patch.object(rs,"_CONSENSO_ELEMENTOS",limite):
+                    out, t = rs.consenso(cands,notas,pesos)
+                    self.assertTrue(np.array_equal(out,expected))
+                    self.assertTrue(np.array_equal(t,tipo))
+
+    def test_notas_e_pesos_invalidos(self):
+        import restaurador as rs
+        cands = {str(i): (np.zeros((2,2,3),np.uint8), np.zeros((2,2),np.uint8)) for i in range(3)}
+        self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":float("inf")}))
+        self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":3},{k:0 for k in cands}))
+        self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":3},{"0":-1}))
+
+class TestDimensoesImagem(unittest.TestCase):
+    def test_png_gigante_bloqueado_antes_do_decoder(self):
+        import struct
+        import imagem_robusta as ir
+        bruto = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 100000, 100000)
+        with patch.object(ir, "_cv_com_avisos") as decoder:
+            with self.assertRaisesRegex(ValueError, "megapixels"):
+                ir.ler(bruto)
+            decoder.assert_not_called()
+
+    def test_jpeg_gigante_bloqueado_por_cabecalho(self):
+        import imagem_robusta as ir
+        from PIL import Image
+        import io
+        buf = io.BytesIO()
+        Image.new("RGB", (20, 20)).save(buf, format="JPEG")
+        b = buf.getvalue()
+        with self.assertRaises(ValueError):
+            ir.verificar_cabecalho(b, limite_pixels=399)
+        self.assertEqual(ir.verificar_cabecalho(b, limite_pixels=400), (20, 20))
+
+    def test_png_normal_preservado(self):
+        import imagem_robusta as ir
+        rng = np.random.default_rng(42)
+        im = rng.integers(0, 256, (32, 44, 3), dtype=np.uint8)
+        ok, buf = cv2.imencode(".png", im)
+        self.assertTrue(ok)
+        self.assertEqual(ir.verificar_cabecalho(buf.tobytes()), (44, 32))
+        out, rel = ir.ler(buf.tobytes())
+        self.assertTrue(np.array_equal(out, im))
+        self.assertEqual(rel["tamanho"], [44, 32])
+
+    def test_limite_pos_decode_antes_da_normalizacao(self):
+        import imagem_robusta as ir
+        with patch.object(ir, "verificar_cabecalho"), patch.object(ir, "_cv_com_avisos", return_value=(np.zeros((3,4,3),np.uint8), "")), patch.object(ir, "_validar_dimensoes", side_effect=ValueError("limite")), patch.object(ir, "_normalizar") as norm:
+            with self.assertRaisesRegex(ValueError, "limite"):
+                ir.ler(b"teste")
+            norm.assert_not_called()
+
+    def test_cabecalho_desconhecido_e_dimensoes_invalidas(self):
+        import imagem_robusta as ir
+        self.assertIsNone(ir.verificar_cabecalho(b"teste"))
+        with self.assertRaises(ValueError):
+            ir.verificar_cabecalho(b"teste", exigir=True)
+        for w,h in ((0,10), (10,-1), (6001,6000)):
+            with self.subTest(w=w,h=h), self.assertRaises(ValueError):
+                ir._validar_dimensoes(w,h)
+
+class TestMascaraSegura(unittest.TestCase):
+    def setUp(self):
+        self.fn = api_isolada("_mascara", "_decodificar_envio")["_mascara"]
+
+    @staticmethod
+    def b64(im):
+        ok, buf = cv2.imencode(".png", im)
+        assert ok
+        return "data:image/png;base64," + base64.b64encode(buf.tobytes()).decode()
+
+    def test_ausente_e_invalida_distintas(self):
+        self.assertFalse(self.fn({}, "proteger", (4, 6)).any())
+        for v in ("!inválido", base64.b64encode(b"texto").decode()):
+            with self.subTest(v=v), self.assertRaisesRegex(ValueError, "máscara proteger inválida"):
+                self.fn({"proteger": v}, "proteger", (4, 6))
+
+    def test_alpha_e_vizinho_proximo(self):
+        m = np.zeros((2, 3, 4), np.uint8)
+        m[..., :3] = 255
+        m[1, 2, 3] = 255
+        out = self.fn({"proteger": self.b64(m)}, "proteger", (4, 6))
+        esperado = np.zeros((4, 6), np.uint8)
+        esperado[2:, 4:] = 255
+        self.assertTrue(np.array_equal(out, esperado))
+
+    def test_png_gigante_antes_do_decode(self):
+        import struct
+        b = b"\x89PNG\r\n\x1a\n" + struct.pack(">I",13) + b"IHDR" + struct.pack(">II",100000,100000)
+        with patch.object(cv2, "imdecode") as dec:
+            with self.assertRaises(ValueError):
+                self.fn({"proteger": base64.b64encode(b).decode()}, "proteger", (4,6))
+            dec.assert_not_called()
+
+    def test_profundidade_16_bits(self):
+        m = np.array([[0, 20*257, 21*257, 65535]], np.uint16)
+        out = self.fn({"proteger": self.b64(m)}, "proteger", (1,4))
+        self.assertEqual(out.tolist(), [[0,0,255,255]])
+
+
+class TestNotasRestauracao(unittest.TestCase):
+    def test_consenso_notas_negativas_explicitas(self):
+        import restaurador as rs
+        c = {str(i): (np.full((2,2,3), i*40, np.uint8), np.ones((2,2), np.uint8)) for i in range(3)}
+        notas = {"0":-5., "1":-5., "2":-5.}
+        self.assertIsNone(rs.consenso(c, notas))
+        j,t = rs.consenso(c, notas, elegiveis=set(c))
+        self.assertTrue(np.all(j == 40))
+        self.assertTrue(np.all(t == 1))
+        self.assertIsNone(rs.consenso(c, notas, elegiveis={"0","1"}))
+
+    def test_nota_invalida_nao_supera_negativa_valida(self):
+        import restaurador as rs
+        im = np.full((24,32,3), 100, np.uint8)
+        m = np.zeros((24,32),np.uint8)
+        m[8:12,10:14] = 255
+        fake = lambda *a: (im.copy(), np.ones_like(m))
+        sel = SimpleNamespace(treinado=True, nota=lambda k,x: {"telea":-5., "ns":float("nan"), "camada":None}[k])
+        with patch.object(rs,"FUNCS",{k:fake for k in ("telea","ns","camada")}), patch.object(rs,"seletor",return_value=sel), patch.object(rs,"receita_para",return_value=None), patch.object(rs,"rostos",return_value=[]), patch.object(rs,"contexto",return_value=np.zeros(7,np.float32)), patch.object(rs,"auditar",return_value=np.zeros(5,np.float32)), patch.object(rs,"situacao",return_value="teste"):
+            _, rel, _ = rs.restaurar(im,m,motores=["telea","ns","camada"])
+        self.assertEqual(rel["escolhido"],"telea")
+        self.assertEqual(rel["diagnostico_motores"]["ns"],"sem nota válida")
+        self.assertEqual(rel["diagnostico_motores"]["camada"],"sem nota válida")
+
+
+class TestReferenciaAlternativa(unittest.TestCase):
+    def setUp(self):
+        import restaurador as rs
+        self.rs = rs
+        rng = np.random.default_rng(20261213)
+        self.ref = rng.integers(30, 190, (80,120,3), dtype=np.uint8)
+        self.mask = np.zeros((80,120), np.uint8)
+        self.mask[32:42,52:60] = 255
+        self.img = self.ref.copy()
+        self.img[self.mask > 0] = 220
+
+    def test_referencia_limpa_com_deslocamento_e_luz(self):
+        o = cv2.warpAffine(self.ref, np.float32([[1,0,3],[0,1,-2]]), (120,80), borderMode=cv2.BORDER_REFLECT)
+        o = (o.astype(np.int16)+10).astype(np.uint8)
+        out, tipo = self.rs._varias_fotos(self.img, self.mask, {"outras":[o]})
+        roi = self.mask > 0
+        self.assertTrue(np.array_equal(out[roi],self.ref[roi]))
+        self.assertTrue(np.all(tipo[roi]==self.rs.RECUP))
+
+    def test_referencia_mesmo_defeito_com_luz(self):
+        o = (self.img.astype(np.int16)+10).astype(np.uint8)
+        self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[o]}))
+
+    def test_referencia_nao_correspondente(self):
+        o = np.random.default_rng(45).integers(30,190,self.img.shape,dtype=np.uint8)
+        self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[o]}))
+
+    def test_referencia_alinhamento_nao_finito(self):
+        with patch.object(cv2,"matchTemplate",return_value=np.full((3,3),np.inf,np.float32)):
+            self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[self.ref]}))
+
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))

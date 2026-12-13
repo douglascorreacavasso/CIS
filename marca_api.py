@@ -28,6 +28,7 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(SAIDAS, "_marca")
 # Uma instância do servidor: serializa a alocação dos originais.
 _ENVIO_TRAVA = threading.Lock()
+_OPERACAO_TRAVA = threading.Lock()
 _LIMITE_ENVIO = 40 * 1024 * 1024
 
 
@@ -52,14 +53,31 @@ def _foto(p, idx):
 
 
 def _mascara(dados, chave, forma):
-    m = MD.ler_b64(dados.get(chave), cv2.IMREAD_UNCHANGED)
-    if m is None:
+    """Uma proteção inválida não pode ser interpretada como ausência de proteção."""
+    import imagem_robusta as IR
+    valor = dados.get(chave)
+    if valor is None or valor == "":
         return np.zeros(forma, np.uint8)
-    if m.ndim == 3:
-        m = m[..., 3] if m.shape[2] == 4 else m.max(2)
-    if m.shape[:2] != forma:
-        m = cv2.resize(m, (forma[1], forma[0]), interpolation=cv2.INTER_NEAREST)
-    return ((m > 20) * 255).astype(np.uint8)
+    try:
+        bruto = _decodificar_envio(valor)
+        w, h = IR.verificar_cabecalho(bruto, exigir=True)
+        m = cv2.imdecode(np.frombuffer(bruto, np.uint8), cv2.IMREAD_UNCHANGED)
+        if m is None or not m.size or m.shape[:2] not in ((h,w),(w,h)):
+            raise ValueError("máscara ilegível ou dimensões incompatíveis")
+        IR._validar_dimensoes(m.shape[1], m.shape[0])
+        if m.dtype not in (np.uint8, np.uint16):
+            raise ValueError("profundidade de máscara inválida")
+        if m.ndim == 3:
+            m = m[..., 3] if m.shape[2] == 4 else m.max(2)
+        if m.ndim != 2:
+            raise ValueError("formato de máscara inválido")
+        # O canvas pode ter outra resolução: manter o contrato de vizinho próximo.
+        if m.shape != forma:
+            m = cv2.resize(m, (forma[1], forma[0]), interpolation=cv2.INTER_NEAREST)
+        limiar = 20 * 257 if m.dtype == np.uint16 else 20
+        return ((m > limiar) * 255).astype(np.uint8)
+    except (ValueError, cv2.error, TypeError) as ex:
+        raise ValueError("máscara %s inválida: %s" % (chave, ex)) from ex
 
 
 def _gravar_bytes(arq, dados, novo=False):
@@ -287,6 +305,22 @@ def lista(p):
 
 
 _AQUECIDO = False
+
+
+def tratar_serializado(rota, d):
+    """Uma operação mutável de cada vez na API de restauração.
+    Consultas de estado continuam acessíveis durante a operação.
+    Não abrange outros processos nem a oficina de aprendizagem em segundo plano.
+    """
+    acao = rota.rsplit("/", 1)[-1]
+    if acao == "aprendizado" or (acao == "oficina" and "ligar" not in d):
+        return tratar(rota, d)
+    if not _OPERACAO_TRAVA.acquire(blocking=False):
+        raise ValueError("A restauração já está processando outra operação. Tente novamente quando ela terminar.")
+    try:
+        return tratar(rota, d)
+    finally:
+        _OPERACAO_TRAVA.release()
 
 
 def tratar(rota, d):

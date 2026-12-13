@@ -26,6 +26,86 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 07 — referências alternativas e avaliação do seletor (13/12/2026)
+
+Base: `e5d835726946d8733316feea702521fbbf97df76`. O mecanismo de várias fotos rejeita alinhamentos não finitos, usa mediana da diferença de iluminação no anel conhecido, exige erro fotométrico P90 do anel <= 12 e diferença residual superior a max(2, 2 × P90) para aceitar pixels de referência. Limiares iniciais heurísticos, não calibrados em fotografias reais; podem rejeitar referências válidas e não provam ausência de alterações semânticas. Testes sintéticos de referência limpa deslocada com mudança de luz, mesma imagem defeituosa com mudança de luz, outra cena e alinhamento não finito.
+
+A bancada agora compara o MAE do candidato escolhido com o menor MAE dos candidatos produzidos no mesmo cenário; o original é usado apenas para mensuração offline. Empate em MAE arredondado a três casas é contado como melhor/empate. Também executa o motor de várias fotos isoladamente com três alternativas e exige recuperação exata na região sintética limpa e recusa das duas referências incompatíveis. Não houve treinamento nem alteração dos dados de aprendizagem. O benchmark do seletor continua sem modelo treinado, portanto não valida decisões do modelo pessoal. MAE isolado não é métrica de qualidade perceptual universal.
+
+Commits: `2f28a576eb3de4c434f66af94a0a4b8d9f102592` (motor), `7c193efa9dbc79bdd7158eef75b7976f3d75bfbc` (quatro testes novos), `cfca122315c1104cbc09f77327595af0e81d1f4e` (bancada). Execução final: https://github.com/douglascorreacavasso/CIS/actions/runs/49064784593. **Resultado confirmado:** 39 regressões aprovadas, zero reprovadas (0,416 s); quatro novos testes aprovados. Benchmark clássico de 24 casos, 45 candidatos do benchmark principal e três cenários adicionais de referência concluídos. Referência limpa deslocada: MAE 0 na ROI, erro de gradiente 24,703; mesma imagem defeituosa e outra cena recusadas. Dez dos 11 motores agora têm pelo menos um candidato medido em bancada; LaMa não testado.
+
+| Cenário | Escolhido pelo seletor sem treino | Menor MAE | MAE escolhido | MAE mínimo |
+| --- | --- | --- | ---: | ---: |
+| contornos | tons | grupos | 75,529 | 4,771 |
+| grade | particulas | grupos | 40,514 | 0 |
+| gradiente | particulas | ns | 1,667 | 1,195 |
+| interface | grupos | frequencias | 85,500 | 65,871 |
+| textura | frequencias | ns | 42,119 | 40,210 |
+
+Achado crítico: 0/5 escolhas coincidiram com o menor MAE arredondado. Média simples da diferença de MAE: 26,6564. A maior divergência é em contornos (70,758), seguida de grade (40,514). Não declarar aprovação da qualidade do seletor; a bancada passou nos testes de execução e integridade, mas a heurística sem treino precisa de revisão, especialmente para estruturas geométricas. Comparações restritas aos candidatos gerados nestes cinco cenários. Não alterar os pesos para decorar estes cinco casos; separar calibração e avaliação futura. Job 150924435129, artefato 16655102567. Homologação integral: NÃO TESTADO.
+
+### Rodada 06 — máscaras, elegibilidade do seletor e contornos (13/12/2026)
+
+Base: `20413af516f8c12c7090dc38afa0d3f0b969d23f`. Objetivo: evitar perda silenciosa da proteção declarada pelo usuário, separar notas válidas negativas de notas ausentes e ampliar a avaliação de restauração em imagens sintéticas autorizadas.
+
+- Máscara ausente continua significando máscara vazia; máscara fornecida e ilegível agora interrompe a operação. Validação de base64, limite de bytes e dimensões reconhecidas antes de decodificar; formatos de máscara desconhecidos são recusados. Preservada a regra de alfa para RGBA e redimensionamento por vizinho próximo. Limiar de 16 bits proporcional ao de 8 bits. Ainda não há teste real de todos os canvases, formatos ou dispositivos.
+- O consenso conserva a mediana ponderada por blocos. No pipeline, elegibilidade explícita separa pontuações finitas negativas de pontuações ausentes ou não finitas; chamadas antigas sem elegibilidade mantêm o filtro anterior. O seletor prioriza candidatos com notas válidas. Diagnóstico de consenso gerado, insuficiência de notas ou indisponibilidade. Não se garante que gerar mais candidatos significa melhor resultado visual.
+- Bancada ampliada de quatro para cinco cenários de 120 × 80: gradiente, textura, grade, interface e contornos. Além do MAE na região editável, mede PSNR e erro médio absoluto da magnitude do gradiente Sobel. Logs dos motores redirecionados para stderr para manter JSON válido. Não mede OCR, semântica ou fidelidade completa de textos. LaMa e várias fotos continuam não avaliados por ausência de pesos/referências.
+- Seis testes novos: máscara ausente versus inválida, alfa/redimensionamento, dimensão excessiva antes de decode, 16 bits, consenso com notas negativas e seleção com notas inválidas.
+
+**Evidência confirmada:** execução intermediária https://github.com/douglascorreacavasso/CIS/actions/runs/49063424976, 35 testes aprovados; no conjunto anterior de quatro cenários o consenso passou de 2/4 para 4/4. Execução final https://github.com/douglascorreacavasso/CIS/actions/runs/49063474454, job 150920274540, 35 regressões aprovadas, zero reprovadas (0,307 s). Benchmark clássico de 24 execuções concluído; benchmark ampliado produziu 45 candidatos avaliados em 55 combinações planejadas, nove motores com 5/5 cada, incluindo consenso; LaMa e várias fotos 0/5 cada. Todos os candidatos produzidos passaram nos invariantes de integridade verificados. Artefato 16655390184.
+
+Commits: `60ec26aaa2b692ac2f67ff33953d6046c9b92ff9` (máscaras), `b457018fc54b78eee27ce7337fe5a6a3de59ca80` (notas), `4bb86b719a2779920939d24b87d82d2de3d04743` (regressão), `a107fb7250ff75a100b1a97dd82ebe5eeabb0321` (bancada).
+
+Pendências: métricas em resoluções maiores, OCR e geometria em imagens autorizadas, avaliação do seletor frente ao original conhecido, processamento com referência alternativa, LaMa, memória/VRAM real, segurança integral, UI e instaladores. Nenhum motor removido nem dados históricos alterados. Homologação integral: NÃO TESTADO.
+
+### Rodada 05 — limites de dimensões e bancada dos motores (13/12/2026)
+
+Base: `67ec9c137f55e2fbdae2d81442b31c068468dd19`. Limite inicial conservador: 36 milhões de pixels decodificados no leitor compartilhado, sem alterar o limite anterior de 12.000 pixels por lado para redimensionamento. PNG com IHDR válido para inspeção tem dimensões lidas diretamente; outros formatos reconhecidos pelo Pillow têm dimensão inspecionada sem carregar pixels. Rejeição de dimensões inválidas e avisos de descompressão excessiva. O fallback de remoção de prefixo também passa pela inspeção antes da decodificação. Formatos não reconhecidos pelo inspetor continuam no caminho legado, com limite após decodificação e antes de normalização; por isso não há proteção pré-decode universal. A máscara da API ainda possui caminho separado a revisar. Imagens acima do limite devem ser reduzidas em uma cópia externa; não alterar o arquivo original. O limite não é garantia de consumo máximo de RAM e precisa de avaliação em hardware real.
+
+Cinco regressões adicionais: PNG com cabeçalho gigante bloqueado antes de chamar o decoder, JPEG inspecionado sem carregar pixels, PNG válido preservado pixel a pixel, limite pós-decode antes de normalização e cabeçalhos inválidos/desconhecidos. Pillow incluído no CI e leitor incluído nos gatilhos.
+
+Nova bancada `testes/benchmark_marca_motores.py`: quatro imagens sintéticas de 120 × 80 px, com gradiente, textura, grade e interface; defeito retangular e área protegida. Executa restaurador real, com seletor sem treino simulado, receitas desativadas, detecção de rostos simulada, pesos de feedback neutros, sem fotos alternativas e sem baixar LaMa. Mede MAE na região editável e verifica entrada intacta, dimensões/dtype, igualdade fora da autorização e mapa de tipos limitado à área. Não é teste de qualidade perceptual nem de todo o produto.
+
+| Motor | Candidatos avaliados / 4 |
+| --- | ---: |
+| camada | 4 |
+| frequencias | 4 |
+| particulas | 4 |
+| telea | 4 |
+| ns | 4 |
+| clonagem | 4 |
+| lama | 0 |
+| varias_fotos | 0 |
+| tons | 4 |
+| grupos | 4 |
+| consenso | 2 |
+
+34 candidatos avaliados em 44 combinações previstas; 10 sem candidato (incluindo LaMa sem pesos e várias fotos sem referência). Os dois cenários sem consenso não devem ser interpretados como falha reproduzida; investigar a elegibilidade do motor. Nove dos 11 mecanismos produziram candidatos; todos os candidatos gerados passaram nos invariantes verificados. MAE detalhado no artefato JSON, não estabelecer ranking geral a partir de quatro imagens pequenas.
+
+**CI confirmado:** 29 regressões aprovadas, zero reprovadas (0,501 s no último workflow); benchmark clássico de 24 execuções e novo benchmark concluídos. Evidência: https://github.com/douglascorreacavasso/CIS/actions/runs/49060874738 (job 150911911156, artefato 16653652957). Commits: `5954b4691890ca57f13c18227135005732e052d5`, `1177fd5c19dda8c0d1793dc5a00370fb8a7e4d1f`, `b8c9753b6ce96d2e4e975c893cea8d3d4e4afab4`, `bdc0f9f4c4a3c06663d48139d0219dc5721d7ad1`, `b04a817a6cf6d142980ebdfaa75a61fc6f9f7d7b` e `0f76ad06c6fd39bc9fa2f5aedf08d60df349b254`.
+
+Pendências: validação de todos os formatos antes de alocar pixels, máscaras recebidas, qualidade em imagens reais autorizadas, benchmarking de memória e GPU, referência para várias fotos, LaMa, interface, instaladores. Nenhum motor ou dados de aprendizagem removidos. Homologação integral: NÃO TESTADO.
+
+### Rodada 04 — memória e concorrência (12/12/2026)
+
+Base anterior: `1f175a791721c37d4e1f48b3cc0c929b451ae738`.
+
+| ID | Melhoria | Limite |
+| --- | --- | --- |
+| P01 | Consenso por blocos de linhas: pilha, ordenação e mediana ponderada calculadas em blocos; mapa de tipos por máximo incremental | Mantém os candidatos completos em RAM; limite de 1 milhão de elementos da pilha por bloco, exceto mínimo de uma linha |
+| P02 | Descartar notas não finitas no consenso e recusar pesos inválidos ou soma zero | O seletor geral ainda necessita validação própria de notas |
+| P03 | Se o consenso falhar por MemoryError, manter candidatos individuais disponíveis | Não impede encerramento por falta de memória pelo sistema operacional |
+| P04 | Serializar operações mutáveis da API de restauração por trava não bloqueante; liberar em finally | Uma instância do servidor; operação concorrente recebe mensagem para tentar novamente, sem fila automática |
+| P05 | Consultas de estado da oficina e aprendizado continuam acessíveis enquanto processamento está em andamento | Não garante isolamento da oficina em segundo plano nem de outros processos |
+| P06 | Testes de equivalência da mediana ponderada, pesos inválidos, concorrência real de threads e liberação da trava em exceção | Bancada isolada; fluxo HTTP/UI real ainda não homologado |
+
+Commits: `852f2c1e45416382bf8be3b3af00a75848f4779d` (consenso), `0380a57ae3e402f049359aeff7e89e5a013ae895` (trava), `52c0aaf67a88c1130463720d483202a966ffb8c4` (integração servidor), `69afc789c87285cf6409d6d8178e8e4603701e01` (testes).
+
+A meta é preservar a equivalência pixel a pixel para entradas válidas, não alterar a qualidade do resultado. O orçamento de elementos limita temporários, mas não é uma medida de consumo efetivo de RAM. Não declarar redução percentual de memória sem perfil comparativo real. Quatro novos métodos de regressão, além dos vinte anteriores. **Resultado CI confirmado:** 24 métodos de regressão aprovados, 0 reprovados (0,289 s), incluindo os quatro novos. Equivalência exata de imagem e mapa em nove subcasos de blocos e três dimensões, concorrência com threads reais e operação simulada, pesos inválidos e liberação da trava. Benchmark clássico de 24 execuções novamente concluído; artefato 16644740981. Evidência: https://github.com/douglascorreacavasso/CIS/actions/runs/49038976397 (job 150840558231).
+
+Pendências: limite de pixels antes da decodificação, memória de todos os candidatos e galerias, cancelamento/fila e progresso visual, controle da configuração global durante aprendizagem, testes com imagens grandes reais, medição RAM/VRAM, integração completa da interface e plataformas desktop. Nenhum motor removido; dados históricos não modificados.
+
 ### Rodada 03 — segurança da importação web (12/12/2026)
 
 Base: `3d37264ff0451f23df47a9163f9affe3fa66b5de`. Objetivo: proteger o servidor local e as imagens de trabalho sem modificar os motores de restauração.
