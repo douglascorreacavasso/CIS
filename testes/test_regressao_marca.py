@@ -346,6 +346,70 @@ class TestDimensoesImagem(unittest.TestCase):
             with self.subTest(w=w,h=h), self.assertRaises(ValueError):
                 ir._validar_dimensoes(w,h)
 
+class TestMascaraSegura(unittest.TestCase):
+    def setUp(self):
+        self.fn = api_isolada("_mascara", "_decodificar_envio")["_mascara"]
+
+    @staticmethod
+    def b64(im):
+        ok, buf = cv2.imencode(".png", im)
+        assert ok
+        return "data:image/png;base64," + base64.b64encode(buf.tobytes()).decode()
+
+    def test_ausente_e_invalida_distintas(self):
+        self.assertFalse(self.fn({}, "proteger", (4, 6)).any())
+        for v in ("!inválido", base64.b64encode(b"texto").decode()):
+            with self.subTest(v=v), self.assertRaisesRegex(ValueError, "máscara proteger inválida"):
+                self.fn({"proteger": v}, "proteger", (4, 6))
+
+    def test_alpha_e_vizinho_proximo(self):
+        m = np.zeros((2, 3, 4), np.uint8)
+        m[..., :3] = 255
+        m[1, 2, 3] = 255
+        out = self.fn({"proteger": self.b64(m)}, "proteger", (4, 6))
+        esperado = np.zeros((4, 6), np.uint8)
+        esperado[2:, 4:] = 255
+        self.assertTrue(np.array_equal(out, esperado))
+
+    def test_png_gigante_antes_do_decode(self):
+        import struct
+        b = b"\x89PNG\r\n\x1a\n" + struct.pack(">I",13) + b"IHDR" + struct.pack(">II",100000,100000)
+        with patch.object(cv2, "imdecode") as dec:
+            with self.assertRaises(ValueError):
+                self.fn({"proteger": base64.b64encode(b).decode()}, "proteger", (4,6))
+            dec.assert_not_called()
+
+    def test_profundidade_16_bits(self):
+        m = np.array([[0, 20*257, 21*257, 65535]], np.uint16)
+        out = self.fn({"proteger": self.b64(m)}, "proteger", (1,4))
+        self.assertEqual(out.tolist(), [[0,0,255,255]])
+
+
+class TestNotasRestauracao(unittest.TestCase):
+    def test_consenso_notas_negativas_explicitas(self):
+        import restaurador as rs
+        c = {str(i): (np.full((2,2,3), i*40, np.uint8), np.ones((2,2), np.uint8)) for i in range(3)}
+        notas = {"0":-5., "1":-5., "2":-5.}
+        self.assertIsNone(rs.consenso(c, notas))
+        j,t = rs.consenso(c, notas, elegiveis=set(c))
+        self.assertTrue(np.all(j == 40))
+        self.assertTrue(np.all(t == 1))
+        self.assertIsNone(rs.consenso(c, notas, elegiveis={"0","1"}))
+
+    def test_nota_invalida_nao_supera_negativa_valida(self):
+        import restaurador as rs
+        im = np.full((24,32,3), 100, np.uint8)
+        m = np.zeros((24,32),np.uint8)
+        m[8:12,10:14] = 255
+        fake = lambda *a: (im.copy(), np.ones_like(m))
+        sel = SimpleNamespace(treinado=True, nota=lambda k,x: {"telea":-5., "ns":float("nan"), "camada":None}[k])
+        with patch.object(rs,"FUNCS",{k:fake for k in ("telea","ns","camada")}), patch.object(rs,"seletor",return_value=sel), patch.object(rs,"receita_para",return_value=None), patch.object(rs,"rostos",return_value=[]), patch.object(rs,"contexto",return_value=np.zeros(7,np.float32)), patch.object(rs,"auditar",return_value=np.zeros(5,np.float32)), patch.object(rs,"situacao",return_value="teste"):
+            _, rel, _ = rs.restaurar(im,m,motores=["telea","ns","camada"])
+        self.assertEqual(rel["escolhido"],"telea")
+        self.assertEqual(rel["diagnostico_motores"]["ns"],"sem nota válida")
+        self.assertEqual(rel["diagnostico_motores"]["camada"],"sem nota válida")
+
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
