@@ -647,6 +647,12 @@ def tratar(rota, d):
                 J = SR.aumentar(J, aum)
             _gravar_resultado(os.path.join(p, "%02d_limpa.png" % idx), J)
             e["escolhido"] = k
+        # Navegar pelos candidatos não equivale a aprovar um motor.
+        # Clientes antigos mantêm o contrato; a interface atual envia ensinar explicitamente.
+        if d.get("ensinar") is False:
+            _gravar_estado(p, idx, e)
+            return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx),
+                        aprendizado=False)
         med = dict(e.get("medidas") or {})
         med.update(e.get("medidas_var") or {})
         r = RS.lembrar(med, k or None, d.get("recusados") or [], nota=str(d.get("nota") or "")[:300])
@@ -672,7 +678,7 @@ def tratar(rota, d):
             if str(q).startswith("camada~"):
                 RS.ensinar_variante(sit, str(q), False)
         _gravar_estado(p, idx, e)
-        return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), experiencias=r["experiencias"])
+        return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), experiencias=r["experiencias"], aprendizado=True)
 
     if acao == "ajustar":
         # 👎: roda a camada com sub-variáveis diferentes (borda, textura, quanto pega) e mostra como novos candidatos
