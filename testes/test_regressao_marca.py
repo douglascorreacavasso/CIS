@@ -298,6 +298,54 @@ class TestConsensoMemoria(unittest.TestCase):
         self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":3},{k:0 for k in cands}))
         self.assertIsNone(rs.consenso(cands,{"0":1,"1":2,"2":3},{"0":-1}))
 
+class TestDimensoesImagem(unittest.TestCase):
+    def test_png_gigante_bloqueado_antes_do_decoder(self):
+        import struct
+        import imagem_robusta as ir
+        bruto = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 100000, 100000)
+        with patch.object(ir, "_cv_com_avisos") as decoder:
+            with self.assertRaisesRegex(ValueError, "megapixels"):
+                ir.ler(bruto)
+            decoder.assert_not_called()
+
+    def test_jpeg_gigante_bloqueado_por_cabecalho(self):
+        import imagem_robusta as ir
+        from PIL import Image
+        import io
+        buf = io.BytesIO()
+        Image.new("RGB", (20, 20)).save(buf, format="JPEG")
+        b = buf.getvalue()
+        with self.assertRaises(ValueError):
+            ir.verificar_cabecalho(b, limite_pixels=399)
+        self.assertEqual(ir.verificar_cabecalho(b, limite_pixels=400), (20, 20))
+
+    def test_png_normal_preservado(self):
+        import imagem_robusta as ir
+        rng = np.random.default_rng(42)
+        im = rng.integers(0, 256, (32, 44, 3), dtype=np.uint8)
+        ok, buf = cv2.imencode(".png", im)
+        self.assertTrue(ok)
+        self.assertEqual(ir.verificar_cabecalho(buf.tobytes()), (44, 32))
+        out, rel = ir.ler(buf.tobytes())
+        self.assertTrue(np.array_equal(out, im))
+        self.assertEqual(rel["tamanho"], [44, 32])
+
+    def test_limite_pos_decode_antes_da_normalizacao(self):
+        import imagem_robusta as ir
+        with patch.object(ir, "verificar_cabecalho"), patch.object(ir, "_cv_com_avisos", return_value=(np.zeros((3,4,3),np.uint8), "")), patch.object(ir, "_validar_dimensoes", side_effect=ValueError("limite")), patch.object(ir, "_normalizar") as norm:
+            with self.assertRaisesRegex(ValueError, "limite"):
+                ir.ler(b"teste")
+            norm.assert_not_called()
+
+    def test_cabecalho_desconhecido_e_dimensoes_invalidas(self):
+        import imagem_robusta as ir
+        self.assertIsNone(ir.verificar_cabecalho(b"teste"))
+        with self.assertRaises(ValueError):
+            ir.verificar_cabecalho(b"teste", exigir=True)
+        for w,h in ((0,10), (10,-1), (6001,6000)):
+            with self.subTest(w=w,h=h), self.assertRaises(ValueError):
+                ir._validar_dimensoes(w,h)
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
