@@ -5,6 +5,7 @@ Ferramentas (variantes), cada uma uma forma de reconstruir pelos lados:
                 (cópia transladada: grão e textura, sem borrão). Uma direção por pedaço marcado.
   lados_liso  = a mesma direção, ligando as cores dos dois lados (bom em superfície lisa: parede, céu, barra preta)
   entorno     = preenchimento pelo entorno (Telea) — o antigo, para comparar
+  plano       = ajuste de iluminação local em superfície lisa; recusa se o entorno não for compatível
 As notas bom / mais ou menos / ruim que a pessoa dá viram a ordem das ferramentas (aprendizado/marca_retoque.json)."""
 import json
 import os
@@ -18,7 +19,7 @@ import restaurar_cena as RC
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 ARQ = os.path.join(RAIZ, "aprendizado", "marca_retoque.json")
-VARIANTES = ("lados", "lados_liso", "entorno")
+VARIANTES = ("lados", "lados_liso", "entorno", "plano")
 PONTOS = {"bom": 2.0, "mais": 0.5, "ruim": -1.5}
 
 
@@ -32,7 +33,10 @@ def _ler():
 def ordem():
     d = _ler()
     pl = d.get("placar") or {}
-    return sorted(VARIANTES, key=lambda v: (-float(pl.get(v, 0.0)), VARIANTES.index(v)))
+    ordem_base = sorted(VARIANTES, key=lambda v: (-float(pl.get(v, 0.0)), VARIANTES.index(v)))
+    if float(pl.get("plano", 0.0)) <= 0:
+        ordem_base.remove("plano"); ordem_base.append("plano")
+    return ordem_base
 
 
 def anotar(variante, nota, situacao=""):
@@ -50,10 +54,58 @@ def anotar(variante, nota, situacao=""):
     return pl
 
 
+def _plano_local(img, B):
+    """Retoque conservador de superfícies lisas; rejeita regiões sem apoio local."""
+    out = img.copy()
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(B.astype(np.uint8), connectivity=8)
+    aceitos = recusados = 0
+    H, W = B.shape
+    for k in range(1, n):
+        x, y, w, h, area = map(int, stats[k])
+        r = max(4, min(16, max(w, h) // 2))
+        x0, x1 = max(0, x-r), min(W, x+w+r)
+        y0, y1 = max(0, y-r), min(H, y+h+r)
+        if (x1-x0)*(y1-y0) > 1000000:
+            recusados += 1
+            continue
+        comp = lab[y0:y1, x0:x1] == k
+        todos = B[y0:y1, x0:x1]
+        anel = (cv2.dilate(comp.astype(np.uint8), RC._ker(r)) > 0) & ~todos
+        yy, xx = np.nonzero(anel)
+        ty, tx = np.nonzero(comp)
+        if (len(xx) < 24 or xx.min() >= tx.min() or xx.max() <= tx.max()
+                or yy.min() >= ty.min() or yy.max() <= ty.max()):
+            recusados += 1
+            continue
+        # Coordenadas normalizadas; amostra determinística e verificação em
+        # TODOS os pixels de referência, inclusive os que não entram no ajuste.
+        escala = float(max(x1-x0, y1-y0))
+        def matriz(xx, yy):
+            return np.column_stack((np.ones(len(xx)), xx/escala, yy/escala))
+        X = matriz(xx, yy)
+        rec = img[y0:y1, x0:x1][anel].astype(np.float64)
+        passo = max(1, (len(xx)+4095)//4096)
+        coef, _, rank, _ = np.linalg.lstsq(X[::passo], rec[::passo], rcond=None)
+        erro = np.abs(X @ coef - rec)
+        if rank != 3 or np.percentile(erro, 95) > 1.5 or erro.max() > 4.0:
+            recusados += 1
+            continue
+        pred = matriz(tx, ty) @ coef
+        if not np.isfinite(pred).all() or pred.min() < -0.5 or pred.max() > 255.5:
+            recusados += 1
+            continue
+        out[y0:y1, x0:x1][comp] = np.rint(np.clip(pred, 0, 255)).astype(np.uint8)
+        aceitos += 1
+    return out, dict(componentes_aceitos=aceitos, componentes_recusados=recusados)
+
+
 def retocar(img, marcado, variante="lados"):
     """img: foto já sem a logo; marcado: bool (onde a pessoa disse que está diferente)."""
     t = time.time()
     B = cv2.dilate(marcado.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    if variante == "plano":
+        out, info = _plano_local(img, B)
+        return out, dict(info, variante=variante, segundos=round(time.time() - t, 2))
     if variante == "entorno":
         out = cv2.inpaint(img, B.astype(np.uint8) * 255, 4, cv2.INPAINT_TELEA)
         return out, dict(variante=variante, segundos=round(time.time() - t, 2))
