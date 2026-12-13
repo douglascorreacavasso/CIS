@@ -26,6 +26,16 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 11 — retoques sem perda de resolução e desfazer seguro (13/12/2026)
+
+Base: `96e07b514f57891347ab5edda1ef0940d160191e`. O retoque anteriormente reduzia a imagem ampliada à dimensão original. Agora opera nas dimensões do resultado atual, redimensiona máscaras por vizinho próximo, limita alterações à seleção dilatada em um pixel e exclui a proteção. Recusa máscara sem referência externa ou saída de formato inválido. A prévia não aceita possui URL própria e não substitui o resultado; tentativas sem alteração não são promovidas. Desfazer verifica SHA-256 do resultado corrente para evitar substituir uma edição posterior. Backups legados sem hash não são restaurados automaticamente pelo desfazer. O histórico continua disponível para versões já arquivadas.
+
+A configuração de cópia direcional passou a ser local à chamada, sem modificar a configuração global. O valor padrão das chamadas históricas permanece compatível. A interface sincroniza a imagem após desfazer e não promove tentativa sem alteração. Nenhum dado de aprendizado ou código do Carimbo foi alterado.
+
+Quatro novos testes: retoque real em imagem ampliada com preservação de pixels e desfazer, prévia isolada, recusa de desfazer obsoleto, isolamento de configuração em exceção. CI monitora também `restaurar_cena.py`. Execução: https://github.com/douglascorreacavasso/CIS/actions/runs/49151662642. Resultado a confirmar. Commits `0a35192a61f4ee0c31c81552bfdb0d66200741f6`, `748016d207cdbab65d5ba558d6d73e3f795f3386`, `d4151c6ed9fa7253c1aaaa4e9a838e51d7e7562e`, `26b15d5d4554ced35ea02039637d5994920390d2`, `88e9e30f85dbe66dc352b590a60e31fce1d444e0`, `d8592c2c42809d5e7fbfa8ab91e829166e327095`.
+
+Limitações: não há transação única envolvendo todos os arquivos de sessão; a interface ainda não foi validada em navegador nesta rodada; o teste de retoque usa imagem sintética, não fotos Titanic. Não houve homologação visual nem treinamento de novos motores. Restauração de imagens próprias ou autorizadas permanece o escopo.
+
 ### Rodada 10 — preservação de resultados e correção do fluxo de restauração (13/12/2026)
 
 Base conferida: `ab6ebad2fc6eb714903db34abd247303b68ad848`. A decisão é manter a qualidade previamente aprovada como referência, não presumir que uma nova execução é superior. O motor histórico Carimbo (`7f94a165489be8a417a7f5a697eed5456d84ec39`) e os dados de aprendizado foram preservados.
