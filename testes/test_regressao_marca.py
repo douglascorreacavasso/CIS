@@ -693,6 +693,51 @@ class TestRetoqueSeguro(unittest.TestCase):
             self.chamar("desfazer_retoque",idx=idx)
         self.assertEqual(a.read_bytes(),antes)
 
+    def test_desfazer_recusa_historico_corrompido(self):
+        idx,a,base,m,prot=self.preparar()
+        self.chamar("retocar",idx=idx,marcas=self.b64(m),variante="entorno")
+        antes=a.read_bytes()
+        estado=self.api._estado(str(a.parent),idx)
+        src=Path(self.api._pasta_historico(a))/(estado["retoque_anterior_sha"]+".png")
+        src.write_bytes(b"arquivo danificado")
+        with self.assertRaisesRegex(ValueError,"corrompida"):
+            self.chamar("desfazer_retoque",idx=idx)
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_copia_historica_corrompida_reparada_com_bytes_conhecidos(self):
+        idx,a,base,m,prot=self.preparar()
+        antes=a.read_bytes()
+        sha=self.api._arquivar_resultado(a)
+        src=Path(self.api._pasta_historico(a))/(sha+".png")
+        src.write_bytes(b"danificado")
+        self.api._gravar_resultado(a,base+1)
+        self.assertEqual(src.read_bytes(),antes)
+        self.assertEqual(hashlib.sha256(src.read_bytes()).hexdigest(),sha)
+
+    def test_falha_ao_gravar_novo_retoque_nao_perde_desfazer(self):
+        idx,a,base,m,prot=self.preparar()
+        self.chamar("retocar",idx=idx,marcas=self.b64(m),variante="entorno")
+        antes=a.read_bytes()
+        with patch.object(self.api.RT,"retocar",return_value=(np.full(base.shape,42,np.uint8),{})),patch.object(self.api,"_gravar_resultado",side_effect=OSError("disco")):
+            with self.assertRaisesRegex(OSError,"disco"):
+                self.chamar("retocar",idx=idx,marcas=self.b64(m),variante="entorno")
+        self.assertEqual(a.read_bytes(),antes)
+        self.chamar("desfazer_retoque",idx=idx)
+        self.assertTrue(np.array_equal(cv2.imread(str(a)),base))
+
+    def test_primeiro_retoque_desfaz_para_original_exato(self):
+        idx,a,base,m,prot=self.preparar()
+        a.unlink()
+        original=a.parent/f"{idx:02d}.png"
+        antes=original.read_bytes()
+        im=cv2.imread(str(original))
+        with patch.object(self.api.RT,"retocar",return_value=(np.full(im.shape,42,np.uint8),{})):
+            res=self.chamar("retocar",idx=idx,marcas=self.b64(m),variante="entorno")
+        self.assertTrue(res["aceito"])
+        self.chamar("desfazer_retoque",idx=idx)
+        self.assertEqual(a.read_bytes(),antes)
+        self.assertEqual(original.read_bytes(),antes)
+
     def test_configuracao_direcional_nao_vaza(self):
         import retoque_marca as rt
         img=np.full((24,32,3),80,np.uint8);m=np.zeros(img.shape[:2],bool);m[10:14,13:17]=True
