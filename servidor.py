@@ -573,7 +573,7 @@ class Tratador(BaseHTTPRequestHandler):
             # (12/11) analisar de novo a MESMA página: usa a mesma pasta (lá estão o original e o que você apagou)
             # (13/11) ou a página ainda em rascunho (imagem importada e marcada à mão antes do Analisar)
             p_ = caminho_seguro(SAIDAS, str(d["id"]))
-            if p_ and ((d.get("preservar") and os.path.isfile(os.path.join(p_, "analise_original.json"))) or os.path.isfile(os.path.join(p_, "rascunho.json"))):
+            if p_ and ((isinstance(d.get("preservar"), list) and os.path.isfile(os.path.join(p_, "analise_original.json"))) or os.path.isfile(os.path.join(p_, "rascunho.json"))):
                 idt = str(d["id"])
         pasta = os.path.join(SAIDAS, idt)
         os.makedirs(pasta, exist_ok=True)
@@ -603,7 +603,7 @@ class Tratador(BaseHTTPRequestHandler):
             if an.get("visao", {}).get("titulo"):
                 op["titulo"] = an["visao"]["titulo"]
             mescla = None
-            if d.get("preservar"):
+            if isinstance(d.get("preservar"), list):
                 # (12/11, Douglas) a imagem já tem as suas marcações: a análise nova NÃO apaga nada seu.
                 # Fica tudo o que você tem; da análise nova só entra o que é novo (o que você apagou não volta).
                 try:

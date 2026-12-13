@@ -803,7 +803,7 @@ async function analisarEntrada(emBranco = false) {
   if (!atual && _rascunho) await _rascunho;   // a página-rascunho ainda estava sendo criada
   if (seq !== _entradaSeq) return null;
   if (!atual) { aviso('Não foi possível abrir o rascunho. Importe a imagem novamente.', true); return null; }
-  const els_ = atual && atual.analise && atual.analise.elementos, mesma = els_ && els_.length && atual.id && (atual.entrada_nome === nomeImagem || !atual.entrada_nome);
+  const els_ = atual && atual.analise && atual.analise.elementos, mesma = Array.isArray(els_) && atual.id && (atual.entrada_nome === nomeImagem || !atual.entrada_nome);
   const rasc = atual && atual.rascunho && atual.entrada_nome === nomeImagem;
   try { const j = await chamar('/api/analisar', {nome:nomeImagem, imagem:imagemDataURL, opcoes:opcoes(), preservar: mesma ? els_ : null, id: mesma || rasc ? atual.id : null, pagina_em_branco: emBranco === true}, mesma ? 'Analisando de novo (suas marcações ficam)…' : 'Analisando a imagem…'); if (seq !== _entradaSeq) return null; receber(j);
     if (j.analise && j.analise.entrada_nome === undefined && window.atual) window.atual.entrada_nome = nomeImagem;

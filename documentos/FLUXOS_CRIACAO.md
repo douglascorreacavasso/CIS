@@ -38,3 +38,6 @@ Abra o CIS local pelo inicializador existente. A central de projetos oferece tr�
 - Testes adicionais: `python -m unittest discover -s testes -p test_importacao_site.py -v` e `python -m unittest discover -s testes -p test_site_fonte.py -v`.
 
 - Respostas atrasadas de geração, importação e abertura não substituem uma entrada mais recente; exportação solicita atualização das alterações visuais pendentes da página ativa. Atualize as outras páginas antes de exportar.
+
+### Capturas reais de homologação
+Execute `python -m pip install playwright`, `python -m playwright install chromium` e `python testes/evidencias_fluxos.py` em uma cópia com dependências. O roteiro abre o navegador real, percorre os três cartões, importa fixtures, salva uma alteração na cópia original e captura a interface em `evidencias-fluxos/`. As imagens só existem quando a execução terminar; não são mockups. A homologação da inserção e edição manual de componentes continua separada.
