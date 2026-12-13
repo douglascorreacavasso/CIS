@@ -26,6 +26,35 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 09 — 100 mil ciclos de verificação e repetição após correções (13/12/2026)
+
+A revisão local de base foi `74d0a551637ce244fd14072382b2cc21d2b2354a`. Os três módulos examinados foram comparados por hash Git com a revisão atual antes das alterações. Bancada CPU determinística (seed 20261213, OpenCV 4.13.0, NumPy 2.3.5), 20 mil microcasos por grupo, executada duas vezes com a mesma sequência de entradas; total de 200 mil chamadas de verificação. Não são 200 mil execuções completas do aplicativo, fotografias, agentes ou alterações de código.
+
+| Grupo | Casos por execução | Falhas antes | Falhas depois |
+| --- | ---: | ---: | ---: |
+| Limites de dimensão | 20000 | 2239 | 0 |
+| Decodificação de máscaras | 20000 | 0 | 0 |
+| Consenso | 20000 | 2000 | 0 |
+| Escaneamento e limites da seleção | 20000 | 3909 | 0 |
+| Integridade de restauração de superfícies | 20000 | 0 | 0 |
+| Total | 100000 | 8148 | 0 |
+
+Antes: 91.852 casos aprovados em 27,053 s. Depois: 100.000 invariantes aprovados em 24,588 s. Foram reproduzidos e corrigidos três tipos de defeito: produto de dimensões NumPy sujeito a overflow, falha do consenso ao receber candidatos com formas incompatíveis, fechamento morfológico invadindo lacunas não selecionadas. Commits `a2a266e7bef7968ca2f446ba34c21990b01f22dc`, `c647f736186d63110dc3d81ad0c6b9d4a6e5b72e`, `a24f749b132824f0141b0a705e047b16fadddc0d`. Os hashes dos três módulos testados após correção coincidiram com os arquivos publicados. Três regressões direcionadas acrescentadas em `e6342c7cec9d2def2a811a7615dc869c93419821`; execução CI https://github.com/douglascorreacavasso/CIS/actions/runs/49115480080.
+
+**Qualidade visual continua REPROVADA.** Na bancada de superfícies sintéticas (24×32, defeito de 3×3, 10 mil casos por motor Telea/NS alternados), o MAE em relação à referência original melhorou em 15.546, piorou em 4.422 e ficou igual em 32. A distribuição não mudou depois das correções de integridade, que não alteraram os dois motores avaliados.
+
+| Superfície | Casos | MAE menor | MAE maior | Igual |
+| --- | ---: | ---: | ---: | ---: |
+| Gradiente | 4000 | 3961 | 39 | 0 |
+| Faixas | 4000 | 2606 | 1388 | 6 |
+| Diagonais | 4000 | 2661 | 1330 | 9 |
+| Textura | 4000 | 3009 | 979 | 12 |
+| Círculo | 4000 | 3309 | 686 | 5 |
+
+O estudo distingue invariantes de qualidade. A documentação oficial OpenCV 4.13 (https://docs.opencv.org/4.13.0/d7/d8b/group__photo__inpaint.html) define as máscaras binárias de região editável e os dois algoritmos clássicos. O estudo de avaliação de intervenção espacial (https://link.springer.com/article/10.1007/s44163-026-01767-2) fundamenta a distinção entre fidelidade na região e preservação fora dela; o projeto Hypothesis (https://github.com/HypothesisWorks/hypothesis) demonstra a utilidade de entradas geradas e redução de contraexemplos. Nesta rodada usamos NumPy com seed fixa, não Hypothesis. Recomendações: medir continuidade de bordas e similaridade estrutural, registrar piores casos, testar resoluções maiores e comparar contra referência limpa conhecida. Não treinar nem aprovar resultados somente pela ausência de exceção.
+
+As fotografias pessoais não foram publicadas; o relatório da rodada anterior registrou 0/13 aprovadas visualmente. Nesta rodada não houve nova homologação do lote Titanic nem avaliação de LaMa/GPU. Nenhuma promessa de remoção perfeita. O seletor sem treino e a qualidade em superfícies geométricas seguem pendentes. Os 11 motores e arquivos de aprendizagem foram mantidos.
+
 ### Rodada 08 — homologação do fluxo da API e preparação do lote Titanic (13/12/2026)
 
 Base: `f1596178d07c30b48116a07520c92e82554aa709`. Foi executada uma nova bateria, sem alterar motores ou dados históricos. Novos testes importam a API real e utilizam diretório temporário, leitor, codificador, persistência, máscaras, motores CPU e resposta real da rota; oficina, aquecimento LaMa, seletor treinado e detecção de rostos isolados para não alterar aprendizagem nem depender de GPU. Receitas desligadas nos casos novos.
