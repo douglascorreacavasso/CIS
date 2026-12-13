@@ -530,28 +530,66 @@ class Seletor:
         self.X = {k: [] for k in MOTORES}
         self.y = {k: [] for k in MOTORES}
         self.w = {k: [] for k in MOTORES}
+        self.amostras_invalidas = 0
         if os.path.isfile(ARQ_SINT):
-            d = np.load(ARQ_SINT)
-            for k in MOTORES:
-                if "X_" + k in d:
-                    self.X[k] += list(d["X_" + k]); self.y[k] += list(d["y_" + k]); self.w[k] += [1.0] * len(d["y_" + k])
+            try:
+                with np.load(ARQ_SINT, allow_pickle=False) as d:
+                    for k in MOTORES:
+                        if "X_" + k not in d:
+                            continue
+                        try:
+                            X, y = d["X_" + k], d["y_" + k]
+                            if X.ndim != 2 or y.ndim != 1 or len(X) != len(y):
+                                raise ValueError("amostras e notas incompatíveis")
+                            self.X[k].extend(X)
+                            self.y[k].extend(y)
+                            self.w[k].extend([1.0] * len(y))
+                        except (ValueError, KeyError, TypeError, OSError):
+                            self.amostras_invalidas += 1
+            except (ValueError, OSError, EOFError):
+                self.amostras_invalidas += 1
         if os.path.isfile(ARQ_EXP):
             for ln in open(ARQ_EXP, encoding="utf-8"):
                 try:
                     e = json.loads(ln)
                 except ValueError:
                     continue
-                for k, x in (e.get("medidas") or {}).items():
+                if not isinstance(e, dict) or not isinstance(e.get("medidas"), dict):
+                    self.amostras_invalidas += 1
+                    continue
+                recusados = e.get("recusados") or []
+                if not isinstance(recusados, (tuple, list)):
+                    self.amostras_invalidas += 1
+                    continue
+                for k, x in e["medidas"].items():
                     if k in self.X:
                         bom = k == e.get("escolhido")
-                        ruim = k in (e.get("recusados") or [])
+                        ruim = k in recusados
                         # 👍 = bom, 👎 = ruim, sem marcar = médio (pesa menos: a pessoa nem olhou direito)
                         nota = 40.0 if bom else 12.0 if ruim else 24.0
-                        self.X[k].append(np.array(x, np.float32)); self.y[k].append(nota); self.w[k].append(5.0 if (bom or ruim) else 1.5)
+                        self.X[k].append(x); self.y[k].append(nota); self.w[k].append(5.0 if (bom or ruim) else 1.5)
         self._prep()
 
     def _prep(self):
         self.A = {}
+        # Sete medidas de contexto + cinco do auditor. Filtrar somente em
+        # memória: o acervo persistido permanece intacto.
+        for k in MOTORES:
+            X, y, w = [], [], []
+            for xi, yi, wi in zip(self.X[k], self.y[k], self.w[k]):
+                try:
+                    with np.errstate(over="ignore", invalid="ignore"):
+                        xi = np.asarray(xi, dtype=np.float32)
+                        yi, wi = float(yi), float(wi)
+                    if (xi.shape != (12,) or not np.isfinite(xi).all()
+                            or not np.isfinite(yi) or not np.isfinite(wi) or wi <= 0
+                            or np.max(np.abs(xi)) > 1e12 or abs(yi) > 1e12 or wi > 1e12):
+                        raise ValueError("amostra inválida")
+                except (TypeError, ValueError, OverflowError):
+                    self.amostras_invalidas = getattr(self, "amostras_invalidas", 0) + 1
+                    continue
+                X.append(xi); y.append(yi); w.append(wi)
+            self.X[k], self.y[k], self.w[k] = X, y, w
         tudo = [x for k in MOTORES for x in self.X[k]]
         if not tudo:
             self.mu, self.sd = None, None
@@ -568,10 +606,22 @@ class Seletor:
         if k not in self.A:
             return None
         X, y, w = self.A[k]
-        d = (((x - self.mu) / self.sd - X) ** 2).sum(1)
-        i = np.argsort(d)[:viz]
-        pe = w[i] / (1.0 + d[i])
-        return float((y[i] * pe).sum() / pe.sum())
+        try:
+            x = np.asarray(x, dtype=np.float32)
+            if x.shape != (12,) or not np.isfinite(x).all() or viz < 1:
+                return None
+            with np.errstate(over="ignore", invalid="ignore"):
+                d = (((x - self.mu) / self.sd - X) ** 2).sum(1)
+            i = np.argsort(d)[:viz]
+            i = i[np.isfinite(d[i])]
+            pe = w[i] / (1.0 + d[i])
+            soma = pe.sum()
+            if not np.isfinite(soma) or soma <= 0:
+                return None
+            nota = float((y[i] * pe).sum() / soma)
+            return nota if np.isfinite(nota) else None
+        except (ValueError, TypeError, OverflowError):
+            return None
 
     @property
     def treinado(self):
@@ -708,6 +758,10 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
         if "varias_fotos" in elegiveis:
             notas["varias_fotos"] = round(float(max(outros) + 1) if rec > 0.7 and outros else min(outros or [0]) - 1, 2)
     ordem = sorted(notas, key=lambda k: (k not in elegiveis, -notas[k]))
+    if not elegiveis:
+        return img.copy(), dict(escolhido=None, motivo="nenhum motor com nota válida",
+                                ordem=ordem, notas=notas, diagnostico_motores=diagnostico,
+                                revisar=["nenhum candidato pôde ser avaliado"]), (cands if devolver_todos else {})
     escolhido = ordem[0]
     revisar = []
     rs = rostos(img)
@@ -719,7 +773,7 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
         if revisar:
             # rosto: prefere quem recupera ou estima; motor que inventa fica só como opção
             for k in ordem:
-                if (cands[k][1] == INVENT).sum() <= 0.2 * max(1, (cands[k][1] > 0).sum()):
+                if k in elegiveis and (cands[k][1] == INVENT).sum() <= 0.2 * max(1, (cands[k][1] > 0).sum()):
                     escolhido = k
                     break
     J, tipo = cands[escolhido]
@@ -741,7 +795,11 @@ def pesos_pessoa():
                 e = json.loads(ln)
             except ValueError:
                 continue
-            for k in (e.get("medidas") or {}):
+            if not isinstance(e, dict) or not isinstance(e.get("medidas"), dict):
+                continue
+            if not isinstance(e.get("recusados") or [], (list, tuple)):
+                continue
+            for k in e["medidas"]:
                 v = 1.0 if k == e.get("escolhido") else 0.1 if k in (e.get("recusados") or []) else 0.5
                 soma[k] = soma.get(k, 0) + v
                 n[k] = n.get(k, 0) + 1
