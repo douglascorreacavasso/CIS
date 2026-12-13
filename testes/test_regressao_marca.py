@@ -714,6 +714,64 @@ class TestSegundaReceita(unittest.TestCase):
             self.chamar("acabamento",idx=idx,modo="anterior")
 
 
+class TestTerceiraReceita(unittest.TestCase):
+    setUp=TestSegundaReceita.setUp
+    b64=staticmethod(TestSegundaReceita.b64)
+    chamar=TestSegundaReceita.chamar
+    preparar=TestSegundaReceita.preparar
+    def test_qualidade_sequencial_e_historico(self):
+        idx,a,ref,base,m=self.preparar()
+        with self.assertRaisesRegex(ValueError,"segunda receita"):
+            self.chamar("qualidade",idx=idx)
+        segunda=self.chamar("acabamento",idx=idx,modo="anterior")
+        cand=segunda["candidatos"]["plano"]
+        self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=segunda["base_sha"],sha=cand["sha"])
+        antes=a.read_bytes()
+        with patch.object(self.api.CB,"tirar",side_effect=AssertionError("não deve repetir Carimbo")),patch.object(self.api.RT,"retocar",side_effect=AssertionError("não deve repetir acabamento")):
+            q=self.chamar("qualidade",idx=idx,fator=2)
+        self.assertEqual(a.read_bytes(),antes)
+        self.assertFalse(q["aplicado"])
+        self.assertEqual(q["info"]["segunda_etapa"],"avaliada")
+        self.assertEqual(q["info"]["largura"],ref.shape[1]*2)
+        self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        self.assertEqual(cv2.imread(str(a)).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
+        self.assertEqual((Path(self.api._pasta_historico(a))/(q["base_sha"]+".png")).read_bytes(),antes)
+        with self.assertRaisesRegex(ValueError,"já foi aplicada"):
+            self.chamar("qualidade",idx=idx,fator=2)
+
+    def test_qualidade_recusa_previa_obsoleta(self):
+        idx,a,ref,base,m=self.preparar()
+        q=self.chamar("qualidade",idx=idx,fator=1,pular_segunda=True)
+        self.api._gravar_resultado(a,base+1)
+        antes=a.read_bytes()
+        with self.assertRaisesRegex(ValueError,"desatualizada"):
+            self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_impulsos_isolados_sem_modificar_bordas_ou_protecao(self):
+        import qualidade_foto as qf
+        ref=np.full((40,60,3),90,np.uint8);ref[:,30:]=180
+        im=ref.copy();im[12,12]=245;im[20,12]=245
+        prot=np.zeros(im.shape[:2],np.uint8);prot[20,12]=255
+        out,info=qf.melhorar(im,1,prot)
+        esperado=im.copy();esperado[12,12]=90
+        np.testing.assert_array_equal(out,esperado)
+        self.assertEqual(info["pixels_isolados_corrigidos"],1)
+        self.assertEqual(im[12,12,0],245)
+
+    def test_dimensoes_e_limites(self):
+        import qualidade_foto as qf
+        im=np.full((20,30,3),90,np.uint8)
+        for fator in (1,2,4):
+            out,info=qf.melhorar(im,fator)
+            self.assertEqual(out.shape,(20*fator,30*fator,3))
+            self.assertTrue(np.all(out==90))
+        for fator in (0,3,True):
+            with self.assertRaises(ValueError):qf.melhorar(im,fator)
+        with patch.object(qf,"MAX_PIXELS",100):
+            with self.assertRaises(ValueError):qf.melhorar(im,2)
+
+
 class TestLimitesCarimbo(unittest.TestCase):
     setUp = TestFluxoRealRestauracao.setUp
     b64 = staticmethod(TestFluxoRealRestauracao.b64)
