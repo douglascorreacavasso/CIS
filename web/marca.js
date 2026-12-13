@@ -582,14 +582,14 @@ addEventListener('keyup', e => { if (e.key === ' ' && S.comparar) { S.comparar =
       else if (a === 'limpar-caneta') { if (f.marcas) f.marcas.getContext('2d').clearRect(0, 0, f.w, f.h); desenhar(); }
       else if (a === 'tentar') await tentar(ET.etapa === 'pincel' ? proximaFerramenta() : 'auto');
       else if (a === 'nota') { const n = b.dataset.n; await api('nota', {idx: f.idx, variante: PP.ultimaVar, nota: n, situacao: (f.carimbo && f.carimbo.cena) || ''});
-        if (n === 'ruim') { await api('desfazer_retoque', {idx: f.idx}); const prox = (PP.ordem || []).filter(v => v !== PP.ultimaVar && !(PP.tentadas || []).includes(v))[0];
+        if (n === 'ruim') { const anterior = await api('desfazer_retoque', {idx: f.idx}); f.limpa = anterior.resultado; await recarregar(f); const prox = (PP.ordem || []).filter(v => v !== PP.ultimaVar && !(PP.tentadas || []).includes(v))[0];
           if (prox) { aviso('Anotado. Tentando outra ferramenta no mesmo lugar…'); await tentar(prox); } else { aviso('Anotado. Já tentei todas aqui: marque de novo com a caneta (mais justo ou mais largo) e tente outra vez.'); await recarregar(f); } }
         else { aviso(n === 'bom' ? 'Anotado: essa ferramenta sobe na lista.' : 'Anotado.'); guardarRetoque(f); PP.ultimaVar = null; acumular(f); if (f.marcas) f.marcas.getContext('2d').clearRect(0, 0, f.w, f.h); mostrar(); desenhar(); } }
       else if (a === 'ok') { if (PP.ultimaVar) { guardarRetoque(f); PP.ultimaVar = null; } try { await api('biblioteca_guardar', {idx: f.idx}); } catch (er) {} if (PP.reforco) { PP.rect = null; verTudo(); ir(1); } else ir(5); }
       else if (a === 'foto-toda') { etapa('removendo'); carga(true); await removerFoco(null);
         // (21/11) a foto inteira é refeita a partir da original: refaz por cima os retoques aprovados no passo 4 (antes eles se perdiam)
         for (const rt of (f.retoquesAceitos || [])) { $('.carga', A).textContent = 'Refazendo os seus ajustes do passo 4…';
-          const jr = await api('retocar', {idx: f.idx, marcas: rt.marcas, proteger: f.prot.toDataURL('image/png'), variante: rt.variante}); f.limpa = jr.resultado; }
+          const jr = await api('retocar', {idx: f.idx, marcas: rt.marcas, proteger: f.prot.toDataURL('image/png'), variante: rt.variante}); if(jr.aceito) f.limpa = jr.resultado; }
         if ((f.retoquesAceitos || []).length) f.imgLimpa = await carregarImg(f.limpa);
         verTudo(); S.ver = 'depois'; marcarVer(); aviso('Pronto: a foto inteira foi limpa com o mesmo carimbo. Se algo ficou estranho, arraste um retângulo nele.'); PP.rect = null; ir(1); PP.reforco = true; mostrar(); ET.voltas++; etapa('avalie'); }
       else if (a === 'todas') { await todas(f); }
@@ -603,6 +603,7 @@ addEventListener('keyup', e => { if (e.key === ' ' && S.comparar) { S.comparar =
   async function recarregar(f) { f.limpa = f.limpa.split('?')[0] + '?t=' + Date.now(); f.imgLimpa = await carregarImg(f.limpa); desenhar(); }
   async function tentar(variante) { const f = f_(); if (!f.marcas || !temTinta(f.marcas)) return aviso('Passe a caneta verde onde ficou diferente.', true);
     etapa('removendo'); carga(true); try { const j = await api('retocar', {idx: f.idx, marcas: marcasJuntas(f).toDataURL('image/png'), proteger: f.prot.toDataURL('image/png'), variante});
+      if(j.aceito === false){ PP.ultimaVar = null; etapa('pincel'); aviso('Esta ferramenta não alterou a região. O resultado anterior foi mantido.'); return; }
       PP.ultimaVar = j.variante; PP.ordem = j.ordem; PP.tentadas = variante === 'auto' ? [j.variante] : (PP.tentadas || []).concat(j.variante);
       f.limpa = j.resultado; f.imgLimpa = await carregarImg(j.resultado); S.ver = 'depois'; marcarVer(); mostrar(); desenhar(); ET.voltas++; etapa('avalie'); } finally { carga(false); } }
   const temTinta = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 20) return true; return false; };
