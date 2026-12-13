@@ -26,6 +26,14 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 17 — limites de atuação do Carimbo e da varredura localizada (13/12/2026)
+
+Base: `21f1dab2af5431d314c2656c75493a620c45d943`. O Carimbo reaplicava a proteção em algumas etapas intermediárias, mas caminhos posteriores de preenchimento e acabamento podiam modificar pixels protegidos. Agora a proteção é reaplicada na saída do próprio motor, com exclusão da máscara correspondente. Sem proteção, mantém o comportamento anterior. A API valida o retângulo de foco, bloqueia alterações fora dele mesmo quando uma etapa global expande a seleção, e inclui na máscara os pixels efetivamente alterados pelo acabamento do Carimbo.
+
+Commits `fc2563f21a75bb6df105c62f08c389301e24879c`, `22b58e5330e045317d97ead41cd0d633db9a80a6`, `469cff20a3fcadb43f3d0f908a99df1b3b200f2a`. Três novos testes de integração e unidade simulam caminhos de acabamento, expansão indevida e foco inválido. CI https://github.com/douglascorreacavasso/CIS/actions/runs/49159817405; resultado a confirmar.
+
+Limites: não houve nova avaliação das 13 fotos Titanic, GPU, LaMa ou interface gráfica. A mudança melhora o confinamento das alterações, não comprova remoção adicional nem fidelidade perceptual. Os dados de aprendizagem permanecem intactos. A máscara contabiliza também alterações efetivas do acabamento inicial, não é prova de remoção correta. A ampliação opcional é um processamento distinto, com mudança de resolução.
+
 ### Rodada 16 — consistência da avaliação do aprendizado (13/12/2026)
 
 Base: `92404599794e28e8874234205a2a01061b13dc1e`. A leitura JSONL do seletor, pesos, relatório e avaliação cronológica agora usa o mesmo leitor, com fechamento explícito do arquivo e isolamento de registros estruturalmente inválidos. O relatório distingue exemplos sintéticos válidos, experiências estruturalmente válidas e registros/amostras inválidos. A curva cronológica prevê antes de aprender cada voto, incorpora rejeições anteriores sem vencedor e não inclui no denominador situações em que o motor escolhido não pôde ser avaliado. Essa curva mede concordância com votos históricos avaliáveis, não fidelidade visual ou qualidade de remoção. O acervo original é preservado.
