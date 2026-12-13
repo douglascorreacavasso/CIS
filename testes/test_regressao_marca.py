@@ -437,6 +437,38 @@ class TestSeletorRobusto(unittest.TestCase):
                 self.assertIsInstance(rs.pesos_pessoa(),dict)
             self.assertEqual((exp.read_bytes(),npz.read_bytes()),antes)
 
+    def test_registro_resiste_a_linhas_invalidas_e_conta_sinteticos(self):
+        import restaurador as rs
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);sint=p/"s.npz";exp=p/"e.jsonl"
+            x=np.arange(12,dtype=np.float32)
+            np.savez(sint,X_telea=x[None,:],y_telea=np.array([30.]))
+            exp.write_text("null\n{invalido\n"+json.dumps({"medidas":{"telea":x.tolist()},"escolhido":"telea"})+"\n"+json.dumps({"medidas":{"telea":["erro"]},"escolhido":"telea"})+"\n",encoding="utf-8")
+            antes=exp.read_bytes(),sint.read_bytes()
+            with patch.object(rs,"APR",tmp),patch.object(rs,"ARQ_EXP",str(exp)),patch.object(rs,"ARQ_SINT",str(sint)),patch.object(rs,"ARQ_REGISTRO",str(p/"rel.md")),patch.object(rs,"_SEL",None),patch.object(rs,"regras",return_value={}):
+                rel=rs.registro()
+                self.assertEqual(rel["exemplos_sinteticos"],1)
+                self.assertEqual(rel["registros_invalidos"],2)
+                self.assertEqual(rel["experiencias"],2)
+                self.assertEqual(rel["curva_acerto"],[1.0])
+                self.assertTrue((p/"rel.md").is_file())
+            self.assertEqual((exp.read_bytes(),sint.read_bytes()),antes)
+
+    def test_avaliacao_temporal_inclui_rejeicoes_anteriores(self):
+        import restaurador as rs
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);sint=p/"s.npz";exp=p/"e.jsonl"
+            x=np.zeros(12)
+            np.savez(sint,X_telea=x[None,:],y_telea=np.array([30.]),X_ns=x[None,:],y_ns=np.array([25.]))
+            medidas={"telea":x.tolist(),"ns":x.tolist()}
+            exp.write_text("\n".join(json.dumps(e) for e in [
+                {"medidas":medidas,"escolhido":None,"recusados":["telea"]},
+                {"medidas":medidas,"escolhido":"ns"},
+                {"medidas":medidas,"escolhido":"telea"},
+            ]),encoding="utf-8")
+            with patch.object(rs,"ARQ_EXP",str(exp)),patch.object(rs,"ARQ_SINT",str(sint)):
+                self.assertEqual(rs._acerto_do_seletor(),[1.0,0.5])
+
     def test_sem_nota_valida_nao_promove_candidato(self):
         import restaurador as rs
         im=np.full((24,32,3),100,np.uint8)
