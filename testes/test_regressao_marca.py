@@ -953,6 +953,34 @@ class TestRetoqueSeguro(unittest.TestCase):
                 rc._direcao_reserva(sel,c,v,a,alternativas,melhor_reserva=True)
                 np.testing.assert_array_equal(c,exp)
 
+    def test_plano_reconstroi_gradiente_e_preserva_entorno(self):
+        import retoque_marca as rt
+        y,x=np.mgrid[:80,:112]
+        ref=np.stack([40+x,50+y,30+x+y],axis=-1).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],bool);m[29:43,46:60]=True
+        im=ref.copy();im[m]=225
+        out,info=rt.retocar(im,m,"plano")
+        self.assertEqual(info["componentes_aceitos"],1)
+        np.testing.assert_array_equal(out,ref)
+        self.assertTrue(np.all(im[m]==225))
+        anterior,_=rt.retocar(im,m,"entorno")
+        self.assertGreater(np.abs(anterior[m].astype(float)-ref[m]).mean(),0)
+
+    def test_plano_recusa_textura_borda_e_preserva_modo_legado(self):
+        import retoque_marca as rt
+        y,x=np.mgrid[:80,:112]
+        ref=np.repeat(np.where((x+y)%12<6,200,45)[...,None],3,axis=2).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],bool);m[29:43,46:60]=True
+        im=ref.copy();im[m]=120
+        out,info=rt.retocar(im,m,"plano")
+        self.assertEqual(info["componentes_recusados"],1)
+        np.testing.assert_array_equal(out,im)
+        m[:]=False;m[:8,:10]=True
+        out,info=rt.retocar(np.full_like(im,80),m,"plano")
+        self.assertEqual(info["componentes_recusados"],1)
+        with patch.object(rt,"_ler",return_value={"placar":{"lados":-4,"lados_liso":-2,"entorno":-1}}):
+            self.assertEqual(rt.ordem(),["entorno","lados_liso","lados","plano"])
+
     def test_bancada_retoque_superficies(self):
         import retoque_marca as rt
         y,x=np.mgrid[:64,:96]
