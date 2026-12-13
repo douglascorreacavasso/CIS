@@ -207,9 +207,9 @@ def _baixar_imagem_publica(url):
         conn = None
         resposta = None
         ultimo = None
-        alvo = quote(u.path or "/", safe="/%:@!!def _estado(p, idx):'()*+,;=-._~")
+        alvo = quote(u.path or "/", safe="/%:@!$&'()*+,;=-._~")
         if u.query:
-            alvo += "?" + quote(u.query, safe="/?%:@!!def _estado(p, idx):'()*+,;=-._~")
+            alvo += "?" + quote(u.query, safe="/?%:@!$&'()*+,;=-._~")
         for ip in ips:
             restante = prazo - time.monotonic()
             if restante <= 0:
