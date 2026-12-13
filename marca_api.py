@@ -465,7 +465,22 @@ def tratar(rota, d):
         foco = d.get("foco")
         if foco:
             # (13/11, Douglas: passo a passo) varredura inicial SÓ na área isolada: as outras cópias ficam para depois
+            import math
+            if not isinstance(foco, (list, tuple)) or len(foco) != 4:
+                raise ValueError("área isolada inválida")
             fx, fy, fw, fh = [float(v) for v in foco]
+            if not all(math.isfinite(v) for v in (fx, fy, fw, fh, fx + fw, fy + fh)) or fw <= 0 or fh <= 0:
+                raise ValueError("área isolada inválida")
+            h, w = im.shape[:2]
+            x0, x1 = max(0, math.floor(fx)), min(w, math.ceil(fx + fw))
+            y0, y1 = max(0, math.floor(fy)), min(h, math.ceil(fy + fh))
+            if x0 >= x1 or y0 >= y1:
+                raise ValueError("área isolada fora da foto")
+            # Mesmo quando o motor expande a grade ou usa uma receita global,
+            # a varredura de teste não pode modificar pixels fora do retângulo.
+            fora = np.ones((h, w), np.uint8) * 255
+            fora[y0:y1, x0:x1] = 0
+            prot = np.maximum(prot, fora)
             th_, tw_ = ac["T"].shape
             ac["ach"] = [a for a in ac["ach"] if a["x"] < fx + fw and a["x"] + tw_ > fx and a["y"] < fy + fh and a["y"] + th_ > fy] or ac["ach"][:0]
             if not ac["ach"]:
@@ -477,7 +492,10 @@ def tratar(rota, d):
         M = info.pop("mascara")
         if not isinstance(M, np.ndarray) or M.shape != im.shape[:2]:
             raise ValueError("máscara do carimbo inválida; resultado anterior preservado")
-        M = M.copy()
+        M = np.where(M > 0, 255, 0).astype(np.uint8)
+        # Incluir também pixels alterados pelos acabamentos fora do molde
+        # nominal para que a prévia e o mapa não escondam essas alterações.
+        M[np.any(J != im, axis=2)] = 255
         if np.array_equal(J, im) and not (defe[prot == 0] > 0).any():
             raise ValueError("o carimbo não produziu alterações; resultado anterior preservado")
         # A decomposição do carimbo é uma estimativa; sem prova pixel a pixel,
