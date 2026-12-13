@@ -442,6 +442,83 @@ class TestReferenciaAlternativa(unittest.TestCase):
             self.assertIsNone(self.rs._varias_fotos(self.img,self.mask,{"outras":[self.ref]}))
 
 
+class TestFluxoRealRestauracao(unittest.TestCase):
+    """API real e motores CPU, sem treinar a oficina nem alterar acervo pessoal."""
+    def setUp(self):
+        import marca_api as api
+        self.api = api
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        for obj, attr, val in (
+            (api, "BASE", str(self.root)),
+            (api, "_AQUECIDO", True),
+            (api.OF, "iniciar", lambda: None),
+            (api.OF, "avisar_uso", lambda: None),
+            (api.RS, "seletor", lambda: SimpleNamespace(treinado=False)),
+            (api.RS, "receita_para", lambda *a, **k: None),
+            (api.RS, "rostos", lambda *a, **k: []),
+            (api.RS, "pesos_pessoa", lambda: {}),
+            (api.RS, "lama_presente", lambda: False),
+        ):
+            p = patch.object(obj, attr, val)
+            p.start()
+            self.addCleanup(p.stop)
+
+    @staticmethod
+    def b64(im):
+        ok, buf = cv2.imencode(".png", im)
+        assert ok
+        return "data:image/png;base64," + base64.b64encode(buf.tobytes()).decode()
+
+    def chamar(self, acao, **dados):
+        return self.api.tratar_serializado("/api/marca/" + acao, dict(sessao="qa", **dados))
+
+    def test_upload_remocao_persistencia_e_protecao_reais(self):
+        h,w=80,120
+        y,x=np.mgrid[:h,:w]
+        ref=np.stack((45+x,65+y,70+x//2+y//2),axis=-1).astype(np.uint8)
+        m=np.zeros((h,w),np.uint8);m[32:42,52:60]=255
+        prot=np.zeros_like(m);prot[32:42,52:54]=255
+        im=ref.copy();im[m>0]=235
+        up=self.chamar("enviar",imagem=self.b64(im),nome="sintetica.png")
+        idx=up["idx"];p=self.root/"qa"
+        original=p/f"{idx:02d}.png"
+        antes=original.read_bytes()
+        result=self.chamar("remover",idx=idx,defeito=self.b64(m),proteger=self.b64(prot),motor="auto",repetir=False,receitas=False)
+        out=cv2.imread(str(p/f"{idx:02d}_limpa.png"))
+        self.assertIsNotNone(out)
+        self.assertTrue(result["candidatos"])
+        self.assertEqual(original.read_bytes(),antes)
+        state=json.loads((p/f"{idx:02d}.json").read_text())
+        self.assertEqual(state["sha256_original_png"],hashlib.sha256(antes).hexdigest())
+        self.assertTrue(np.array_equal(out[prot>0],im[prot>0]))
+        allowed=cv2.dilate(np.where(prot>0,0,m).astype(np.uint8),self.api.MD._ker(4))>0
+        allowed &= prot==0
+        self.assertTrue(np.array_equal(out[~allowed],im[~allowed]))
+        roi=(m>0)&(prot==0)
+        mae=lambda a:float(np.abs(a[roi].astype(float)-ref[roi]).mean())
+        self.assertLess(mae(out),mae(im))
+        saved=(p/f"{idx:02d}_limpa.png").read_bytes()
+        with self.assertRaises(ValueError):
+            self.chamar("remover",idx=idx,defeito=self.b64(m),proteger="invalido!",motor="auto",repetir=False,receitas=False)
+        self.assertEqual((p/f"{idx:02d}_limpa.png").read_bytes(),saved)
+        self.assertEqual(original.read_bytes(),antes)
+
+    def test_lote_treze_uploads_independentes(self):
+        # Mesmo tamanho de lote do histórico, mas imagens próprias sintéticas.
+        for i in range(13):
+            im=np.full((32,48,3),20+i*10,np.uint8)
+            res=self.chamar("enviar",imagem=self.b64(im),nome=f"qa-{i+1}.png")
+            self.assertEqual(res["idx"],i)
+        p=self.root/"qa"
+        self.assertEqual(self.api.lista(str(p)),list(range(13)))
+        for i in range(13):
+            original=p/f"{i:02d}.png"
+            state=json.loads((p/f"{i:02d}.json").read_text())
+            self.assertEqual(state["sha256_original_png"],hashlib.sha256(original.read_bytes()).hexdigest())
+            self.assertTrue(np.all(cv2.imread(str(original))==20+i*10))
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
