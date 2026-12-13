@@ -41,3 +41,6 @@ Abra o CIS local pelo inicializador existente. A central de projetos oferece tr�
 
 ### Capturas reais de homologação
 Execute `python -m pip install playwright`, `python -m playwright install chromium` e `python testes/evidencias_fluxos.py` em uma cópia com dependências. O roteiro abre o navegador real, percorre os três cartões, importa fixtures, salva uma alteração na cópia original e captura a interface em `evidencias-fluxos/`. As imagens só existem quando a execução terminar; não são mockups. A homologação da inserção e edição manual de componentes continua separada.
+
+### Interfaces modernas sem neon
+Botões de ação com preenchimento uniforme, contraste local e texto central de OCR confiável preservam a caixa mesmo sem brilho ou borda. A evidência não confirma que a ação existia no original; configure o destino no editor. Campos com rótulos reconhecidos passam a usar tipos HTML nativos (e-mail, senha, telefone, busca e URL). Os demais continuam texto. Nenhum envio de formulário ou backend é inferido. Testes: `python -m unittest discover -s testes -p test_interface_modern.py -v`.

@@ -38,6 +38,7 @@ jobs:
       - run: node --check web/tela.js && node --check web/ui_nova.js && node --check web/site_fonte.js
       - run: python -m unittest discover -s testes -p test_site_fonte.py -v
       - run: python -m unittest discover -s testes -p test_importacao_site.py -v
+      - run: python -m unittest discover -s testes -p test_interface_modern.py -v
       - run: python -m unittest discover -s testes -p test_fluxos_site.py -v
       - run: python testes/evidencias_fluxos.py
       - uses: actions/upload-artifact@v4

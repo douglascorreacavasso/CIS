@@ -63,7 +63,7 @@ CAMPO_EXTRA = ["first name", "last name", "nome completo", "sobrenome", "email a
 def _parece_campo(t):
     """(24/11, item 2: "FullNeme", "Ô Password", "Your email address") rótulo de campo lido torto: tira o ícone lido como
     letra solta no começo e o "your/seu/sua"; aceita 1 letra trocada pelo leitor (comparando sem espaço)."""
-    if any(t == c or t.startswith(c) for c in CAMPO):
+    if any(t == c or t.startswith(c + " ") for c in CAMPO):
         return True
     if not FORMA_23NOV.get("campo2"):
         return False
@@ -344,7 +344,7 @@ def interface(elementos, img, avisos=None):
                 e["tipo"] = "botao" if any(_norm(e.get("texto")).startswith(c_) for c_ in CHAMADA) else "texto"
                 e["revisao"] = "tinha texto dentro: não é nuvem"
         sus = [e for e in elementos if e.get("tipo") in ("botao", "botao_icone") and not _fixo(e) and not e.get("ignorar") and not e.get("origem_ui")
-               and e.get("caixa") and "menu" not in (e.get("revisao") or "") and "chamada" not in (e.get("revisao") or "")]
+               and e.get("caixa") and not e.get("evidencia_ui_plana") and "menu" not in (e.get("revisao") or "") and "chamada" not in (e.get("revisao") or "")]
         P_ = IU.pontuar(img, [e["caixa"] for e in sus]) if sus else None
         if P_:
             try:

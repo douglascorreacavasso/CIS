@@ -13,6 +13,7 @@ import numpy as np
 import os
 
 import cv2
+import interface_modern as UI_MOD
 
 TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 REJEITADOS = None   # lista preenchida durante a análise (esferas candidatas descartadas)
@@ -1084,6 +1085,12 @@ def classificar_botoes(img, elementos, H, W):
             elementos.remove(b)
     Vimg = img.max(axis=2)
     for b in [e for e in elementos if e["tipo"] in ("botao", "campo")]:
+        plano = UI_MOD.botao_plano(img, b) if b["tipo"] == "botao" else None
+        if plano:
+            b["evidencia_ui_plana"] = plano
+            b["revisao"] = "forma preenchida e chamada central: candidato a botão sem neon"
+            # Não apertar a caixa como se fosse uma moldura luminosa.
+            continue
         md = _medida_borda(img, b["caixa"])
         b["medida_borda"] = {k: round(v, 1) for k, v in md.items()}
         # aperta a caixa até a linha neon (o brilho de fora não faz parte do botão)

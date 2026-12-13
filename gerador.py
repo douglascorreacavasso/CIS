@@ -16,6 +16,7 @@ from analisador import escrever_imagem, cor_media
 import vetorizador as VZ
 import esfera_v3 as E3
 import layout as LAYOUT
+from interface_modern import tipo_input
 
 MAX_ASSET = 2400
 
@@ -1868,8 +1869,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                 elif op["base"] == "bootstrap":
                     classes_lib = " btn"
                 if tipo == "campo":
-                    inner = '<input class="campo-css%s" type="text" placeholder="%s" aria-label="%s" style="%s">' % (
-                        " form-control" if op["base"] == "bootstrap" else "", esc(el.get("texto")), esc(el.get("texto")), st)
+                    inner = '<input class="campo-css%s" type="%s" placeholder="%s" aria-label="%s" style="%s">' % (
+                        " form-control" if op["base"] == "bootstrap" else "", tipo_input(el), esc(el.get("texto")), esc(el.get("texto")), st)
                     nodos.append((Z[tipo], '<div class="el campo" %s style="%s;--ent:%ss"><div class="mov">%s</div></div>' % (atr, estilo_pos(bb), ent, inner)))
                     continue
                 seta = '<span class="seta-fim" aria-hidden="true">→</span>' if el.get("seta_no_fim") else ""
@@ -1906,8 +1907,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                 if op["base"] == "tailwind":
                     classes_lib = " transition duration-300 ease-out hover:-translate-y-0.5 active:scale-95"
                 if tipo == "campo":
-                    inner = '<img src="%s" alt="" draggable="false"><input class="campo-sobre" type="text" aria-label="%s" style="--bg:%s;font-size:%.3fcqw">' % (
-                        arq, esc(el.get("texto")), rgb(el.get("cor_fundo") or [20, 20, 30]), fs)
+                    inner = '<img src="%s" alt="" draggable="false"><input class="campo-sobre" type="%s" aria-label="%s" style="--bg:%s;font-size:%.3fcqw">' % (
+                        arq, tipo_input(el), esc(el.get("texto")), rgb(el.get("cor_fundo") or [20, 20, 30]), fs)
                     nodos.append((Z[tipo], '<div class="el campo fiel" %s style="%s;--ent:%ss;--pad:%.2f%%"><div class="mov">%s</div></div>' % (
                         atr, estilo_pos(bb), ent, pad / bb[2] * 100, inner)))
                     continue
