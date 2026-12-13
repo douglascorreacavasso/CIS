@@ -11,6 +11,7 @@ on:
       - carimbo.py
       - retoque_marca.py
       - testes/benchmark_marca_sintetico.py
+      - testes/benchmark_marca_motores.py
       - testes/test_regressao_marca.py
       - .github/workflows/marca-regressao.yml
   pull_request:
@@ -23,6 +24,7 @@ on:
       - carimbo.py
       - retoque_marca.py
       - testes/benchmark_marca_sintetico.py
+      - testes/benchmark_marca_motores.py
       - testes/test_regressao_marca.py
       - .github/workflows/marca-regressao.yml
   workflow_dispatch:
@@ -40,7 +42,10 @@ jobs:
       - run: python -m pip install numpy==2.3.5 opencv-python-headless==4.13.0.92 Pillow
       - run: python -m unittest discover -s testes -p test_regressao_marca.py -v
       - run: python testes/benchmark_marca_sintetico.py > benchmark-marca.json
+      - run: python testes/benchmark_marca_motores.py > benchmark-motores.json
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-marca-cpu
-          path: benchmark-marca.json
+          path: |
+            benchmark-marca.json
+            benchmark-motores.json
