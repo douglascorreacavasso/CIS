@@ -12,6 +12,7 @@ on:
       - carimbo.py
       - retoque_marca.py
       - qualidade_foto.py
+      - acabamento_residual.py
       - restaurar_cena.py
       - testes/benchmark_marca_sintetico.py
       - testes/benchmark_retoque_plano.py
@@ -29,6 +30,7 @@ on:
       - carimbo.py
       - retoque_marca.py
       - qualidade_foto.py
+      - acabamento_residual.py
       - restaurar_cena.py
       - testes/benchmark_marca_sintetico.py
       - testes/benchmark_retoque_plano.py
