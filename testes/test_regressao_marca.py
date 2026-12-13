@@ -631,6 +631,23 @@ class TestCandidatosInvalidos(unittest.TestCase):
         self.assertIn("camada",rel["diagnostico_motores"])
         self.assertEqual(set(cands),{"telea"})
 
+class TestCoberturaReferencia(unittest.TestCase):
+    def test_referencia_parcial_nao_tem_prioridade_de_cobertura_total(self):
+        import restaurador as rs
+        im=np.full((40,50,3),80,np.uint8)
+        m=np.zeros((40,50),np.uint8);m[15:20,20:25]=255
+        im[m>0]=200
+        j=im.copy();j[m>0]=80
+        t=np.where(m>0,rs.ESTIM,0).astype(np.uint8)
+        for total in (False,True):
+            tv=np.zeros_like(m)
+            if total:tv[m>0]=rs.RECUP
+            else:tv[15,20]=rs.RECUP
+            with self.subTest(total=total),patch.object(rs,"seletor",return_value=SimpleNamespace(treinado=True,nota=lambda *a:1.)),patch.object(rs,"receita_para",return_value=None),patch.object(rs,"rostos",return_value=[]),patch.dict(rs.FUNCS,{"telea":lambda *a:(j,t),"varias_fotos":lambda *a:(j,tv)}):
+                _,rel,_=rs.restaurar(im,m,motores=["telea","varias_fotos"])
+            self.assertEqual(rel["escolhido"],"varias_fotos" if total else "telea")
+
+
 class TestFalhasBancada100k(unittest.TestCase):
     def test_dimensoes_numpy_sem_overflow(self):
         import imagem_robusta as ir
