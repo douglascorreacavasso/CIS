@@ -73,10 +73,11 @@ def _saidas(B, ang, L):
     return ys, xs, res
 
 
-def preencher_direcional(img, B, angulos_cena=(), L=40):
+def preencher_direcional(img, B, angulos_cena=(), L=40, translada=None):
     """Preenche o buraco B ligando os dois lados pela melhor direção (sem borrão). Devolve (imagem, mapa de ângulo)."""
     if not B.any():
         return img.copy(), None
+    translada = CONF_RC['translada'] if translada is None else bool(translada)
     J = img.astype(np.float32)
     Lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     det = J - cv2.GaussianBlur(J, (0, 0), 1.2)              # textura fina (grão) para devolver
@@ -120,7 +121,7 @@ def preencher_direcional(img, B, angulos_cena=(), L=40):
         ambos = va & vb
         tr = np.where(ambos[:, None], ca * w1[:, None] + cb * w2[:, None], np.where(va[:, None], ca, cb))
         usa = (va | vb) & (span > 3)
-        if CONF_RC["translada"]:
+        if translada:
             v[usa] = tr[usa]
         # custo: caminho curto + os dois lados serem a mesma superfície; direção da cena ganha no empate
         dif = np.abs(l1 - l2).sum(1)
