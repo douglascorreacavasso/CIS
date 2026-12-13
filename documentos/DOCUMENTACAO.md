@@ -26,6 +26,21 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 10 — preservação de resultados e correção do fluxo de restauração (13/12/2026)
+
+Base conferida: `ab6ebad2fc6eb714903db34abd247303b68ad848`. A decisão é manter a qualidade previamente aprovada como referência, não presumir que uma nova execução é superior. O motor histórico Carimbo (`7f94a165489be8a417a7f5a697eed5456d84ec39`) e os dados de aprendizado foram preservados.
+
+- Antes de substituir o PNG escolhido em remover, escolher, retocar, desfazer retoque, aumentar ou galeria, o resultado anterior é arquivado por SHA-256 na sessão local, em `_historico/<índice>/<hash>.png`. Conteúdo idêntico é deduplicado. A recuperação exige hash válido, confere integridade e não gera voto de treinamento. Histórico recuperável somente para versões gravadas após esta implementação, ou existentes antes de sua primeira substituição.
+- Carimbo: valida dimensões e tipo de saída, reaplica proteção, recusa resultado sem alterações e distingue pixels efetivamente alterados de indicação de cobertura. O resultado anterior permanece salvo. O retoque complementar só assume um resultado quando um motor realmente o produz. Nenhum novo método de remoção de sobreposição foi introduzido.
+- Restaurador: candidatos de forma ou tipo incompatível deixam de interromper a escolha dos demais. A preferência por referência alternativa considera a cobertura da região solicitada, não somente a proporção entre os pixels declarados pelo motor.
+- Corrigida a codificação dos separadores e espaços em URLs públicas de imagens.
+- Interface: seção Histórico de resultados, miniaturas e recuperação explícita; linguagem do painel não promete que a escolha automática é a melhor nem que todas as marcas detectadas foram removidas. CI verifica sintaxe de JavaScript.
+- Evidência já confirmada: 50 regressões aprovadas, zero reprovadas (2,155 s), benchmark CPU e referências concluídos, run https://github.com/douglascorreacavasso/CIS/actions/runs/49150720482, job 151196736300. Teste adicional de prioridade de referência parcial e verificação da interface adicionados posteriormente.
+
+Commits: `6be40f7e0885446c71bdc2995b1089265700be51`, `009d53a6bc276318f07ed5d1e609f6bade78cb68`, `96fbf68a199cc99294d18e477669ca680585e478`, `4c3300965dfed8b7809434bce455ec7b272e2a5b`, `ab4168b907a15b5f190e32bd168dc6a8f4de3f32`, `0d5992537c7c71cc37e8791e7d4378a856ff3e95`, `9944582ce4b799cbc6dc4707bfc3fd4b54a20ad7`.
+
+Limites: histórico aumenta o uso do disco conforme versões distintas; não tem limpeza automática. A recuperação restaura os bytes do resultado, não todos os parâmetros de processamento. Interface real, Windows, LaMa, GPU e qualidade perceptual não homologados. Não houve processamento das fotos pessoais nesta rodada. Nenhuma garantia de recuperação integral ou remoção completa; utilizar somente imagens próprias ou autorizadas para edição. A qualidade visual histórica segue reprovada até nova validação com material autorizado.
+
 ### Rodada 09 — 100 mil ciclos de verificação e repetição após correções (13/12/2026)
 
 A revisão local de base foi `74d0a551637ce244fd14072382b2cc21d2b2354a`. Os três módulos examinados foram comparados por hash Git com a revisão atual antes das alterações. Bancada CPU determinística (seed 20261213, OpenCV 4.13.0, NumPy 2.3.5), 20 mil microcasos por grupo, executada duas vezes com a mesma sequência de entradas; total de 200 mil chamadas de verificação. Não são 200 mil execuções completas do aplicativo, fotografias, agentes ou alterações de código.
