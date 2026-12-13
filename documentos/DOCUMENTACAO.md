@@ -26,6 +26,34 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 05 — limites de dimensões e bancada dos motores (13/12/2026)
+
+Base: `67ec9c137f55e2fbdae2d81442b31c068468dd19`. Limite inicial conservador: 36 milhões de pixels decodificados no leitor compartilhado, sem alterar o limite anterior de 12.000 pixels por lado para redimensionamento. PNG com IHDR válido para inspeção tem dimensões lidas diretamente; outros formatos reconhecidos pelo Pillow têm dimensão inspecionada sem carregar pixels. Rejeição de dimensões inválidas e avisos de descompressão excessiva. O fallback de remoção de prefixo também passa pela inspeção antes da decodificação. Formatos não reconhecidos pelo inspetor continuam no caminho legado, com limite após decodificação e antes de normalização; por isso não há proteção pré-decode universal. A máscara da API ainda possui caminho separado a revisar. Imagens acima do limite devem ser reduzidas em uma cópia externa; não alterar o arquivo original. O limite não é garantia de consumo máximo de RAM e precisa de avaliação em hardware real.
+
+Cinco regressões adicionais: PNG com cabeçalho gigante bloqueado antes de chamar o decoder, JPEG inspecionado sem carregar pixels, PNG válido preservado pixel a pixel, limite pós-decode antes de normalização e cabeçalhos inválidos/desconhecidos. Pillow incluído no CI e leitor incluído nos gatilhos.
+
+Nova bancada `testes/benchmark_marca_motores.py`: quatro imagens sintéticas de 120 × 80 px, com gradiente, textura, grade e interface; defeito retangular e área protegida. Executa restaurador real, com seletor sem treino simulado, receitas desativadas, detecção de rostos simulada, pesos de feedback neutros, sem fotos alternativas e sem baixar LaMa. Mede MAE na região editável e verifica entrada intacta, dimensões/dtype, igualdade fora da autorização e mapa de tipos limitado à área. Não é teste de qualidade perceptual nem de todo o produto.
+
+| Motor | Candidatos avaliados / 4 |
+| --- | ---: |
+| camada | 4 |
+| frequencias | 4 |
+| particulas | 4 |
+| telea | 4 |
+| ns | 4 |
+| clonagem | 4 |
+| lama | 0 |
+| varias_fotos | 0 |
+| tons | 4 |
+| grupos | 4 |
+| consenso | 2 |
+
+34 candidatos avaliados em 44 combinações previstas; 10 sem candidato (incluindo LaMa sem pesos e várias fotos sem referência). Os dois cenários sem consenso não devem ser interpretados como falha reproduzida; investigar a elegibilidade do motor. Nove dos 11 mecanismos produziram candidatos; todos os candidatos gerados passaram nos invariantes verificados. MAE detalhado no artefato JSON, não estabelecer ranking geral a partir de quatro imagens pequenas.
+
+**CI confirmado:** 29 regressões aprovadas, zero reprovadas (0,501 s no último workflow); benchmark clássico de 24 execuções e novo benchmark concluídos. Evidência: https://github.com/douglascorreacavasso/CIS/actions/runs/49060874738 (job 150911911156, artefato 16653652957). Commits: `5954b4691890ca57f13c18227135005732e052d5`, `1177fd5c19dda8c0d1793dc5a00370fb8a7e4d1f`, `b8c9753b6ce96d2e4e975c893cea8d3d4e4afab4`, `bdc0f9f4c4a3c06663d48139d0219dc5721d7ad1`, `b04a817a6cf6d142980ebdfaa75a61fc6f9f7d7b` e `0f76ad06c6fd39bc9fa2f5aedf08d60df349b254`.
+
+Pendências: validação de todos os formatos antes de alocar pixels, máscaras recebidas, qualidade em imagens reais autorizadas, benchmarking de memória e GPU, referência para várias fotos, LaMa, interface, instaladores. Nenhum motor ou dados de aprendizagem removidos. Homologação integral: NÃO TESTADO.
+
 ### Rodada 04 — memória e concorrência (12/12/2026)
 
 Base anterior: `1f175a791721c37d4e1f48b3cc0c929b451ae738`.
