@@ -648,6 +648,59 @@ class TestCoberturaReferencia(unittest.TestCase):
             self.assertEqual(rel["escolhido"],"varias_fotos" if total else "telea")
 
 
+class TestRetoqueSeguro(unittest.TestCase):
+    setUp = TestFluxoRealRestauracao.setUp
+    b64 = staticmethod(TestFluxoRealRestauracao.b64)
+    chamar = TestFluxoRealRestauracao.chamar
+    def preparar(self):
+        im=np.full((24,32,3),80,np.uint8)
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa";a=p/f"{idx:02d}_limpa.png"
+        base=np.repeat(np.repeat(im,2,axis=0),2,axis=1)
+        base[20:28,26:34]=200
+        self.api._gravar_resultado(a,base)
+        m=np.zeros(im.shape[:2],np.uint8);m[10:14,13:17]=255
+        prot=np.zeros_like(m);prot[11:13,14:15]=255
+        return idx,a,base,m,prot
+
+    def test_retoque_resolucao_e_protecao(self):
+        idx,a,base,m,prot=self.preparar()
+        # Exercise the actual classical retouch engine and the API.
+        res=self.chamar("retocar",idx=idx,marcas=self.b64(m),proteger=self.b64(prot),variante="entorno")
+        out=cv2.imread(str(a))
+        self.assertEqual(out.shape,base.shape)
+        allowed=(cv2.dilate(np.repeat(np.repeat(m,2,axis=0),2,axis=1),np.ones((3,3),np.uint8))>0)
+        allowed &= np.repeat(np.repeat(prot,2,axis=0),2,axis=1)==0
+        self.assertTrue(np.array_equal(out[~allowed],base[~allowed]))
+        self.assertTrue(res["aceito"])
+        self.chamar("desfazer_retoque",idx=idx)
+        self.assertTrue(np.array_equal(cv2.imread(str(a)),base))
+
+    def test_previa_nao_substitui_resultado(self):
+        idx,a,base,m,prot=self.preparar()
+        antes=a.read_bytes()
+        res=self.chamar("retocar",idx=idx,marcas=self.b64(m),variante="entorno",aceitar=False)
+        self.assertFalse(res["aceito"])
+        self.assertIn("_retoque_entorno.png",res["resultado"])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_desfazer_nao_substitui_edicao_posterior(self):
+        idx,a,base,m,prot=self.preparar()
+        self.chamar("retocar",idx=idx,marcas=self.b64(m),variante="entorno")
+        self.api._gravar_resultado(a,base+1)
+        antes=a.read_bytes()
+        with self.assertRaisesRegex(ValueError,"mudou depois"):
+            self.chamar("desfazer_retoque",idx=idx)
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_configuracao_direcional_nao_vaza(self):
+        import retoque_marca as rt
+        img=np.full((24,32,3),80,np.uint8);m=np.zeros(img.shape[:2],bool);m[10:14,13:17]=True
+        with patch.dict(rt.RC.CONF_RC,{"translada":False}),patch.object(rt.RC,"preencher_direcional",side_effect=RuntimeError("simulada")) as f:
+            with self.assertRaises(RuntimeError):rt.retocar(img,m,"lados")
+            self.assertTrue(f.call_args.kwargs["translada"])
+            self.assertFalse(rt.RC.CONF_RC["translada"])
+
 class TestFalhasBancada100k(unittest.TestCase):
     def test_dimensoes_numpy_sem_overflow(self):
         import imagem_robusta as ir
