@@ -410,6 +410,55 @@ class TestNotasRestauracao(unittest.TestCase):
         self.assertEqual(rel["diagnostico_motores"]["camada"],"sem nota válida")
 
 
+class TestSeletorRobusto(unittest.TestCase):
+    def test_amostras_invalidas_isoladas_preservam_previsao(self):
+        import restaurador as rs
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);npz=p/"s.npz";exp=p/"e.jsonl"
+            x=np.arange(12,dtype=np.float32)
+            np.savez(npz,X_telea=np.stack([x,np.full(12,np.nan)]),y_telea=np.array([30.,10.]),
+                     X_ns=np.zeros((2,12)),y_ns=np.array([15.]))
+            exp.write_text("\n".join(json.dumps(e) for e in [
+                None,{"medidas":[]},{"medidas":{"telea":[1,2]}},
+                {"medidas":{"telea":["erro"]*12}},
+                {"medidas":{"telea":x.tolist()},"escolhido":"telea"},
+            ]),encoding="utf-8")
+            antes=exp.read_bytes(),npz.read_bytes()
+            with patch.object(rs,"ARQ_SINT",str(npz)),patch.object(rs,"ARQ_EXP",str(exp)):
+                s=rs.Seletor()
+                self.assertTrue(s.treinado)
+                self.assertEqual(len(s.X["telea"]),2)
+                self.assertGreaterEqual(s.amostras_invalidas,6)
+                self.assertAlmostEqual(s.nota("telea",x),(30.+5*40.)/6.,places=4)
+                self.assertIsNone(s.nota("ns",x))
+                self.assertIsNone(s.nota("telea",np.full(12,np.nan)))
+                self.assertIsNone(s.nota("telea",np.ones(11)))
+                self.assertIsNone(s.nota("telea",x,viz=0))
+                self.assertIsInstance(rs.pesos_pessoa(),dict)
+            self.assertEqual((exp.read_bytes(),npz.read_bytes()),antes)
+
+    def test_sem_nota_valida_nao_promove_candidato(self):
+        import restaurador as rs
+        im=np.full((24,32,3),100,np.uint8)
+        m=np.zeros(im.shape[:2],np.uint8);m[8:12,10:14]=255
+        sel=SimpleNamespace(treinado=True,nota=lambda *a:None)
+        with patch.object(rs,"seletor",return_value=sel),patch.object(rs,"receita_para",return_value=None),patch.object(rs,"rostos",return_value=[]):
+            out,rel,cands=rs.restaurar(im,m,motores=["telea","ns"])
+        self.assertIsNone(rel["escolhido"])
+        self.assertEqual(set(cands),{"telea","ns"})
+        self.assertTrue(np.array_equal(out,im))
+
+    def test_preferencia_rosto_nao_promove_candidato_sem_nota(self):
+        import restaurador as rs
+        im=np.full((24,32,3),100,np.uint8)
+        m=np.zeros(im.shape[:2],np.uint8);m[8:12,10:14]=255
+        sel=SimpleNamespace(treinado=True,nota=lambda k,x:15. if k=="telea" else None)
+        with patch.object(rs,"seletor",return_value=sel),patch.object(rs,"receita_para",return_value=None),patch.object(rs,"rostos",return_value=[(0,0,32,24)]),patch.dict(rs.FUNCS,{"telea":lambda *a:(im.copy(),np.full_like(m,rs.INVENT)),"ns":lambda *a:(im.copy(),np.full_like(m,rs.ESTIM))}):
+            _,rel,_=rs.restaurar(im,m,motores=["telea","ns"])
+        self.assertEqual(rel["escolhido"],"telea")
+        self.assertTrue(rel["revisar"])
+
+
 class TestReferenciaAlternativa(unittest.TestCase):
     def setUp(self):
         import restaurador as rs
