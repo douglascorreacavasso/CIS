@@ -525,8 +525,28 @@ def auditar(img, cand, M):
 
 
 # ------------------------------------------------------------------ seletor que aprende
+def _experiencias():
+    """Leitura compartilhada, sem modificar o arquivo de aprendizagem."""
+    if not os.path.isfile(ARQ_EXP):
+        return
+    with open(ARQ_EXP, encoding="utf-8", errors="replace") as fh:
+        for ln in fh:
+            try:
+                e = json.loads(ln)
+            except ValueError:
+                yield None
+                continue
+            if (not isinstance(e, dict) or not isinstance(e.get("medidas"), dict)
+                    or not isinstance(e.get("recusados") or [], (list, tuple))
+                    or (e.get("escolhido") is not None and not isinstance(e["escolhido"], str))
+                    or any(not isinstance(k, str) for k in (e.get("recusados") or []))):
+                yield None
+                continue
+            yield e
+
+
 class Seletor:
-    def __init__(self):
+    def __init__(self, incluir_experiencias=True):
         self.X = {k: [] for k in MOTORES}
         self.y = {k: [] for k in MOTORES}
         self.w = {k: [] for k in MOTORES}
@@ -548,27 +568,24 @@ class Seletor:
                             self.amostras_invalidas += 1
             except (ValueError, OSError, EOFError):
                 self.amostras_invalidas += 1
-        if os.path.isfile(ARQ_EXP):
-            for ln in open(ARQ_EXP, encoding="utf-8"):
-                try:
-                    e = json.loads(ln)
-                except ValueError:
-                    continue
-                if not isinstance(e, dict) or not isinstance(e.get("medidas"), dict):
-                    self.amostras_invalidas += 1
-                    continue
-                recusados = e.get("recusados") or []
-                if not isinstance(recusados, (tuple, list)):
-                    self.amostras_invalidas += 1
-                    continue
-                for k, x in e["medidas"].items():
-                    if k in self.X:
-                        bom = k == e.get("escolhido")
-                        ruim = k in recusados
-                        # 👍 = bom, 👎 = ruim, sem marcar = médio (pesa menos: a pessoa nem olhou direito)
-                        nota = 40.0 if bom else 12.0 if ruim else 24.0
-                        self.X[k].append(x); self.y[k].append(nota); self.w[k].append(5.0 if (bom or ruim) else 1.5)
         self._prep()
+        self.n_sinteticos = sum(len(v) for v in self.X.values())
+        if incluir_experiencias:
+            for e in _experiencias():
+                if e is None:
+                    self.amostras_invalidas += 1
+                    continue
+                self._adicionar_experiencia(e)
+        self._prep()
+
+    def _adicionar_experiencia(self, e):
+        for k, x in e["medidas"].items():
+            if k in self.X:
+                bom = k == e.get("escolhido")
+                ruim = k in (e.get("recusados") or [])
+                self.X[k].append(x)
+                self.y[k].append(40.0 if bom else 12.0 if ruim else 24.0)
+                self.w[k].append(5.0 if (bom or ruim) else 1.5)
 
     def _prep(self):
         self.A = {}
@@ -789,20 +806,13 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
 def pesos_pessoa():
     """Quanto a pessoa aprovou cada motor até hoje: 👍 = 1, sem marcar = 0.5 (médio), 👎 = 0.1. Média por motor."""
     soma, n = {}, {}
-    if os.path.isfile(ARQ_EXP):
-        for ln in open(ARQ_EXP, encoding="utf-8"):
-            try:
-                e = json.loads(ln)
-            except ValueError:
-                continue
-            if not isinstance(e, dict) or not isinstance(e.get("medidas"), dict):
-                continue
-            if not isinstance(e.get("recusados") or [], (list, tuple)):
-                continue
-            for k in e["medidas"]:
-                v = 1.0 if k == e.get("escolhido") else 0.1 if k in (e.get("recusados") or []) else 0.5
-                soma[k] = soma.get(k, 0) + v
-                n[k] = n.get(k, 0) + 1
+    for e in _experiencias():
+        if e is None:
+            continue
+        for k in e["medidas"]:
+            v = 1.0 if k == e.get("escolhido") else 0.1 if k in (e.get("recusados") or []) else 0.5
+            soma[k] = soma.get(k, 0) + v
+            n[k] = n.get(k, 0) + 1
     return {k: soma[k] / n[k] for k in soma}
 
 
@@ -820,7 +830,7 @@ def lembrar(medidas, escolhido, recusados=(), nota=""):
         fh.write(json.dumps(dict(quando=time.strftime("%Y-%m-%d %H:%M:%S"), escolhido=escolhido, recusados=list(recusados),
                                  medidas=medidas, nota=nota), ensure_ascii=False) + "\n")
     seletor(recarregar=True)
-    return dict(ok=True, experiencias=sum(1 for _ in open(ARQ_EXP, encoding="utf-8")))
+    return dict(ok=True, experiencias=sum(e is not None for e in _experiencias()))
 
 
 
@@ -940,38 +950,24 @@ def ensinar_variante(sit, variante, bom):
 def _acerto_do_seletor():
     """Acerto do seletor nas correções da pessoa, ao longo do tempo: para cada 👍, o seletor treinado só com as
     experiências ANTERIORES teria escolhido o mesmo motor? (prova honesta: não vê a resposta)"""
-    exps = []
-    if os.path.isfile(ARQ_EXP):
-        for ln in open(ARQ_EXP, encoding="utf-8"):
-            try:
-                e = json.loads(ln)
-            except ValueError:
-                continue
-            if e.get("escolhido") and e.get("medidas"):
-                exps.append(e)
     curva = []
-    if not exps:
-        return curva
-    base = Seletor.__new__(Seletor)
-    base.X = {k: [] for k in MOTORES}; base.y = {k: [] for k in MOTORES}; base.w = {k: [] for k in MOTORES}
-    if os.path.isfile(ARQ_SINT):
-        dd = np.load(ARQ_SINT)
-        for k in MOTORES:
-            if "X_" + k in dd:
-                base.X[k] += list(dd["X_" + k]); base.y[k] += list(dd["y_" + k]); base.w[k] += [1.0] * len(dd["y_" + k])
-    acertos = 0
-    for i, e in enumerate(exps):
+    base = Seletor(incluir_experiencias=False)
+    acertos = avaliados = 0
+    for e in _experiencias():
+        if e is None:
+            continue
+        escolhido = e.get("escolhido")
+        if escolhido in base.X and escolhido in e["medidas"]:
+            notas = {k: base.nota(k, x) for k, x in e["medidas"].items() if k in base.X}
+            notas = {k: v for k, v in notas.items() if v is not None}
+            if escolhido in notas:
+                avaliados += 1
+                acertos += int(max(notas, key=notas.get) == escolhido)
+                curva.append(round(acertos / avaliados, 3))
+        # A previsão vem antes do aprendizado; rejeições anteriores também
+        # informam as próximas previsões, mesmo sem um vencedor explícito.
+        base._adicionar_experiencia(e)
         base._prep()
-        notas = {k: base.nota(k, np.array(x, np.float32)) for k, x in e["medidas"].items() if k in base.X}
-        notas = {k: v for k, v in notas.items() if v is not None}
-        if notas and max(notas, key=notas.get) == e["escolhido"]:
-            acertos += 1
-        curva.append(round(acertos / (i + 1), 3))
-        for k, x in e["medidas"].items():
-            if k in base.X:
-                bom = k == e["escolhido"]; ruim = k in (e.get("recusados") or [])
-                base.X[k].append(np.array(x, np.float32)); base.y[k].append(40.0 if bom else 12.0 if ruim else 24.0)
-                base.w[k].append(5.0 if (bom or ruim) else 1.5)
     return curva
 
 
@@ -992,21 +988,20 @@ FORMULAS = [
 
 def registro():
     """Registro do aprendizado: fórmulas, receitas, regras e a evolução do seletor. Também grava em .md."""
-    exps = []
-    if os.path.isfile(ARQ_EXP):
-        for ln in open(ARQ_EXP, encoding="utf-8"):
-            try:
-                exps.append(json.loads(ln))
-            except ValueError:
-                pass
+    registros = list(_experiencias())
+    exps = [e for e in registros if e is not None]
     from collections import Counter, defaultdict
     ganhou, perdeu, por_sit = Counter(), Counter(), defaultdict(Counter)
     for e in exps:
         if e.get("escolhido"):
             ganhou[e["escolhido"]] += 1
             med = (e.get("medidas") or {}).get(e["escolhido"])
-            if med:
-                por_sit[situacao(med[:7])][e["escolhido"]] += 1
+            try:
+                v = np.asarray(med, dtype=np.float32)
+                if v.shape == (12,) and np.isfinite(v).all():
+                    por_sit[situacao(v[:7])][e["escolhido"]] += 1
+            except (ValueError, TypeError, OverflowError):
+                pass
         for k in e.get("recusados") or []:
             perdeu[k] += 1
     regs = []
@@ -1017,9 +1012,9 @@ def registro():
     rec = regras().get("receitas", {})
     curva = _acerto_do_seletor()
     sel = seletor()
-    n_sint = sum(len(sel.X[k]) for k in MOTORES) - sum(1 for _ in exps) * 0
+    n_sint = sel.n_sinteticos
     d = dict(experiencias=len(exps), aprovados=dict(ganhou), recusados=dict(perdeu), regras=regs, receitas=rec,
-             curva_acerto=curva, exemplos_sinteticos=n_sint, formulas=[dict(nome=a, formula=b, obs=c) for a, b, c in FORMULAS],
+             curva_acerto=curva, exemplos_sinteticos=n_sint, registros_invalidos=len(registros)-len(exps), amostras_invalidas=sel.amostras_invalidas, formulas=[dict(nome=a, formula=b, obs=c) for a, b, c in FORMULAS],
              pesos=pesos_pessoa())
     linhas = ["# Aprendizado da remoção de marca d'água", "", "Gerado pelo CIS em %s. Nada aqui é apagado: cada correção sua soma." % time.strftime("%d/%m/%Y %H:%M"), "",
               "## Fórmulas", ""]
@@ -1036,7 +1031,8 @@ def registro():
                "- acerto do seletor nas suas escolhas (sem ver a resposta): %s" % ("%.0f%%" % (100 * curva[-1]) if curva else "—")]
     try:
         os.makedirs(APR, exist_ok=True)
-        open(ARQ_REGISTRO, "w", encoding="utf-8").write("\n".join(linhas) + "\n")
+        with open(ARQ_REGISTRO, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(linhas) + "\n")
     except OSError:
         pass
     return d
