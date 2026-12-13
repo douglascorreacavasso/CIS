@@ -443,6 +443,15 @@ def consenso(cands, notas, pesos_extra=None, elegiveis=None):
           and (k in elegiveis if elegiveis is not None else notas[k] > -1)]
     if len(ks) < 3:
         return None
+    # Não iniciar a composição se algum candidato tiver dimensão ou tipo inválido.
+    primeiro, mapa = cands[ks[0]]
+    if primeiro.ndim != 3 or primeiro.shape[2] != 3 or not primeiro.size:
+        return None
+    forma = primeiro.shape
+    for k in ks:
+        imagem, tipos = cands[k]
+        if imagem.shape != forma or imagem.dtype != np.uint8 or tipos.shape != forma[:2] or tipos.dtype != np.uint8:
+            return None
     v = np.array([notas[k] for k in ks], np.float32)
     w = np.exp((v - v.max()) / 2.0)
     if pesos_extra:
