@@ -535,6 +535,27 @@ class TestFluxoRealRestauracao(unittest.TestCase):
         self.assertLess(mae(out),mae(im))
         print("MARCA_SINTETICA_SCAN",json.dumps(dict(recall=round(recall,4),mae_antes=mae(im),mae_depois=mae(out),motor=result["relatorio"]["escolhido"],carimbo_detectado=bool(scan.get("carimbo") and not scan["carimbo"].get("erro")))),flush=True)
 
+    def test_carimbo_real_protecao_e_resultado(self):
+        ref=np.full((100,180,3),70,np.uint8)
+        truth=np.zeros(ref.shape[:2],np.uint8)
+        cv2.putText(truth,"CIS QA",(16,57),cv2.FONT_HERSHEY_SIMPLEX,.85,255,2,cv2.LINE_8)
+        im=ref.copy();im[truth>0]=180
+        pin=cv2.dilate(truth,np.ones((13,13),np.uint8))
+        prot=np.zeros_like(truth);prot[:,15:25]=255
+        idx=self.chamar("enviar",imagem=self.b64(im),nome="carimbo-qa.png")["idx"]
+        p=self.root/"qa";original=p/f"{idx:02d}.png";antes=original.read_bytes()
+        scan=self.chamar("escanear",idx=idx,pincel=self.b64(pin))
+        self.assertFalse(scan["carimbo"].get("erro"),scan["carimbo"])
+        result=self.chamar("remover",idx=idx,motor="carimbo",repetir=True,receitas=False,proteger=self.b64(prot))
+        out=cv2.imread(str(p/f"{idx:02d}_limpa.png"))
+        self.assertEqual(result["relatorio"]["escolhido"],"carimbo")
+        self.assertTrue(np.array_equal(out[prot>0],im[prot>0]))
+        self.assertEqual(original.read_bytes(),antes)
+        roi=(truth>0)&(prot==0)
+        mae=lambda a:float(np.abs(a[roi].astype(float)-ref[roi]).mean())
+        print("CARIMBO_QA",json.dumps(dict(mae_antes=mae(im),mae_depois=mae(out),copias=result["relatorio"]["carimbo"]["copias"])),flush=True)
+        self.assertLess(mae(out),mae(im))
+
     def test_lote_treze_uploads_independentes(self):
         # Mesmo tamanho de lote do histórico, mas imagens próprias sintéticas.
         for i in range(13):
