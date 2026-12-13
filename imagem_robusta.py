@@ -24,6 +24,8 @@ LIMITE_PIXELS = 36_000_000
 
 
 def _validar_dimensoes(w, h, limite_pixels=LIMITE_PIXELS):
+    # Inteiros NumPy podem transbordar antes da comparação do produto.
+    w, h = int(w), int(h)
     if w <= 0 or h <= 0:
         raise ValueError("dimensões de imagem inválidas")
     if w * h > limite_pixels:
