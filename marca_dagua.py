@@ -167,6 +167,9 @@ def escanear(img, pincel, desligadas=()):
     M = cv2.morphologyEx(M, cv2.MORPH_CLOSE, _ker(1))
     if CONF_ESC["esqueleto"] > 0 and M.any():
         M = _pelo_esqueleto(M, am, regiao, t * CONF_ESC["esqueleto"])
+    # O fechamento morfológico pode preencher lacunas excluídas pelo usuário.
+    # Reaplicar a seleção antes de medir/rotular componentes.
+    M = cv2.bitwise_and(M, regiao)
     n, lab, st, cen = cv2.connectedComponentsWithStats(M, 8)
     comps = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 4]
     areas = np.array([st[i, cv2.CC_STAT_AREA] for i in comps]) if comps else np.array([0])
