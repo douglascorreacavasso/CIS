@@ -264,13 +264,14 @@ def ler(b, nome=""):
         raise ValueError("SVG é desenho vetorial, não foto: abra no navegador e salve como PNG (ou use Ctrl+V de um print)")
     if head.startswith(b"<!doctype html") or head.startswith(b"<html"):
         raise ValueError("isto é uma página da internet (HTML), não uma imagem: abra a imagem sozinha e salve de novo")
-    # Validação antes da primeira tentativa de decodificação. Examinar também
-    # o candidato que o reparador de prefixo poderá entregar ao OpenCV.
+    # Validação antes da primeira tentativa de decodificação.
     verificar_cabecalho(b)
     limpo = _cortar_lixo(b)
-    if limpo:
-        verificar_cabecalho(limpo)
     avisos_dec = {"t": ""}
+
+    def _sem_prefixo(decodificador):
+        verificar_cabecalho(limpo)
+        return decodificador(limpo)
 
     def _cv_primeiro():
         im_, av = _cv_com_avisos(b)
@@ -281,7 +282,7 @@ def ler(b, nome=""):
     if png_ok and png_ok != b:
         tent += [("PNG consertado (CRC/fim)", lambda: _por_cv(png_ok)), ("PNG consertado + pillow", lambda: _por_pil(png_ok))]
     if limpo:
-        tent += [("sem lixo no começo", lambda: _por_cv(limpo)), ("sem lixo no começo + pillow", lambda: _por_pil(limpo))]
+        tent += [("sem lixo no começo", lambda: _sem_prefixo(_por_cv)), ("sem lixo no começo + pillow", lambda: _sem_prefixo(_por_pil))]
     if b[:3] == b"\xff\xd8\xff" and not b.rstrip(b"\x00").endswith(b"\xff\xd9"):
         tent.append(("JPEG sem fim: fechado", lambda: _por_cv(b + b"\xff\xd9")))
     im = None
