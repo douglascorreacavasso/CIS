@@ -26,6 +26,12 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 14 — aprendizagem somente com avaliação explícita (13/12/2026)
+
+Base: `5a4b4dae96ea24232ad2dc531efa662f8d031ffe`. Foi localizado um erro no fluxo de comparação dos candidatos: clicar num resultado apenas para visualizá-lo registrava uma experiência positiva no seletor. A interface também podia inferir uma reprovação do candidato anterior ao aprovar outro, sem voto explícito do operador. A rota escolher agora admite `ensinar=false`, preservando o comportamento dos clientes legados que omitem o parâmetro. A interface envia false na comparação e true nos votos; somente os votos explícitos alimentam as experiências, variantes e receitas. A comparação continua escolhendo um resultado local recuperável no histórico. Nenhum dado de aprendizagem existente foi apagado, corrigido retroativamente ou considerado validado.
+
+Três regressões novas exercitam a API isolada: comparação sem chamada de aprendizagem, aprovação explícita e reprovação explícita sem modificação da imagem. Commits `e4a5db453a63efa3d4f342503fbca99c26fb377e`, `4ad28bd8e290b893cf2dcd80d0f30c37087f4031`, `e146f3638e1fcc209caec471f0ef90720a89612e`. CI a confirmar. Não modifica os motores de restauração, não reprocessa as fotografias Titanic, não prova melhoria visual nem elimina a possibilidade de feedback incorreto já existente. A homologação perceptual continua pendente.
+
 ### Rodada 13 — escolha direcional alternativa (13/12/2026)
 
 Base: `ecdb7b22874896362709e97f32045b98f1d31f6e`. Confirmação da rodada 12: CI 49151959607, job 151200660427, 60 testes aprovados em 1,907 s. Nove combinações sintéticas reduziram o MAE em relação à imagem com defeito. Nas faixas e diagonais, a variante lados atingiu MAE 0 dentro da seleção original; isso não implica reconstrução perfeita fora dessa região nem generaliza para fotos reais.
