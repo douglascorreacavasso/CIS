@@ -14,6 +14,8 @@ jobs:
       - run: |
           mkdir export
           cp *.py export/
+          mkdir -p export/aprendizado/marca_treino
+          cp aprendizado/marca_treino/logo_real_escadaria.npz export/aprendizado/marca_treino/
           git rev-parse HEAD > export/REVISAO.txt
       - uses: actions/upload-artifact@v4
         with:
