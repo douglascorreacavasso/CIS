@@ -738,6 +738,31 @@ class TestRetoqueSeguro(unittest.TestCase):
         self.assertEqual(a.read_bytes(),antes)
         self.assertEqual(original.read_bytes(),antes)
 
+    def test_bancada_retoque_superficies(self):
+        import retoque_marca as rt
+        y,x=np.mgrid[:64,:96]
+        refs={
+            "gradiente":np.stack([40+x,50+y,60+(x+y)//2],axis=-1).astype(np.uint8),
+            "faixas":np.repeat(np.where(y%12<3,220,45)[...,None],3,axis=2).astype(np.uint8),
+            "diagonais":np.repeat(np.where((x+y)%16<4,200,55)[...,None],3,axis=2).astype(np.uint8),
+        }
+        m=np.zeros((64,96),bool);m[29:35,42:48]=True
+        allowed=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0
+        rows=[]
+        for nome,ref in refs.items():
+            im=ref.copy();im[m]=120
+            before=im.copy()
+            for var in rt.VARIANTES:
+                with self.subTest(superficie=nome,variante=var):
+                    out,_=rt.retocar(im,m,var)
+                    self.assertEqual(out.shape,ref.shape)
+                    self.assertEqual(out.dtype,np.uint8)
+                    self.assertTrue(np.array_equal(im,before))
+                    self.assertTrue(np.array_equal(out[~allowed],im[~allowed]))
+                    mae=lambda a:round(float(np.abs(a[m].astype(float)-ref[m]).mean()),4)
+                    rows.append(dict(superficie=nome,variante=var,mae_antes=mae(im),mae_depois=mae(out)))
+        print("RETOQUE_SUPERFICIES",json.dumps(rows),flush=True)
+
     def test_configuracao_direcional_nao_vaza(self):
         import retoque_marca as rt
         img=np.full((24,32,3),80,np.uint8);m=np.zeros(img.shape[:2],bool);m[10:14,13:17]=True
