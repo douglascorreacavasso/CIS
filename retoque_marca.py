@@ -61,5 +61,5 @@ def retocar(img, marcado, variante="lados"):
     angs = [f["angulo"] for f in esb["familias"][:3] if f["linhas"] >= 2]
     ys, xs = np.nonzero(B)
     L = int(min(160, max(20, 1.5 * max(ys.max() - ys.min(), xs.max() - xs.min()) + 4))) if len(ys) else 20
-    out, A = RC.preencher_direcional(img, B, angs, L=L, translada=(variante == "lados"))
+    out, A = RC.preencher_direcional(img, B, angs, L=L, translada=(variante == "lados"), melhor_reserva=True)
     return out, dict(variante=variante, angulos_cena=[round(a, 1) for a in angs], segundos=round(time.time() - t, 2))
