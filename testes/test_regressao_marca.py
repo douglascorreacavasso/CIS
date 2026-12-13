@@ -570,6 +570,67 @@ class TestFluxoRealRestauracao(unittest.TestCase):
             self.assertEqual(state["sha256_original_png"],hashlib.sha256(original.read_bytes()).hexdigest())
             self.assertTrue(np.all(cv2.imread(str(original))==20+i*10))
 
+class TestPreservacaoResultado(unittest.TestCase):
+    def test_versoes_deduplicadas_e_recuperacao_real(self):
+        import marca_api as api
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"qa";p.mkdir()
+            original=np.full((12,16,3),100,np.uint8)
+            a=p/"00_limpa.png"
+            api._gravar_png(p/"00.png",original)
+            api._gravar_resultado(a,original)
+            antes=a.read_bytes()
+            sha=hashlib.sha256(antes).hexdigest()
+            api._gravar_resultado(a,original+10)
+            api._gravar_resultado(a,original+10)
+            with patch.object(api,"BASE",tmp),patch.object(api,"_AQUECIDO",True),patch.object(api.OF,"iniciar"),patch.object(api.OF,"avisar_uso"):
+                res=api.tratar_serializado("/api/marca/historico_resultados",dict(sessao="qa",idx=0))
+                self.assertEqual(len(res["versoes"]),2)
+                self.assertIn(sha,[x["sha"] for x in res["versoes"]])
+                api.tratar_serializado("/api/marca/restaurar_versao",dict(sessao="qa",idx=0,sha=sha))
+                self.assertEqual(a.read_bytes(),antes)
+                with self.assertRaises(ValueError):
+                    api.tratar_serializado("/api/marca/restaurar_versao",dict(sessao="qa",idx=0,sha="../00"))
+            self.assertTrue(np.array_equal(cv2.imread(str(p/"00.png")),original))
+
+    def test_carimbo_sem_alteracao_preserva_resultado_anterior(self):
+        import marca_api as api
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"qa";p.mkdir()
+            im=np.full((12,16,3),100,np.uint8)
+            api._gravar_png(p/"00.png",im)
+            arq=p/"00_limpa.png"
+            api._gravar_png(arq,im+10)
+            antes=arq.read_bytes()
+            (p/"00_carimbo.npz").touch()
+            with patch.object(api,"BASE",tmp),patch.object(api,"_AQUECIDO",True),patch.object(api.OF,"iniciar"),patch.object(api.OF,"avisar_uso"),patch.object(api.CB,"carregar",return_value={}),patch.object(api.CB,"tirar",return_value=(im.copy(),{"mascara":np.zeros(im.shape[:2],np.uint8)})):
+                with self.assertRaisesRegex(ValueError,"não produziu alterações"):
+                    api.tratar_serializado("/api/marca/remover",dict(sessao="qa",idx=0,motor="carimbo"))
+            self.assertEqual(arq.read_bytes(),antes)
+
+    def test_resultado_invalido_nao_sobrescreve(self):
+        import marca_api as api
+        with tempfile.TemporaryDirectory() as tmp:
+            a=Path(tmp)/"00_limpa.png"
+            api._gravar_png(a,np.zeros((4,5,3),np.uint8))
+            antes=a.read_bytes()
+            with self.assertRaises(ValueError):
+                api._gravar_resultado(a,np.zeros((4,5),np.float32))
+            self.assertEqual(a.read_bytes(),antes)
+
+
+class TestCandidatosInvalidos(unittest.TestCase):
+    def test_um_motor_invalido_nao_interrompe_os_outros(self):
+        import restaurador as rs
+        im=np.full((40,50,3),80,np.uint8)
+        m=np.zeros((40,50),np.uint8);m[15:20,20:25]=255
+        im[m>0]=200
+        with patch.object(rs,"seletor",return_value=SimpleNamespace(treinado=False)),patch.object(rs,"receita_para",return_value=None),patch.object(rs,"rostos",return_value=[]),patch.dict(rs.FUNCS,{"camada":lambda *a: (np.zeros((1,2,3),np.uint8),m)}):
+            j,rel,cands=rs.restaurar(im,m,motores=["camada","telea"])
+        self.assertEqual(rel["escolhido"],"telea")
+        self.assertIn("camada",rel["diagnostico_motores"])
+        self.assertEqual(set(cands),{"telea"})
+
 class TestFalhasBancada100k(unittest.TestCase):
     def test_dimensoes_numpy_sem_overflow(self):
         import imagem_robusta as ir
