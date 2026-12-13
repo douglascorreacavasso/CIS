@@ -125,8 +125,18 @@ $('#sel-vincular').onchange = e => { const q = window.selecionado, v = e.target.
 const _sel = window.selecionar; window.selecionar = el => { if (!el && window.travaSel) window.setTrava(false); _sel(el); desenharPaginas(); marcarCamada(); };
 // exportar site com TODAS as páginas do projeto
 const bz = $('#btn-zip'); const _zip = bz.onclick;
-bz.onclick = () => { const P = proj(), ids = P.paginas.map(p => p.id).filter(Boolean);
-  if (ids.length > 1 && $('#exp-tipo').value === 'site') { location.href = '/api/exportar_projeto?ids=' + encodeURIComponent(ids.join(',')) + '&nome=' + encodeURIComponent(PJ.atual); $('#st-exp').textContent = '✓ exportado ' + ids.length + ' páginas'; $('#st-exp').className = 'chip ok'; return; }
+bz.onclick = async () => { const P = proj(), id = window.atual && window.atual.id;
+  if (!id || window.atual.rascunho) return aviso('Gere a página antes de exportar.', true);
+  if ($('#btn-regerar').classList.contains('prim')) {
+    if (!confirm('Há alterações visuais ainda não aplicadas. Atualizar esta página antes de exportar?')) return;
+    if (!await window.CIS_atualizarSite() || !window.atual || window.atual.id !== id) return;
+  }
+  const ids = P.paginas.map(p => p.id).filter(Boolean);
+  if (ids.length > 1 && $('#exp-tipo').value === 'site') { try {
+    const estados = await Promise.all(ids.map(async id => { const r = await fetch('/api/trabalho?id=' + encodeURIComponent(id)); return r.json(); }));
+    if (estados.some(j => j.erro || !j.tem_site)) return aviso('Há páginas em rascunho: gere todas antes de exportar o projeto.', true);
+    if (proj() !== P || !window.atual || window.atual.id !== id) return;
+    location.href = '/api/exportar_projeto?ids=' + encodeURIComponent(ids.join(',')) + '&nome=' + encodeURIComponent(PJ.atual); $('#st-exp').textContent = '✓ exportado ' + ids.length + ' páginas'; $('#st-exp').className = 'chip ok'; } catch(e) { aviso('Não foi possível verificar as páginas: ' + e.message, true); } return; }
   _zip && _zip(); };
 
 // ================= CAMADAS (estilo Corel / Photoshop) =================

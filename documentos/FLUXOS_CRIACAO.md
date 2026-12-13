@@ -36,3 +36,5 @@ Abra o CIS local pelo inicializador existente. A central de projetos oferece tr�
 - A importação rejeita caminhos inválidos e duplicados; o medidor não sobrescreve um arquivo original com nome coincidente.
 - A prévia da cópia e o acesso direto a arquivos importados têm política de isolamento (scripts desativados). A exportação mantém o código.
 - Testes adicionais: `python -m unittest discover -s testes -p test_importacao_site.py -v` e `python -m unittest discover -s testes -p test_site_fonte.py -v`.
+
+- Respostas atrasadas de geração, importação e abertura não substituem uma entrada mais recente; exportação solicita atualização das alterações visuais pendentes da página ativa. Atualize as outras páginas antes de exportar.
