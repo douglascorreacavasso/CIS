@@ -709,12 +709,11 @@ def tratar(rota, d):
         base = cv2.imread(base_arq) if os.path.isfile(base_arq) else im.copy()
         if base is None:
             raise ValueError("resultado anterior ilegível; preserve o original e gere outro resultado")
-        if base.shape[:2] != im.shape[:2]:
-            base = cv2.resize(base, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_AREA)
-        marc = _mascara(d, "marcas", im.shape[:2])
+        # O retoque opera na resolução do resultado, sem reduzir uma versão ampliada.
+        marc = _mascara(d, "marcas", base.shape[:2])
         if not marc.any():
             raise ValueError("marque com a caneta onde ficou diferente")
-        prot = _mascara(d, "proteger", im.shape[:2])
+        prot = _mascara(d, "proteger", base.shape[:2])
         marc[prot > 0] = 0
         if not marc.any():
             raise ValueError("a área marcada está totalmente protegida")
@@ -724,23 +723,43 @@ def tratar(rota, d):
             var = ordem[0]
         if var not in RT.VARIANTES:
             raise ValueError("variante de retoque inválida")
-        out, info = RT.retocar(base, marc > 0, var)
-        # O motor dilata a máscara: reaplicar proteção ao resultado final.
-        out[prot > 0] = base[prot > 0]
+        permitido = (cv2.dilate(marc, np.ones((3, 3), np.uint8)) > 0) & (prot == 0)
+        if permitido.all():
+            raise ValueError("o retoque precisa de pixels de referência fora da seleção")
+        out, info = RT.retocar(base.copy(), marc > 0, var)
+        if not isinstance(out, np.ndarray) or out.shape != base.shape or out.dtype != base.dtype:
+            raise ValueError("retoque inválido; resultado anterior preservado")
+        out = np.where(permitido[..., None], out, base)
+        info["pixels_alterados"] = int(np.any(out != base, axis=2).sum())
         nome = "%02d_retoque_%s.png" % (idx, var)
         _gravar_png(os.path.join(p, nome), out)
-        if d.get("aceitar", True):
+        aceito = bool(d.get("aceitar", True)) and info["pixels_alterados"] > 0
+        e = _estado(p, idx)
+        if aceito:
             _gravar_png(base_arq + ".antes_retoque.png", base)
-            _gravar_resultado(base_arq, out)
-        e = _estado(p, idx); e.setdefault("retoques", []).append(dict(variante=var, pixels=int((marc > 0).sum()))); _gravar_estado(p, idx, e)
-        return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), variante=var, ordem=ordem,
+            sha = _gravar_resultado(base_arq, out)
+            e["retoque_desfazer_sha"] = sha
+        e.setdefault("retoques", []).append(dict(variante=var, pixels=int((marc > 0).sum()),
+                                                 pixels_alterados=info["pixels_alterados"], aceito=aceito))
+        _gravar_estado(p, idx, e)
+        return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx if aceito else nome),
+                    aceito=aceito, variante=var, ordem=ordem, w=out.shape[1], h=out.shape[0],
                     proxima=[v for v in ordem if v != var], info=info)
 
     if acao == "desfazer_retoque":
         a = os.path.join(p, "%02d_limpa.png" % idx)
+        e = _estado(p, idx)
         if os.path.isfile(a + ".antes_retoque.png"):
+            if not e.get("retoque_desfazer_sha") or not os.path.isfile(a):
+                raise ValueError("use o histórico para recuperar uma versão anterior")
+            with open(a, "rb") as fh:
+                atual = hashlib.sha256(fh.read()).hexdigest()
+            if atual != e["retoque_desfazer_sha"]:
+                raise ValueError("o resultado mudou depois do retoque; use o histórico")
             _arquivar_resultado(a)
             os.replace(a + ".antes_retoque.png", a)
+            e.pop("retoque_desfazer_sha", None)
+            _gravar_estado(p, idx, e)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx))
 
     if acao == "nota":
