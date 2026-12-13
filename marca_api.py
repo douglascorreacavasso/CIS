@@ -771,7 +771,7 @@ def tratar(rota, d):
             _arquivar_resultado(arq)
             _gravar_bytes(arq, pronto)
             e.pop("acabamento", None)
-            e.update(escolhido="acabamento", acabamento_aceito=var)
+            e.update(escolhido="acabamento", acabamento_aceito=var, acabamento_sha=ficha["sha"])
             _gravar_estado(p, idx, e)
             return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx),
                         variante=var, aprendizado=False)
@@ -819,6 +819,49 @@ def tratar(rota, d):
         _gravar_estado(p, idx, e)
         return dict(sessao=s, idx=idx, base_sha=base_sha, base=_url(s, "%02d_limpa.png" % idx),
                     candidatos=cands, diagnostico=diagnostico, aplicado=False)
+
+    if acao in ("qualidade", "aceitar_qualidade"):
+        import qualidade_foto as QF
+        _foto(p, idx)
+        arq = os.path.join(p, "%02d_limpa.png" % idx)
+        if not os.path.isfile(arq):
+            raise ValueError("execute a restauração antes da terceira receita")
+        with open(arq, "rb") as fh:
+            dados = fh.read()
+        base_sha = hashlib.sha256(dados).hexdigest()
+        e = _estado(p, idx)
+        nome = "%02d_qualidade.png" % idx
+        src = os.path.join(p, nome)
+        if acao == "aceitar_qualidade":
+            ficha = e.get("qualidade_previa") or {}
+            if ficha.get("base_sha") != base_sha or d.get("base_sha") != base_sha or d.get("sha") != ficha.get("sha"):
+                raise ValueError("prévia de qualidade desatualizada")
+            pronto = _ler_versao(src, ficha["sha"])
+            _arquivar_resultado(arq)
+            _gravar_bytes(arq, pronto)
+            e.pop("qualidade_previa", None)
+            e.update(escolhido="qualidade", qualidade_aceita=ficha)
+            _gravar_estado(p, idx, e)
+            return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), info=ficha["info"])
+        if (e.get("qualidade_aceita") or {}).get("sha") == base_sha:
+            raise ValueError("a terceira receita já foi aplicada; recupere uma etapa anterior para repetir")
+        ficha2 = e.get("acabamento") or {}
+        segunda = e.get("acabamento_sha") == base_sha or (ficha2.get("base_sha") == base_sha and not ficha2.get("candidatos"))
+        if not segunda and d.get("pular_segunda") is not True:
+            raise ValueError("avalie a segunda receita antes da qualidade final")
+        base = cv2.imdecode(np.frombuffer(dados, np.uint8), cv2.IMREAD_COLOR)
+        if base is None:
+            raise ValueError("resultado anterior ilegível")
+        fator = d.get("fator", 2)
+        prot = _mascara(d, "proteger", base.shape[:2])
+        out, info = QF.melhorar(base, fator=fator, proteger=prot)
+        info["segunda_etapa"] = "avaliada" if segunda else "ignorada explicitamente"
+        sha = _gravar_png(src, out)
+        e["qualidade_previa"] = dict(base_sha=base_sha, sha=sha, info=info)
+        _gravar_estado(p, idx, e)
+        return dict(sessao=s, idx=idx, base_sha=base_sha, sha=sha,
+                    base=_url(s, "%02d_limpa.png" % idx), previa=_url(s, nome),
+                    info=info, aplicado=False)
 
     if acao == "retocar":
         # (13/11, Douglas) depois do carimbo: refaz SÓ onde a pessoa marcou ("aqui está diferente"), pelos lados
