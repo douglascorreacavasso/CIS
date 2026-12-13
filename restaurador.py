@@ -423,11 +423,14 @@ def _grupos(img, M, ctx, patch=4, busca=40, k=6):
 _CONSENSO_ELEMENTOS = 1_000_000
 
 
-def consenso(cands, notas, pesos_extra=None):
+def consenso(cands, notas, pesos_extra=None, elegiveis=None):
     """Mediana pesada por pixel, com a mesma ordenação do motor original.
     Processa blocos de linhas para limitar as alocações temporárias de ordenação.
     """
-    ks = [k for k in cands if notas.get(k, -1) > -1 and np.isfinite(notas[k]) and k != "consenso"]
+    # Chamadas antigas mantêm o filtro histórico; no pipeline a elegibilidade
+    # é explícita, pois uma nota heurística negativa pode ser perfeitamente válida.
+    ks = [k for k in cands if k != "consenso" and k in notas and np.isfinite(notas[k])
+          and (k in elegiveis if elegiveis is not None else notas[k] > -1)]
     if len(ks) < 3:
         return None
     v = np.array([notas[k] for k in ks], np.float32)
@@ -616,6 +619,8 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
     receita = receita_para(cv)
     trava = _Com(receita)
     cands, notas, medidas = {}, {}, {}
+    elegiveis = set()
+    diagnostico = {}
     with trava:
         for k in (motores or MOTORES):
             if k == "consenso":
@@ -635,19 +640,23 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
             aud = auditar(img, J, M)
             x = np.concatenate([cv, aud])
             medidas[k] = [float(v) for v in x]
-            n = sel.nota(k, x) if sel.treinado else None
-            if n is None and sel.treinado:
-                n = -1.0          # motor sem nenhum exemplo de treino: só entra se os outros falharem (sem misturar escalas)
-            notas[k] = round(float(n if n is not None else _nota_sem_treino(aud, cv, k)), 2)
+            n = sel.nota(k, x) if sel.treinado else _nota_sem_treino(aud, cv, k)
+            if n is not None and np.isfinite(n):
+                notas[k] = round(float(n), 2)
+                elegiveis.add(k)
+            else:
+                notas[k] = -1.0
+                diagnostico[k] = "sem nota válida"
             cands[k] = (J, tipo)
     if not cands:
         return img.copy(), dict(escolhido=None, motivo="nenhum motor conseguiu"), {}
     if "consenso" in (motores or MOTORES):
         try:
-            r = consenso(cands, notas, pesos_pessoa())
+            r = consenso(cands, notas, pesos_pessoa(), elegiveis=elegiveis)
         except MemoryError:
             print("consenso: memória insuficiente; candidatos individuais preservados")
             r = None
+        diagnostico["consenso"] = "gerado" if r is not None else ("menos de três notas válidas" if len(elegiveis) < 3 else "indisponível")
         if r is not None:
             J, tipo = r
             J = np.where(autorizado[..., None], J, img)
@@ -655,16 +664,21 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
             aud = auditar(img, J, M)
             x = np.concatenate([cv, aud])
             medidas["consenso"] = [float(v) for v in x]
-            n = sel.nota("consenso", x) if sel.treinado else None
-            notas["consenso"] = round(float(n if n is not None else (-1.0 if sel.treinado else _nota_sem_treino(aud, cv, "consenso"))), 2)
+            n = sel.nota("consenso", x) if sel.treinado else _nota_sem_treino(aud, cv, "consenso")
+            if n is not None and np.isfinite(n):
+                notas["consenso"] = round(float(n), 2)
+                elegiveis.add("consenso")
+            else:
+                notas["consenso"] = -1.0
             cands["consenso"] = (J, tipo)
     if "varias_fotos" in cands:
         # pixel real de outra foto vale mais que qualquer estimativa, se cobriu quase tudo
         tv = cands["varias_fotos"][1]
         rec = (tv == RECUP).sum() / max(1, (tv > 0).sum())
-        outros = [v for k, v in notas.items() if k != "varias_fotos" and v > -1]
-        notas["varias_fotos"] = round(float(max(outros) + 1) if rec > 0.7 and outros else min(outros or [0]) - 1, 2)
-    ordem = sorted(notas, key=lambda k: -notas[k])
+        outros = [v for k, v in notas.items() if k != "varias_fotos" and k in elegiveis]
+        if "varias_fotos" in elegiveis:
+            notas["varias_fotos"] = round(float(max(outros) + 1) if rec > 0.7 and outros else min(outros or [0]) - 1, 2)
+    ordem = sorted(notas, key=lambda k: (k not in elegiveis, -notas[k]))
     escolhido = ordem[0]
     revisar = []
     rs = rostos(img)
@@ -685,7 +699,7 @@ def restaurar(img, M, cor=None, proteger=None, motores=None, devolver_todos=True
                confianca=dict(recuperado=round(float((tipo == RECUP).sum() / tot), 3), estimado=round(float((tipo == ESTIM).sum() / tot), 3),
                               inventado=round(float((tipo == INVENT).sum() / tot), 3)),
                info_camada=ctx.get("info_camada"), aprendeu=sel.treinado, segundos=round(time.time() - t, 2),
-               situacao=situacao(cv), receita=receita)
+               situacao=situacao(cv), receita=receita, diagnostico_motores=diagnostico)
     return J, rel, (cands if devolver_todos else {})
 
 
