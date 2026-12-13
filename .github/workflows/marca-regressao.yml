@@ -13,6 +13,7 @@ on:
       - retoque_marca.py
       - restaurar_cena.py
       - testes/benchmark_marca_sintetico.py
+      - testes/benchmark_retoque_plano.py
       - testes/benchmark_marca_motores.py
       - testes/test_regressao_marca.py
       - .github/workflows/marca-regressao.yml
@@ -28,6 +29,7 @@ on:
       - retoque_marca.py
       - restaurar_cena.py
       - testes/benchmark_marca_sintetico.py
+      - testes/benchmark_retoque_plano.py
       - testes/benchmark_marca_motores.py
       - testes/test_regressao_marca.py
       - .github/workflows/marca-regressao.yml
@@ -48,9 +50,12 @@ jobs:
       - run: python -m unittest discover -s testes -p test_regressao_marca.py -v
       - run: python testes/benchmark_marca_sintetico.py > benchmark-marca.json
       - run: python testes/benchmark_marca_motores.py > benchmark-motores.json
+      - run: python testes/benchmark_retoque_plano.py > benchmark-retoque-plano.json
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-marca-cpu
           path: |
             benchmark-marca.json
             benchmark-motores.json
+            benchmark-retoque-plano.json
+            benchmark-retoque-plano.png
