@@ -505,6 +505,36 @@ class TestFluxoRealRestauracao(unittest.TestCase):
         self.assertEqual((p/f"{idx:02d}_limpa.png").read_bytes(),saved)
         self.assertEqual(original.read_bytes(),antes)
 
+    def test_escanear_marca_sintetica_e_restaurar(self):
+        # Marca de teste própria com transparência e original conhecido.
+        h,w=100,180
+        ref=np.full((h,w,3),70,np.uint8)
+        truth=np.zeros((h,w),np.uint8)
+        cv2.putText(truth,"CIS QA",(16,57),cv2.FONT_HERSHEY_SIMPLEX,.85,255,2,cv2.LINE_8)
+        pin=cv2.dilate(truth,np.ones((13,13),np.uint8))
+        im=ref.copy()
+        im[truth>0]=180
+        up=self.chamar("enviar",imagem=self.b64(im),nome="marca-sintetica.png")
+        idx=up["idx"];p=self.root/"qa"
+        original=p/f"{idx:02d}.png"
+        antes=original.read_bytes()
+        scan=self.chamar("escanear",idx=idx,pincel=self.b64(pin))
+        detected=cv2.imread(str(p/f"{idx:02d}_marca.png"),cv2.IMREAD_GRAYSCALE)
+        self.assertTrue(scan["partes"])
+        self.assertIsNotNone(detected)
+        self.assertTrue(detected.any())
+        recall=float(((detected>0)&(truth>0)).sum()/(truth>0).sum())
+        result=self.chamar("remover",idx=idx,motor="auto",repetir=False,receitas=False)
+        out=cv2.imread(str(p/f"{idx:02d}_limpa.png"))
+        roi=truth>0
+        mae=lambda a:float(np.abs(a[roi].astype(float)-ref[roi]).mean())
+        self.assertTrue(result["candidatos"])
+        self.assertEqual(original.read_bytes(),antes)
+        allowed=cv2.dilate(detected,self.api.MD._ker(4))>0
+        self.assertTrue(np.array_equal(out[~allowed],im[~allowed]))
+        self.assertLess(mae(out),mae(im))
+        print("MARCA_SINTETICA_SCAN",json.dumps(dict(recall=round(recall,4),mae_antes=mae(im),mae_depois=mae(out),motor=result["relatorio"]["escolhido"],carimbo_detectado=bool(scan.get("carimbo") and not scan["carimbo"].get("erro")))),flush=True)
+
     def test_lote_treze_uploads_independentes(self):
         # Mesmo tamanho de lote do histórico, mas imagens próprias sintéticas.
         for i in range(13):
