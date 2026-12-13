@@ -298,7 +298,7 @@ function painelRes(){ const f = F(), r = $('[data-b=rem] .res', A), cb = $('[dat
       <img src="${f.cands[k].img}" alt=""><div><b>${esc(NOMES[k] || (k.startsWith('receita~') ? 'Combinação nova ' + k.split('~')[1] : k))}</b><button data-ok="${k}" title="este ficou o melhor">👍</button><button data-ruim="${k}" title="este ficou ruim">👎</button></div></div>`).join('');
   cb.querySelectorAll('.cand').forEach(d => d.onclick = e => { if (e.target.closest('button')) return; trocar(d.dataset.k, false); });
   cb.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => trocar(b.dataset.ok, true));
-  cb.querySelectorAll('[data-ruim]').forEach(b => b.onclick = async () => { try { const j = await api('escolher', {idx: F().idx, motor: '', recusados: [b.dataset.ruim]}); aviso(`Anotado: ${NOMES[b.dataset.ruim]} ficou ruim aqui (${j.experiencias} experiências).`); } catch (e) { aviso(e.message); } }); }
+  cb.querySelectorAll('[data-ruim]').forEach(b => b.onclick = async () => { try { const j = await api('escolher', {idx: F().idx, motor: '', ensinar: true, recusados: [b.dataset.ruim]}); aviso(`Anotado: ${NOMES[b.dataset.ruim]} ficou ruim aqui (${j.experiencias} experiências).`); } catch (e) { aviso(e.message); } }); }
 // (15/11) receita encadeada: o que ela fez, passo a passo, e a nota do juiz contra o jeito de sempre
 function painelReceita(rc){ if (!rc) return ''; if (rc.erro) return `<div class="aviso">Receita encadeada falhou: ${esc(rc.erro)}</div>`;
   const num = v => v == null ? '—' : String(v).replace('.', ',');
@@ -309,10 +309,10 @@ function painelReceita(rc){ if (!rc) return ''; if (rc.erro) return `<div class=
     <div class="dica">Juiz: ${num(rc.nota)} dB na receita · ${num(rc.nota_base)} dB no ${esc(NOMES[rc.base] || rc.base)}${rc.juiz_treinado ? '' : ' (juiz ainda sem treino)'} · ${(rc.tentadas || []).length} receitas testadas em ${num(rc.segundos)} s · situação: ${esc(rc.situacao)}</div>
     ${rc.prova_juiz && !rc.ganhou ? `<div class="dica">O juiz ainda está aprendendo: acertou ${rc.prova_juiz.acerto == null ? '—' : Math.round(rc.prova_juiz.acerto * 100) + '%'} em ${rc.prova_juiz.n} cenários às cegas (precisa de 70% em 30). Até lá a receita fica como opção.</div>` : ''}
     <div class="dica">👍 ou 👎 no cartão "Receita encadeada" ensina esta ordem para fotos parecidas.</div></div>`; }
-async function trocar(k, ensinar){ const f = F(); carga(true);
-  try { const j = await api('escolher', {idx: f.idx, motor: k, aumentar: S.aum, recusados: ensinar && f.escolhido !== k ? [f.escolhido] : []});
+async function trocar(k, ensinar){ const f = F(); if(!f)return; carga(true);
+  try { const j = await api('escolher', {idx: f.idx, motor: k, aumentar: S.aum, ensinar: !!ensinar, recusados: []});
     f.rel.escolhido = k; await aplicarResultado(f, j.resultado, f.cands, f.rel, f.reps);
-    if (ensinar) aviso(`Aprendido: em casos assim, ${NOMES[k]} é melhor (${j.experiencias} experiências guardadas).`); }
+    if (ensinar && j.aprendizado) aviso(`Aprovação registrada: ${NOMES[k] || k} (${j.experiencias} experiências guardadas).`); else aviso('Candidato selecionado para comparação. Nenhum voto registrado.'); }
   catch (e) { aviso(e.message); } finally { carga(false); } }
 
 // (15/11) "tá errado": combinações novas (ordem + variáveis) para esta foto
