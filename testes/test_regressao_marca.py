@@ -651,6 +651,59 @@ class TestFluxoRealRestauracao(unittest.TestCase):
             self.assertEqual(state["sha256_original_png"],hashlib.sha256(original.read_bytes()).hexdigest())
             self.assertTrue(np.all(cv2.imread(str(original))==20+i*10))
 
+class TestLimitesCarimbo(unittest.TestCase):
+    setUp = TestFluxoRealRestauracao.setUp
+    b64 = staticmethod(TestFluxoRealRestauracao.b64)
+    chamar = TestFluxoRealRestauracao.chamar
+
+    def test_protecao_final_direta_do_motor(self):
+        import carimbo as cb
+        im=np.full((24,32,3),80,np.uint8)
+        prot=np.zeros(im.shape[:2],np.uint8);prot[5:9,5:9]=255
+        bruto=np.full_like(im,120)
+        for acabamento in (False,True):
+            with self.subTest(acabamento=acabamento),patch.dict(cb.CONF,{"risquinho10":acabamento}),patch.object(cb,"_tirar_base",return_value=(bruto.copy(),{"mascara":np.full_like(prot,255)})),patch("risquinho_marca.acabar",return_value=(np.full_like(im,150),{"px":1})):
+                out,info=cb.tirar(im,{"ach":[]},proteger=prot)
+                self.assertTrue(np.array_equal(out[prot>0],im[prot>0]))
+                self.assertTrue(np.all(out[prot==0]==(150 if acabamento else 120)))
+                self.assertFalse(info["mascara"][prot>0].any())
+                self.assertTrue(info["mascara"][prot==0].all())
+
+    def test_varredura_isolada_limita_motor_e_mascara(self):
+        im=np.full((24,32,3),80,np.uint8)
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa"
+        (p/f"{idx:02d}_carimbo.npz").touch()
+        ac={"T":np.ones((6,6),np.float32),"ach":[{"x":8,"y":6},{"x":24,"y":16}]}
+        prot=np.zeros(im.shape[:2],np.uint8);prot[7,9]=255
+        allowed=np.zeros(im.shape[:2],bool);allowed[6:12,8:14]=True;allowed &= prot==0
+        # Simula um acabamento que modifica a imagem inteira e omite sua máscara.
+        inf={"mascara":np.zeros(im.shape[:2],np.uint8),"copias":[{"pct":100,"parcial":False,"forca":.3}],"opacos":0,"segundos":0.}
+        with patch.object(self.api.CB,"carregar",return_value=ac),patch.object(self.api.CB,"tirar",return_value=(im+10,inf)) as tirar:
+            res=self.chamar("remover",idx=idx,foco=[8,6,6,6],proteger=self.b64(prot),receitas=False)
+            self.assertEqual(len(tirar.call_args.args[1]["ach"]),1)
+            np.testing.assert_array_equal(tirar.call_args.kwargs["proteger"]==0,allowed)
+        out=cv2.imread(str(p/f"{idx:02d}_limpa.png"))
+        mask=cv2.imread(str(p/f"{idx:02d}_marca_total.png"),cv2.IMREAD_GRAYSCALE)
+        np.testing.assert_array_equal(np.any(out!=im,axis=2),allowed)
+        np.testing.assert_array_equal(mask>0,allowed)
+        self.assertEqual(res["relatorio"]["pixels_alterados"],int(allowed.sum()))
+
+    def test_foco_invalido_nao_substitui_resultado(self):
+        im=np.full((24,32,3),80,np.uint8)
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa";a=p/f"{idx:02d}_limpa.png"
+        self.api._gravar_png(a,im+10)
+        antes=a.read_bytes()
+        (p/f"{idx:02d}_carimbo.npz").touch()
+        for foco in ([8,6,-1,6],[100,100,4,4],[0,0,float("nan"),4],[0,0,4]):
+            with self.subTest(foco=foco),patch.object(self.api.CB,"carregar",return_value={}),patch.object(self.api.CB,"tirar") as tirar:
+                with self.assertRaises(ValueError):
+                    self.chamar("remover",idx=idx,foco=foco,receitas=False)
+                tirar.assert_not_called()
+                self.assertEqual(a.read_bytes(),antes)
+
+
 class TestPreservacaoResultado(unittest.TestCase):
     def test_versoes_deduplicadas_e_recuperacao_real(self):
         import marca_api as api
