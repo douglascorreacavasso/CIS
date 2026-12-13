@@ -771,7 +771,7 @@ def tratar(rota, d):
             _arquivar_resultado(arq)
             _gravar_bytes(arq, pronto)
             e.pop("acabamento", None)
-            e.update(escolhido="acabamento", acabamento_aceito=var, acabamento_sha=ficha["sha"])
+            e.update(escolhido="acabamento", acabamento_aceito=var, acabamento_sha=ficha["sha"], acabamento_base_sha=base_sha)
             _gravar_estado(p, idx, e)
             return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx),
                         variante=var, aprendizado=False)
@@ -857,11 +857,52 @@ def tratar(rota, d):
         out, info = QF.melhorar(base, fator=fator, proteger=prot)
         info["segunda_etapa"] = "avaliada" if segunda else "ignorada explicitamente"
         sha = _gravar_png(src, out)
-        e["qualidade_previa"] = dict(base_sha=base_sha, sha=sha, info=info)
+        primeira_sha = e.get("acabamento_base_sha") if e.get("acabamento_sha") == base_sha else base_sha
+        e["qualidade_previa"] = dict(base_sha=base_sha, sha=sha, info=info, primeira_sha=primeira_sha)
         _gravar_estado(p, idx, e)
         return dict(sessao=s, idx=idx, base_sha=base_sha, sha=sha,
                     base=_url(s, "%02d_limpa.png" % idx), previa=_url(s, nome),
                     info=info, aplicado=False)
+
+    if acao in ("residual", "aceitar_residual"):
+        import acabamento_residual as AR
+        original = _foto(p, idx)
+        arq = os.path.join(p, "%02d_limpa.png" % idx)
+        if not os.path.isfile(arq):
+            raise ValueError("execute as etapas anteriores")
+        with open(arq, "rb") as fh:
+            dados = fh.read()
+        base_sha = hashlib.sha256(dados).hexdigest()
+        e = _estado(p, idx)
+        nome = "%02d_residual.png" % idx
+        src = os.path.join(p, nome)
+        if acao == "aceitar_residual":
+            ficha = e.get("residual_previa") or {}
+            if ficha.get("base_sha") != base_sha or d.get("base_sha") != base_sha or d.get("sha") != ficha.get("sha"):
+                raise ValueError("prévia residual desatualizada")
+            pronto = _ler_versao(src, ficha["sha"])
+            _arquivar_resultado(arq)
+            _gravar_bytes(arq, pronto)
+            e.pop("residual_previa", None)
+            e.update(escolhido="residual", residual_aceito=ficha)
+            _gravar_estado(p, idx, e)
+            return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), info=ficha["info"])
+        q = e.get("qualidade_aceita") or {}
+        if q.get("sha") != base_sha or not q.get("primeira_sha"):
+            raise ValueError("aceite a terceira receita antes da quarta")
+        primeira_sha = q["primeira_sha"]
+        primeira_bytes = _ler_versao(os.path.join(_pasta_historico(arq), primeira_sha+".png"), primeira_sha)
+        primeira = cv2.imdecode(np.frombuffer(primeira_bytes, np.uint8), cv2.IMREAD_COLOR)
+        base = cv2.imdecode(np.frombuffer(dados, np.uint8), cv2.IMREAD_COLOR)
+        if base is None or primeira is None:
+            raise ValueError("referência anterior ilegível")
+        prot = _mascara(d, "proteger", base.shape[:2])
+        out, info = AR.refinar(base, original, primeira, proteger=prot)
+        sha = _gravar_png(src, out)
+        e["residual_previa"] = dict(base_sha=base_sha, sha=sha, info=info)
+        _gravar_estado(p, idx, e)
+        return dict(sessao=s, idx=idx, base_sha=base_sha, sha=sha,
+                    base=_url(s, "%02d_limpa.png" % idx), previa=_url(s, nome), info=info, aplicado=False)
 
     if acao == "retocar":
         # (13/11, Douglas) depois do carimbo: refaz SÓ onde a pessoa marcou ("aqui está diferente"), pelos lados
