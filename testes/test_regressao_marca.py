@@ -648,6 +648,50 @@ class TestCoberturaReferencia(unittest.TestCase):
             self.assertEqual(rel["escolhido"],"varias_fotos" if total else "telea")
 
 
+class TestComparacaoSemTreino(unittest.TestCase):
+    setUp = TestFluxoRealRestauracao.setUp
+    b64 = staticmethod(TestFluxoRealRestauracao.b64)
+    chamar = TestFluxoRealRestauracao.chamar
+
+    def test_comparacao_nao_ensina(self):
+        im=np.full((24,32,3),80,np.uint8)
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa"
+        self.api._gravar_png(p/f"{idx:02d}_camada~borda_larga.png",im+10)
+        with patch.object(self.api.RS,"lembrar") as lembrar,patch.object(self.api.RS,"ensinar_variante") as ensinar,patch.object(self.api.RM,"votar") as votar:
+            res=self.chamar("escolher",idx=idx,motor="camada~borda_larga",ensinar=False)
+            self.assertFalse(res["aprendizado"])
+            lembrar.assert_not_called()
+            ensinar.assert_not_called()
+            votar.assert_not_called()
+        self.assertTrue(np.array_equal(cv2.imread(str(p/f"{idx:02d}_limpa.png")),im+10))
+        self.assertEqual(self.api._estado(str(p),idx)["escolhido"],"camada~borda_larga")
+
+    def test_aprovacao_explicita_ensina(self):
+        im=np.full((24,32,3),80,np.uint8)
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa"
+        self.api._gravar_png(p/f"{idx:02d}_camada~borda_larga.png",im+10)
+        with patch.object(self.api.RS,"lembrar",return_value={"experiencias":1}) as lembrar,patch.object(self.api.RS,"ensinar_variante") as ensinar:
+            res=self.chamar("escolher",idx=idx,motor="camada~borda_larga",ensinar=True)
+            self.assertTrue(res["aprendizado"])
+            lembrar.assert_called_once_with({},"camada~borda_larga",[],nota="")
+            ensinar.assert_called_once_with("","camada~borda_larga",True)
+
+    def test_reprovacao_explicita_preserva_imagem(self):
+        im=np.full((24,32,3),80,np.uint8)
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa";a=p/f"{idx:02d}_limpa.png"
+        self.api._gravar_png(a,im+10)
+        antes=a.read_bytes()
+        with patch.object(self.api.RS,"lembrar",return_value={"experiencias":1}) as lembrar,patch.object(self.api.RS,"ensinar_variante") as ensinar:
+            res=self.chamar("escolher",idx=idx,motor="",ensinar=True,recusados=["camada~borda_larga"])
+            self.assertTrue(res["aprendizado"])
+            lembrar.assert_called_once_with({},None,["camada~borda_larga"],nota="")
+            ensinar.assert_called_once_with("","camada~borda_larga",False)
+        self.assertEqual(a.read_bytes(),antes)
+
+
 class TestRetoqueSeguro(unittest.TestCase):
     setUp = TestFluxoRealRestauracao.setUp
     b64 = staticmethod(TestFluxoRealRestauracao.b64)
