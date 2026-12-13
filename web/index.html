@@ -1003,5 +1003,15 @@ $('#btn-gaveta').onclick = () => { $('#gaveta').classList.toggle('fechada'); $('
   s.onchange = () => fetch('/api/dispositivo', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({preferencia: s.value})}).then(r => r.json()).then(mostrar).catch(() => {}); })();</script>
 <script src="/web/redirecionador_entrada.js"></script>
 <script src="/web/tour_inicio.js"></script>
+<script id="aviso-so-no-computador">/* programa local: fora do proprio PC, manda para o aviso */
+(function(){
+  try{
+    var h = location.hostname;
+    if (!h || h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || h === '::1') return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    location.replace('aviso-so-no-computador.html');
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
