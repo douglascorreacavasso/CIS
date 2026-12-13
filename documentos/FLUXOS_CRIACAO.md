@@ -30,3 +30,9 @@ Abra o CIS local pelo inicializador existente. A central de projetos oferece tr�
 - O teste usa servidor local, uma imagem sintética PNG e uma pasta HTML de exemplo; verifica geração, edição persistente, reabertura e conteúdo do ZIP. Requer dependências Python, Tesseract e navegador compatível. Execute em uma cópia de teste; os motores podem registrar aprendizado na cópia.
 - Validação manual: abra cada cartão da central, cancele e reabra a entrada, altere componentes, confira a prévia, salve, reinicie e reabra. Exporte e confira fora do CIS. Teste duas páginas com o mesmo nome e a remoção de todos os elementos.
 - Sem resultados de execução ou capturas reais nesta revisão: não declarar os três fluxos homologados antes de executar os testes e registrar evidências visuais.
+
+## Revisão de continuidade — 13/12/2026
+- A exportação rejeita páginas sem site gerado e IDs duplicados, em vez de interromper a conexão.
+- A importação rejeita caminhos inválidos e duplicados; o medidor não sobrescreve um arquivo original com nome coincidente.
+- A prévia da cópia e o acesso direto a arquivos importados têm política de isolamento (scripts desativados). A exportação mantém o código.
+- Testes adicionais: `python -m unittest discover -s testes -p test_importacao_site.py -v` e `python -m unittest discover -s testes -p test_site_fonte.py -v`.

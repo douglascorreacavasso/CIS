@@ -38,9 +38,12 @@ def salvar_arquivos(arquivos, destino):
     """arquivos: [{caminho, dados(base64 ou dataURL)}] → grava em destino mantendo as pastas (sem sair dela)."""
     os.makedirs(destino, exist_ok=True)
     n = 0
+    vistos = set()
     for a in arquivos:
-        rel = str(a.get("caminho") or "").replace("\\", "/").lstrip("/")
-        partes = [p for p in rel.split("/") if p not in ("", ".", "..")]
+        rel = str(a.get("caminho") or "").replace("\\", "/")
+        partes = rel.split("/")
+        if any(p in ("", ".", "..") or ":" in p for p in partes):
+            raise ValueError("Caminho de importação inválido: " + rel)
         if not partes or os.path.splitext(partes[-1])[1].lower() not in EXT_OK:
             continue
         if any(p.startswith(".") or p == "node_modules" for p in partes):
@@ -48,6 +51,10 @@ def salvar_arquivos(arquivos, destino):
         alvo = os.path.join(destino, *partes)
         if not os.path.abspath(alvo).startswith(os.path.abspath(destino) + os.sep):
             continue
+        chave = os.path.normcase(os.path.abspath(alvo))
+        if chave in vistos:
+            raise ValueError("Arquivo duplicado na importação: " + rel)
+        vistos.add(chave)
         os.makedirs(os.path.dirname(alvo), exist_ok=True)
         d = str(a.get("dados") or "")
         d = d.split(",", 1)[1] if d.startswith("data:") else d
@@ -72,8 +79,8 @@ def _com_medidor(entrada):
     """Cópia do html com o medidor no fim (na mesma pasta, para os caminhos relativos funcionarem)."""
     txt = open(entrada, encoding="utf-8", errors="replace").read()
     txt = re.sub(r"</body\s*>", lambda _: MEDIR + "</body>", txt, count=1, flags=re.I) if re.search(r"</body\s*>", txt, re.I) else txt + MEDIR
-    cop = os.path.join(os.path.dirname(entrada), "__cis_medir.html")
-    with open(cop, "w", encoding="utf-8") as fh:
+    fd, cop = tempfile.mkstemp(prefix="__cis_medir_", suffix=".html", dir=os.path.dirname(entrada))
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(txt)
     return cop
 

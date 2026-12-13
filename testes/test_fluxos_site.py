@@ -13,6 +13,7 @@ import tempfile
 import time
 import unittest
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 import zipfile
 
 from PIL import Image, ImageDraw
@@ -33,7 +34,7 @@ class FluxosSite(unittest.TestCase):
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
         cls.base = "http://127.0.0.1:" + str(port)
-        env = dict(os.environ, CIS_SAIDAS_DIR=cls.tmp.name,
+        env = dict(os.environ, CIS_SAIDAS_DIR=str(Path(cls.tmp.name) / "saidas"),
                    PORTA_IMAGEM_SITE=str(port), CIS_AUTO_FECHAR="0")
         cls.log = open(Path(cls.tmp.name) / "servidor.log", "w+", encoding="utf-8")
         cls.addClassCleanup(cls.log.close)
@@ -116,6 +117,9 @@ class FluxosSite(unittest.TestCase):
         body = {"nome": "teste_imagem.png", "imagem": self.imagem(),
                 "opcoes": {"usar_visao": False, "variantes": False, "reverificar": False}}
         r = self.post("/api/rascunho", body)
+        with self.assertRaises(HTTPError) as err:
+            self.get("/api/exportar?id=" + r["id"])
+        self.assertEqual(409, err.exception.code)
         j = self.post("/api/analisar", dict(body, id=r["id"]))
         self.assertEqual(r["id"], j["id"])
         self.editar_codigo(self.conferir_site(j))
@@ -139,6 +143,9 @@ class FluxosSite(unittest.TestCase):
         self.assertTrue(self.post("/api/site_fonte", dict(dados, acao="salvar", arquivo="index.html", texto=novo))["ok"])
         self.assertEqual(html, self.get("/saidas/" + idt + "/site_original/index.html"))
         self.assertEqual(novo.encode(), self.get("/api/site_fonte_preview/" + idt + "/index.html"))
+        for path in ("/api/site_fonte_preview/" + idt + "/index.html", "/saidas/" + idt + "/site_original/index.html"):
+            with urlopen(self.base + path, timeout=30) as res:
+                self.assertIn("script-src 'none'", res.headers.get("Content-Security-Policy", ""))
         with zipfile.ZipFile(io.BytesIO(self.get("/api/site_fonte_zip?id=" + idt))) as z:
             self.assertEqual(novo.encode(), z.read("index.html"))
             self.assertEqual(b"console.log(123);", z.read("assets/app.js"))
@@ -154,6 +161,9 @@ class FluxosSite(unittest.TestCase):
         self.editar_codigo(idt)
         r2 = self.post("/api/rascunho", body)
         self.assertNotEqual(idt, r2["id"])
+        with self.assertRaises(HTTPError) as err:
+            self.get("/api/exportar_projeto?ids=" + idt + "," + r2["id"])
+        self.assertEqual(409, err.exception.code)
 
 
 if __name__ == "__main__":

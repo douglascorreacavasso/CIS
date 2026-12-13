@@ -113,7 +113,10 @@ class Tratador(BaseHTTPRequestHandler):
         if rota.startswith("/manual/"):
             return self._arquivo(caminho_seguro(RAIZ, rota[8:]))
         if rota.startswith("/saidas/"):
-            return self._arquivo(caminho_seguro(SAIDAS, rota[8:]))
+            p = caminho_seguro(SAIDAS, rota[8:])
+            partes = os.path.relpath(p, SAIDAS).replace(os.sep, "/").split("/") if p else []
+            isolado = len(partes) > 1 and partes[1] in ("site_original", "site_editavel")
+            return self._arquivo(p, previa_isolada=isolado)
         if rota == "/api/site_fonte_zip" or rota.startswith("/api/site_fonte_preview/"):
             import site_fonte as SF
             try:
@@ -180,6 +183,8 @@ class Tratador(BaseHTTPRequestHandler):
             pasta = caminho_seguro(SAIDAS, idt)
             if not pasta or not os.path.isdir(pasta):
                 return self._json({"erro": "id inválido"}, 404)
+            if not os.path.isfile(os.path.join(pasta, "index.html")):
+                return self._json({"erro": "Gere o site antes de exportar."}, 409)
             tipo = q.get("tipo", ["site"])[0]
             if tipo not in ("site", "arquivo", "completo"):
                 tipo = "site"
@@ -255,6 +260,10 @@ class Tratador(BaseHTTPRequestHandler):
             pastas = [caminho_seguro(SAIDAS, i) for i in ids]
             if not pastas or any(not p_ or not os.path.isdir(p_) for p_ in pastas):
                 return self._json({"erro": "páginas inválidas"}, 404)
+            if len(set(ids)) != len(ids):
+                return self._json({"erro": "Páginas duplicadas no projeto."}, 400)
+            if any(not os.path.isfile(os.path.join(p_, "index.html")) for p_ in pastas):
+                return self._json({"erro": "Gere todas as páginas antes de exportar."}, 409)
             nome, dados = EXP.exportar_projeto(pastas, q.get("nome", ["site"])[0])
             self.send_response(200)
             self.send_header("Content-Type", "application/zip")
@@ -834,10 +843,10 @@ class Tratador(BaseHTTPRequestHandler):
             try:
                 antes = json.load(open(env_p, encoding="utf-8"))
             except Exception:
-                antes = []
+                pass  # mantém a análise salva como base se ainda não houver último envio
             mud, ating = PRES.mudancas(antes, an["elementos"])
             mesmas_opcoes = json.dumps(salvo.get("opcoes") or {}, sort_keys=True) == json.dumps(op, sort_keys=True)
-            if not mud and mesmas_opcoes and os.path.isfile(os.path.join(pasta, "index.html")):
+            if os.path.isfile(env_p) and not mud and mesmas_opcoes and os.path.isfile(os.path.join(pasta, "index.html")):
                 return dict(id=idt, url="/saidas/%s/index.html?v=%d" % (idt, int(time.time())), pasta=pasta, analise=an,
                             geracao=dict(nada_mudou=True, segundos=0), aprendidos=0, aprendizado=AP.total(), mudou=[], atingidos=[])
             if mesmas_opcoes:
