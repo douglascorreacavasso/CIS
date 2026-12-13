@@ -574,8 +574,14 @@ $('#btn-importar-site').onclick = () => window.CIS_escolherSite();
 // ou escolher a pasta de um site pronto, como antes
 // (15/11) site importado (pasta ou link): a foto da página inteira entra no quadro da esquerda, como numa imagem
 // (antes o quadro ficava vazio com "Arraste uma imagem" mesmo com a análise pronta)
-window.CIS_fotoDoSite = async j => { try { const b = await (await fetch('/saidas/' + encodeURIComponent(j.id) + '/entrada.png?v=' + Date.now())).blob();
-  const fr = new FileReader(); fr.onload = () => { imagemDataURL = fr.result; nomeImagem = (j.id || 'site') + '.png'; mostrarOriginal(imagemDataURL); }; fr.readAsDataURL(b); } catch (e) {} };
+window.CIS_fotoDoSite = async j => {
+  const r = await fetch('/saidas/' + encodeURIComponent(j.id) + '/entrada.png?v=' + Date.now());
+  if (!r.ok) throw new Error('Não consegui abrir a captura do site importado.');
+  const b = await r.blob();
+  const dados = await new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.onerror = reject; fr.readAsDataURL(b); });
+  imagemDataURL = dados; nomeImagem = (j.id || 'site') + '.png'; mostrarOriginal(dados);
+  $('#btn-analisar').disabled = false;
+};
 window.CIS_escolherSite = () => { let d = document.getElementById('cis-site-link');
   if (!d) { d = document.createElement('dialog'); d.id = 'cis-site-link';
     d.style.cssText = 'border:1px solid #3d3785;border-radius:14px;background:#141236;color:#ecebff;padding:18px 20px;width:min(560px,92vw);font:14px/1.45 Segoe UI,system-ui';
@@ -588,7 +594,7 @@ window.CIS_escolherSite = () => { let d = document.getElementById('cis-site-link
     d.querySelector('#cis-link-fechar').onclick = () => d.close();
     d.querySelector('#cis-link-pasta').onclick = () => { d.close(); $('#arq-site').click(); };
     const ir = async () => { const u = d.querySelector('#cis-link-url').value.trim(); if (!u) return d.querySelector('#cis-link-url').focus(); d.close();
-      try { const j = await chamar('/api/importar_site', {url: u, opcoes: opcoes()}, 'Abrindo o site, copiando a página e medindo os itens…'); receber(j); window.CIS_fotoDoSite(j);
+      try { const j = await chamar('/api/importar_site', {url: u, opcoes: opcoes()}, 'Abrindo o site, copiando a página e medindo os itens…'); await window.CIS_fotoDoSite(j); receber(j);
         const L = j.importado.link || {}; aviso(`Site replicado em ${j.segundos} s: ${L.arquivos || 0} arquivos copiados (${L.mb || 0} MB, ${L.falhas || 0} falharam), ${j.importado.itens} itens medidos.`); }
       catch (er) { aviso('Não consegui replicar o site: ' + er.message, true); } };
     d.querySelector('#cis-link-ir').onclick = ir; d.querySelector('#cis-link-url').onkeydown = e => { if (e.key === 'Enter') ir(); }; }
@@ -598,11 +604,11 @@ $('#arq-site').onchange = async e => { const fs = [...e.target.files]; e.target.
   const L = fs.filter(f => OK.test(f.name) && !/(^|\/)(node_modules|\.git)\//.test(f.webkitRelativePath || f.name) && f.size < 15e6);
   const total = L.reduce((a, f) => a + f.size, 0); if (!L.some(f => /\.html?$/i.test(f.name))) return aviso('Essa pasta não tem nenhum .html.', true);
   if (total > 80e6) return aviso(`A pasta tem ${(total / 1e6).toFixed(0)} MB de arquivos de site; o limite é 80 MB.`, true);
-  const ler = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  const ler = f => new Promise((r, reject) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => reject(new Error('Falha ao ler ' + f.name)); fr.readAsDataURL(f); });
   aviso(`Lendo ${L.length} arquivos do site…`); const arquivos = [];
-  for (const f of L) { const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name; arquivos.push({caminho: rel, dados: await ler(f)}); }
+  try { for (const f of L) { const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name; arquivos.push({caminho: rel, dados: await ler(f)}); } } catch (er) { return aviso(er.message, true); }
   const nome = ((L[0].webkitRelativePath || '').split('/')[0]) || 'site';
-  try { const j = await chamar('/api/importar_site', {nome, arquivos, opcoes: opcoes()}, 'Abrindo o site, tirando a foto e medindo os itens…'); receber(j); window.CIS_fotoDoSite(j);
+  try { const j = await chamar('/api/importar_site', {nome, arquivos, opcoes: opcoes()}, 'Abrindo o site, tirando a foto e medindo os itens…'); await window.CIS_fotoDoSite(j); receber(j);
     aviso(`Site importado em ${j.segundos} s: ${j.importado.itens} itens medidos de ${j.importado.entrada} (${j.importado.arquivos} arquivos).`); }
   catch (er) { aviso('Erro ao importar o site: ' + er.message, true); } };
 $('#arquivo').onchange = e => e.target.files[0] && lerArquivo(e.target.files[0]);
@@ -619,20 +625,37 @@ document.addEventListener('paste', e => {
   lerArquivo(it.getAsFile()); });
 $('#exemplos').onchange = async e => { if (e.target.value === '') return; const r = await fetch('/api/exemplo?i=' + e.target.value);
   const b = await r.blob(); lerArquivo(new File([b], e.target.selectedOptions[0].textContent, {type:b.type})); };
-function lerArquivo(f){ nomeImagem = f.name || 'imagem.png'; const fr = new FileReader();
-  fr.onload = () => { imagemDataURL = fr.result; mostrarOriginal(imagemDataURL); $('#btn-analisar').disabled = false; $('#btn-analisar').classList.add('prim'); $('#btn-analisar').classList.remove('apagado'); $('#btn-regerar').classList.remove('prim'); atual = null; desenhar();
-    criarRascunho(); };
-  fr.readAsDataURL(f); }
+let _entradaSeq = 0;
+window.CIS_resetEntrada = () => { ++_entradaSeq; imagemDataURL = null; nomeImagem = 'imagem.png'; _rascunho = null; };
+async function lerArquivo(f){
+  const seq = ++_entradaSeq;
+  if (atual) await salvarAgora();
+  if (seq !== _entradaSeq) return null;
+  try {
+    const dados = await new Promise((resolve, reject) => {
+      const fr = new FileReader(); fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(new Error('Não consegui ler a imagem.')); fr.readAsDataURL(f);
+    });
+    if (seq !== _entradaSeq) return null;
+    // Só substitui a entrada após confirmar que o arquivo é uma imagem decodificável.
+    await new Promise((resolve, reject) => { const im = new Image(); im.onload = resolve; im.onerror = () => reject(new Error('Imagem inválida.')); im.src = dados; });
+    if (seq !== _entradaSeq) return null;
+    nomeImagem = f.name || 'imagem.png'; imagemDataURL = dados; mostrarOriginal(dados);
+    $('#btn-analisar').disabled = false; $('#btn-analisar').classList.add('prim'); $('#btn-analisar').classList.remove('apagado');
+    $('#btn-regerar').classList.remove('prim'); atual = null; desenhar();
+    return await criarRascunho();
+  } catch (e) { aviso(e.message, true); return null; }
+}
 // (13/11, Douglas) imagem importada = já dá para MARCAR à mão (sem ser obrigado a Analisar). A página vira um rascunho
 // (pasta + imagem + lista vazia); o Analisar depois usa a mesma página e só COMPLETA: o que você marcou fica como está.
 let _rascunho = null;
 function criarRascunho(){ const dados = imagemDataURL, nome = nomeImagem;
   _rascunho = fetch('/api/rascunho', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({nome, imagem: dados})})
-    .then(r => r.json()).then(j => { if (j.erro || imagemDataURL !== dados) return null; if (atual) return atual;
+    .then(r => r.json()).then(j => { if (j.erro) throw new Error(j.erro); if (imagemDataURL !== dados) return null; if (atual) return atual;
       atual = {id: j.id, pasta: j.pasta, url: 'about:blank', analise: j.analise, rascunho: true, entrada_nome: nome, geracao: {tamanho_kb: '—'}};
       try { localStorage.setItem('cis_ultimo_trabalho', j.id); } catch (e) {}
-      if (window.listarTrabalhos) listarTrabalhos(); tabela(); desenhar(); return atual; })
-    .catch(() => null);
+      if (window.CIS_vincularRascunho) window.CIS_vincularRascunho(j.id); listarTrabalhos(); tabela(); desenhar(); return atual; })
+    .catch(e => { aviso('Não foi possível salvar o rascunho: ' + e.message, true); return null; });
   return _rascunho; }
 window.criarRascunho = criarRascunho; window.esperarRascunho = () => atual ? Promise.resolve(atual) : (_rascunho || (imagemDataURL ? criarRascunho() : Promise.resolve(null)));
 window.temImagem = () => !!imagemDataURL;
@@ -767,17 +790,20 @@ $('#chip-salvo').style.cursor = 'pointer'; $('#chip-salvo').title += ' · clique
 setTimeout(async () => { try { const j = await (await fetch('/api/temporarios')).json(); const p = (j.itens || []).find(t => t.pendente);
   let visto = ''; try { visto = localStorage.getItem('cis_temp_visto') || ''; } catch (e) {}
   if (p && p.t > visto) { aviso(`Tem um salvamento automático de ${p.quando} que não foi para o arquivo do projeto. Clique no "salvo" lá em cima para resgatar.`); try { localStorage.setItem('cis_temp_visto', p.t); } catch (e) {} } } catch (e) {} }, 2500);
-$('#btn-analisar').onclick = async () => {
+async function analisarEntrada(emBranco = false) {
+  if (!imagemDataURL) { aviso('Escolha uma imagem ou crie a página em branco primeiro.', true); return null; }
   // (12/11, Douglas) a imagem já tem marcações suas: Analisar NÃO apaga nada (só soma o que é novo; o que você apagou não volta)
   if (!atual && _rascunho) await _rascunho;   // a página-rascunho ainda estava sendo criada
   const els_ = atual && atual.analise && atual.analise.elementos, mesma = els_ && els_.length && atual.id && (atual.entrada_nome === nomeImagem || !atual.entrada_nome);
   const rasc = atual && atual.rascunho && atual.entrada_nome === nomeImagem;
-  try { const j = await chamar('/api/analisar', {nome:nomeImagem, imagem:imagemDataURL, opcoes:opcoes(), preservar: mesma ? els_ : null, id: mesma || rasc ? atual.id : null}, mesma ? 'Analisando de novo (suas marcações ficam)…' : 'Analisando a imagem…'); receber(j);
+  try { const j = await chamar('/api/analisar', {nome:nomeImagem, imagem:imagemDataURL, opcoes:opcoes(), preservar: mesma ? els_ : null, id: mesma || rasc ? atual.id : null, pagina_em_branco: emBranco === true}, mesma ? 'Analisando de novo (suas marcações ficam)…' : 'Analisando a imagem…'); receber(j);
     if (j.analise && j.analise.entrada_nome === undefined && window.atual) window.atual.entrada_nome = nomeImagem;
     const m = j.analise && j.analise.mescla;
-    aviso(m ? `Analisado de novo em ${j.segundos} s. Suas ${m.mantidos} marcações ficaram como estavam; ${m.novos} novidade(s) entraram (em destaque)${m.nao_voltaram ? `, ${m.nao_voltaram} que você tinha apagado NÃO voltaram` : ''}${m.escondidos_pelo_grafo ? `, ${m.escondidos_pelo_grafo} entraram escondidas pelo que o CIS aprendeu` : ''}.` : `Pronto em ${j.segundos} s: ` + resumo(j.analise.contagem)); (j.analise.avisos||[]).forEach(a => aviso(a, true)); }
-  catch(e){ aviso('Erro: ' + e.message, true); }
-};
+    aviso(m ? `Analisado de novo em ${j.segundos} s. Suas ${m.mantidos} marcações ficaram como estavam; ${m.novos} novidade(s) entraram (em destaque)${m.nao_voltaram ? `, ${m.nao_voltaram} que você tinha apagado NÃO voltaram` : ''}${m.escondidos_pelo_grafo ? `, ${m.escondidos_pelo_grafo} entraram escondidas pelo que o CIS aprendeu` : ''}.` : `Pronto em ${j.segundos} s: ` + resumo(j.analise.contagem)); (j.analise.avisos||[]).forEach(a => aviso(a, true)); return j; }
+  catch(e){ aviso('Erro: ' + e.message, true); return null; }
+}
+$('#btn-analisar').onclick = () => analisarEntrada(false);
+window.CIS_analisarEntrada = analisarEntrada;
 function foco(liga){ document.body.classList.toggle('foco', liga); setTimeout(() => { desenhar(); dispatchEvent(new Event('resize')); }, 30); }
 $('#btn-foco').onclick = () => foco(!document.body.classList.contains('foco'));
 addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); foco(!document.body.classList.contains('foco')); } });
@@ -833,12 +859,12 @@ function receber(j){
   atual = j; if (window.migrarPercursos) { const nm = window.migrarPercursos(); if (nm) $('#btn-regerar').classList.add('prim'); } $('#btn-regerar').classList.remove('prim'); mostrarApr(j.aprendizado); mostrarNota(j); mostrarRealce(j.analise);
   if (j.aprendidos) aviso(`Aprendi com ${j.aprendidos} correção(ões) suas. Na próxima análise de imagens parecidas eu já uso isso.`);
   $('#btn-analisar').classList.remove('prim'); $('#btn-analisar').classList.add('apagado');
-  ['#btn-regerar','#btn-aba','#btn-zip','#btn-pasta','#btn-marcar','#btn-exp-marcas'].forEach(s => $(s).disabled = false); if (window.autoSalvar) { window.autoSalvar(); listarTrabalhos(); } MARCAS = []; if (typeof desenharMarcas === 'function') desenharMarcas();
-  $('#site').src = j.url + (j.url.includes('?') ? '' : '?v=' + Date.now()); $('#vazio-site').style.display = 'none'; if ($('#o-cel').value) verEm();
+  ['#btn-regerar','#btn-aba','#btn-zip','#btn-pasta','#btn-marcar','#btn-exp-marcas'].forEach(s => $(s).disabled = !j.url || j.url === 'about:blank'); if (window.autoSalvar) { window.autoSalvar(); listarTrabalhos(); } MARCAS = []; if (typeof desenharMarcas === 'function') desenharMarcas();
+  $('#site').removeAttribute('srcdoc'); $('#site').src = j.url === 'about:blank' ? j.url : j.url + (j.url.includes('?') ? '' : '?v=' + Date.now()); $('#vazio-site').style.display = 'none'; if ($('#o-cel').value) verEm();
   $('#info-site').textContent = `${j.geracao.tamanho_kb} KB · saidas\\${j.id}`; $('#info-site').title = j.pasta + '\\index.html';
   tabela(); desenhar(); trocarEsquerda();
   const am = (j.geracao && j.geracao.avisos_marcas) || []; if (am.length) setTimeout(() => aviso(am.join(' · '), am.some(t => t.includes('não achei'))), 900);
-  fetch(j.url).then(r => r.text()).then(t => { $('#codigo').textContent = t; $('#cam-codigo').textContent = j.pasta + '\\index.html'; });
+  if (j.url !== 'about:blank') fetch(j.url).then(r => r.text()).then(t => { if (!atual || atual.id !== j.id) return; $('#codigo').textContent = t; $('#cam-codigo').textContent = j.pasta + '\\index.html'; });
 }
 $('#btn-aba').onclick = () => atual && window.open(atual.url, '_blank');
 // ===== marcar erro no site (aprendizado de máquina com as marcações) =====

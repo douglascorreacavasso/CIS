@@ -342,8 +342,8 @@ function desenharAbas(){ const C = PJ(); if (!C) return; const P = C.proj();
   aplicarModo(); caber(); }
 bNovaPg.onclick = () => abrirMenu(bNovaPg, [{t: 'Nova página'},
   {n: 'Do zero (em branco)', ic: 'zero', f: () => PJ().nova('zero')},
-  {n: 'A partir de imagem', ic: 'imagem', f: () => { PJ().nova('imagem'); $('#arquivo').click(); }},
-  {n: 'A partir de site (link ou pasta)', ic: 'site', f: () => { PJ().nova('site'); (window.CIS_escolherSite || (() => $('#arq-site').click()))(); }}]);
+  {n: 'A partir de imagem', ic: 'imagem', f: async () => { await PJ().nova('imagem'); $('#arquivo').click(); }},
+  {n: 'A partir de site (link ou pasta)', ic: 'site', f: async () => { await PJ().nova('site'); (window.CIS_escolherSite || (() => $('#arq-site').click()))(); }}]);
 $$('#bp-modo button').forEach(b => b.onclick = () => window.CIS_setModo(b.dataset.m));
 window.CIS_setModo = m => { const p = pagAtual(); if (!p || !ICM[m]) return; if (modoDe(p) === m) return aplicarModo(); p.modo = m; PJ().salvar(); desenharAbas();
   aviso(m === 'imagem' ? 'Modo Imagem → Site: duas telas (nada da página mudou).' : m === 'site' ? 'Modo Por site: uma tela só (nada da página mudou).' : 'Modo Do zero: uma tela só (nada da página mudou).'); };
@@ -357,6 +357,9 @@ function aplicarModo(){ const p = pagAtual(), m = modoDe(p), un = m !== 'imagem'
   $$('#bp-modo button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   // o botão de "entrada" segue o modo: imagem / pasta do site / retângulo em branco
   bEntrada.innerHTML = IC[m === 'site' ? 'pasta' : m === 'zero' ? 'zero' : 'imagem'] + `<span>${m === 'site' ? 'Importar site' : m === 'zero' ? 'Em branco' : 'Importar imagem'}</span>`;
+  bAnalisar.hidden = m === 'zero';
+  bAnalisar.title = 'Detectar elementos da imagem e gerar o site';
+  bRegerar.title = 'Aplicar ajustes e gerar HTML, CSS e JavaScript';
   bEntrada.title = m === 'site' ? 'Importar a pasta do site desta página' : m === 'zero' ? 'Trocar o retângulo em branco desta página (tamanho e cor)' : 'Escolher a imagem desta página';
   bEntrada.onclick = () => m === 'site' ? (window.CIS_escolherSite || (() => $('#arq-site').click()))() : m === 'zero' ? mostrarVazio(true) : $('#arquivo').click();
   const tit = $('#esq .titulo > b'); if (tit) tit.innerHTML = m === 'imagem' ? 'Imagem original / edição <small>(com detecção)</small>' : m === 'site' ? 'Site importado / edição' : 'Página do zero / edição';
@@ -369,9 +372,9 @@ const TAMS = [['1440×900', 1440, 900, 'computador'], ['1920×1080', 1920, 1080,
 let tamSel = LS.get('cis_zero_tam', 0), corSel = LS.get('cis_zero_cor', '#0b0d1f');
 function mostrarVazio(forcar){ const p = pagAtual(), m = modoDe(p); const sem = !p || !p.id;
   if (!forcar && (!sem || m === 'imagem')) { vazio.hidden = true; return; }
-  if (m === 'site') { vazio.innerHTML = `<div class="cx"><h3>${IC.site} Página por site</h3><p>Escolha a pasta do site (com o index.html). O CIS abre o site, tira a foto da página inteira e mede os botões, links, campos, títulos e imagens de verdade. Depois você edita tudo aqui, numa tela só.</p>
-      <div class="acoes"><button data-x="img">Usar uma imagem em vez disso</button><button class="prim" data-x="pasta">${'Escolher a pasta do site'}</button></div></div>`;
-    vazio.querySelector('[data-x=pasta]').onclick = () => $('#arq-site').click(); vazio.querySelector('[data-x=img]').onclick = () => { window.CIS_setModo('imagem'); $('#arquivo').click(); }; }
+  if (m === 'site') { vazio.innerHTML = `<div class="cx"><h3>${IC.site} Página por site</h3><p>Importe uma pasta HTML ou URL autorizada. O CIS preserva uma cópia dos arquivos importados, captura o visual e reconstrói uma página editável. Serviços de servidor não são clonados.</p>
+      <div class="acoes"><button data-x="img">Usar uma imagem em vez disso</button><button class="prim" data-x="pasta">${'Escolher pasta ou URL'}</button></div></div>`;
+    vazio.querySelector('[data-x=pasta]').onclick = () => window.CIS_escolherSite(); vazio.querySelector('[data-x=img]').onclick = () => { window.CIS_setModo('imagem'); $('#arquivo').click(); }; }
   else { vazio.innerHTML = `<div class="cx"><h3>${IC.zero} Página do zero</h3><p>Um retângulo em branco é a página. Você monta o site dentro dele com as ferramentas (componentes, botões, efeitos, esferas…).</p>
       <div class="tams">${TAMS.map(([n, w, h, d], i) => `<button data-i="${i}" class="${i === tamSel ? 'on' : ''}"><i style="width:${Math.round(34 * Math.min(1, w / h))}px;height:${Math.round(34 * Math.min(1, h / w))}px"></i>${n}<small style="color:#a9a3d6">${d}</small></button>`).join('')}</div>
       <div class="ln"><label>Cor do fundo <input type="color" value="${corSel}" data-x="cor"></label>
@@ -387,9 +390,16 @@ window.CIS_criarEmBranco = () => criarEmBranco();
 function criarEmBranco(){ const [, w, h] = TAMS[tamSel] || TAMS[0]; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.fillStyle = corSel; g.fillRect(0, 0, w, h);
   if (LS.get('cis_zero_deg', true)) { const gr = g.createLinearGradient(0, 0, w * .3, h); gr.addColorStop(0, 'rgba(255,255,255,0.05)'); gr.addColorStop(1, 'rgba(0,0,0,0.18)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
-  c.toBlob(bl => { const f = new File([bl], 'pagina_do_zero.png', {type: 'image/png'}); vazio.hidden = true; deBranco = true;
-    if (window.lerArquivo) window.lerArquivo(f); else { const dt = new DataTransfer(); dt.items.add(f); const inp = $('#arquivo'); inp.files = dt.files; inp.dispatchEvent(new Event('change')); }
-    let n = 0; const t = setInterval(() => { const a = $('#btn-analisar'); if (a && !a.disabled) { clearInterval(t); a.click(); } else if (++n > 40) clearInterval(t); }, 150); }, 'image/png'); }
+  c.toBlob(async bl => {
+    if (!bl) return aviso('Não consegui criar o fundo da página.', true);
+    const f = new File([bl], 'pagina_do_zero.png', {type: 'image/png'});
+    vazio.hidden = true;
+    const r = await window.lerArquivo(f);
+    if (!r) { mostrarVazio(true); return; }
+    const j = await window.CIS_analisarEntrada(true);
+    if (!j) { mostrarVazio(true); return; }
+    aviso('Página em branco criada. Adicione os componentes, atualize, salve e exporte.');
+  }, 'image/png'); }
 
 // ======================= ARCO DE FERRAMENTAS =======================
 const guarda = document.createElement('div'); guarda.hidden = true; document.body.appendChild(guarda);   // componentes (vão para a biblioteca)
@@ -534,17 +544,17 @@ function desenharCentral(){ const C = PJ(); const q = (central.querySelector('#c
   central.querySelectorAll('.rec').forEach(b => b.onclick = () => abrirProjeto(b.dataset.p)); }
 function nomeNovo(){ const C = PJ(), d = new Date(), z = n => String(n).padStart(2, '0'); let n = `Projeto ${z(d.getDate())}-${z(d.getMonth() + 1)} ${z(d.getHours())}h${z(d.getMinutes())}`, k = 2;
   while (C.PJ.projetos[n]) n = n.replace(/ \(\d+\)$/, '') + ` (${k++})`; return n; }
-function criarProjeto(modoP){ const C = PJ(); const n = nomeNovo();
+async function criarProjeto(modoP){ const C = PJ(); if (window.atual && window.salvarAgora) await window.salvarAgora(); const n = nomeNovo();
   C.PJ.projetos[n] = {paginas: [{id: null, nome: 'Página 1 – Inicial', modo: modoP}], aberta: 0, criado: Date.now(), editado: Date.now()}; C.PJ.atual = n; C.salvar();
-  fecharCentral(); const r = C.ir(0); desenharAbas(); return r; }
-function acaoCentral(c){ const C = PJ(); if (!C) return;
+  fecharCentral(); await C.ir(0); desenharAbas(); }
+async function acaoCentral(c){ const C = PJ(); if (!C) return;
   if (c === 'fechar') return fecharCentral();
   if (c === 'voltar') return fecharCentral();
   if (c === 'marca') { fecharCentral(); return window.CIS_abrirMarca && window.CIS_abrirMarca(); }
   if (c === 'temp') { fecharCentral(); return window.menuTemporarios ? window.menuTemporarios() : chipSalvo && chipSalvo.click(); }
-  if (c === 'zero') { criarProjeto('zero'); aviso('Projeto novo criado. Escolha o tamanho e a cor da página (clique no nome do projeto para renomear).'); return; }
-  if (c === 'imagem') { $('#arquivo').click(); criarProjeto('imagem'); return; }
-  if (c === 'site') { (window.CIS_escolherSite || (() => $('#arq-site').click()))(); criarProjeto('site'); return; }
+  if (c === 'zero') { await criarProjeto('zero'); aviso('Projeto novo criado. Escolha o tamanho e a cor da página (clique no nome do projeto para renomear).'); return; }
+  if (c === 'imagem') { await criarProjeto('imagem'); $('#arquivo').click(); return; }
+  if (c === 'site') { await criarProjeto('site'); (window.CIS_escolherSite || (() => $('#arq-site').click()))(); return; }
   if (c === 'importar') { fecharCentral(); clicar('#btn-imp-marcas'); } }
 async function abrirProjeto(nome){ const C = PJ(); if (!C || !C.PJ.projetos[nome]) return; fecharCentral();
   if (C.PJ.atual !== nome) { if (window.atual && window.salvarAgora) await window.salvarAgora(); C.PJ.atual = nome; C.salvar(); }
@@ -560,10 +570,7 @@ bInicio.onclick = abrirCentral;
 const selPg = $('#sel-pagina'); if (selPg) new MutationObserver(() => desenharAbas()).observe(selPg, {childList: true, subtree: true, attributes: true});
 const chipP = $('#chip-projeto'); if (chipP) new MutationObserver(() => { const n = PJ() && PJ().PJ.atual; bProj.innerHTML = IC.pasta + `<span>${esc(n || 'Projeto')}</span>`; }).observe(chipP, {childList: true, characterData: true, subtree: true});
 // a página recebe trabalho (analisar / importar site): sai o aviso de vazio, a gaveta pode abrir
-let deBranco = false;
 const _rec = window.receber; if (_rec) window.receber = function(j){ const r = _rec.apply(this, arguments); vazio.hidden = true;
-  if (deBranco && window.atual && window.atual.analise) { deBranco = false; const E = window.atual.analise.elementos || []; const n0 = E.length;
-    window.atual.analise.elementos = E.filter(e => e.manual); if (n0 && window.tabela) { window.tabela(); window.desenhar && window.desenhar(); window.autoSalvar && window.autoSalvar(); } }
   setTimeout(desenharAbas, 50); setTimeout(caber, 60); return r; };
 setTimeout(() => { montarArco(); desenharAbas(); caber(); }, 0);
 setTimeout(montarArco, 900);   // depois que os componentes carregam

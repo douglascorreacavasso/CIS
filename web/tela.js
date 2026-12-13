@@ -84,11 +84,12 @@ async function irPagina(i){ const P = proj(); if (i < 0 || i >= P.paginas.length
   P.aberta = i; salvarProjeto(); const p = P.paginas[i];
   if (p.id) { try { await window.abrirTrabalho(p.id); } catch (e) { aviso('Não abriu: ' + e.message, true); } } else limparTela();
   desenharPaginas(); }
-function limparTela(){ window.atual = null; window.selecionado = null; $('#quadro').style.display = 'none'; $('#soltar').style.display = ''; $('#img-orig').removeAttribute('src');
-  $('#site').src = 'about:blank'; $('#vazio-site').style.display = ''; $('#vazio-site').textContent = 'Página nova: jogue a imagem desta página (arraste para a esquerda ou "Escolher imagem") e clique em "Analisar imagem".';
+function limparTela(){ if (window.CIS_resetEntrada) window.CIS_resetEntrada(); window.atual = null; window.selecionado = null; $('#quadro').style.display = 'none'; $('#soltar').style.display = ''; $('#img-orig').removeAttribute('src');
+  $('#site').removeAttribute('srcdoc'); $('#site').src = 'about:blank'; $('#vazio-site').style.display = ''; $('#vazio-site').textContent = 'Página nova: jogue a imagem desta página (arraste para a esquerda ou "Escolher imagem") e clique em "Analisar imagem".';
   ['#btn-regerar', '#btn-aba', '#btn-zip', '#btn-pasta', '#btn-marcar', '#btn-exp-marcas'].forEach(s => $(s).disabled = true); $('#btn-analisar').disabled = true;
   $('#aba-elementos').innerHTML = '<p style="color:var(--fraco)">Página nova, ainda sem imagem.</p>'; $('#info-site').textContent = ''; $('#info-img').textContent = ''; $('#selo-site').hidden = true;
   const pr = $('#props'); if (pr) pr.hidden = true; if (window.desenhar) window.desenhar(); camadas(); links(); }
+window.CIS_vincularRascunho = id => { const P = proj(), p = P.paginas[P.aberta]; if (p && !p.id) { p.id = id; salvarProjeto(); desenharPaginas(); } };
 const nova = (modo) => { const P = proj(); modo = typeof modo === 'string' ? modo : ((P.paginas[P.aberta] || {}).modo || 'imagem');
   P.paginas.push({id: null, nome: `Página ${P.paginas.length + 1}`, modo}); const r = irPagina(P.paginas.length - 1);
   aviso(modo === 'zero' ? 'Página nova (do zero): escolha o tamanho e a cor do retângulo e monte o site dentro dele.' : modo === 'site' ? 'Página nova (por site): escolha a pasta do site.' : 'Página nova criada: jogue a próxima imagem.'); return r; };
@@ -107,8 +108,8 @@ $('#pg-tirar').onclick = () => { const P = proj(); if (P.paginas.length <= 1) re
 const _receber = window.receber;
 window.receber = function(j){ _receber(j); const P = proj(), p = P.paginas[P.aberta];
   if (p && !p.id) { p.id = j.id; salvarProjeto(); }
-  else if (p && p.id !== j.id) { const k = P.paginas.findIndex(q => q.id === j.id); if (k >= 0) P.aberta = k; else { if (!confirm('Pôr este trabalho como uma página nova do projeto? (Cancelar = trocar a imagem da página aberta)')) { p.id = j.id; } else { P.paginas.push({id: j.id, nome: `Página ${P.paginas.length + 1}`}); P.aberta = P.paginas.length - 1; } } salvarProjeto(); }
-  $('#selo-site').hidden = !j.url || j.url === 'about:blank'; $('#st-analise').textContent = '● Análise concluída';
+  else if (p && p.id !== j.id) { const k = P.paginas.findIndex(q => q.id === j.id); if (k >= 0) P.aberta = k; else { if (!confirm('Pôr este trabalho como uma página nova do projeto? (Cancelar = trocar a imagem da página aberta)')) { p.id = j.id; } else { P.paginas.push({id: j.id, nome: `Página ${P.paginas.length + 1}`, modo: p.modo || 'imagem'}); P.aberta = P.paginas.length - 1; } } salvarProjeto(); }
+  $('#selo-site').hidden = !j.url || j.url === 'about:blank'; $('#st-analise').textContent = $('#selo-site').hidden ? '● Rascunho salvo' : '● Site pronto';
   desenharPaginas(); camadas(); links(); carregarCodigo(); if (!$('#aba-estrutura').hidden) arvore(); };
 // opção de links para a geração
 const _opcoes = window.opcoes;
@@ -234,8 +235,8 @@ function numeros(l){ const c = COL[l], n = c.ta.value.split('\n').length; let s 
 function encher(t, gerado){ FONTE = t; PARTES = separar(t); if (gerado) GERADO = t; BOM = t;
   COL.html.ta.value = PARTES.h; COL.css.ta.value = juntarTexto(PARTES.css, SEPC); COL.js.ta.value = juntarTexto(PARTES.js, SEPJ);
   ['html', 'css', 'js'].forEach(l => { numeros(l); COL[l].col.classList.remove('mexido', 'quebrou'); COL[l].real.innerHTML = ''; }); estado('código do site · ' + Math.round(t.length / 1024) + ' KB'); }
-async function carregarCodigo(){ if (!window.atual || !window.atual.url || window.atual.url === 'about:blank') return; try { const t = await (await fetch(window.atual.url.split('?')[0] + '?v=' + Date.now())).text();
-  _carregado = window.atual.id; encher(t, true); $('#codigo').textContent = t; } catch (e) {} }
+async function carregarCodigo(){ if (!window.atual || !window.atual.url || window.atual.url === 'about:blank') { _carregado = null; FONTE = PARTES = BOM = GERADO = null; ['html','css','js'].forEach(l => { COL[l].ta.value = ''; numeros(l); }); return; } const id = window.atual.id; try { const r = await fetch(window.atual.url.split('?')[0] + '?v=' + Date.now()); if (!r.ok) throw Error('Código indisponível'); const t = await r.text(); if (!window.atual || window.atual.id !== id) return;
+  _carregado = id; encher(t, true); $('#codigo').textContent = t; } catch (e) {} }
 function estado(t, erro){ const s = $('#cod-status'); s.textContent = t; s.className = 'chip' + (erro ? '' : ' ok'); s.style.color = erro ? 'var(--erro)' : ''; }
 ['html', 'css', 'js'].forEach(l => { const c = COL[l];
   c.ta.addEventListener('scroll', () => { c.num.scrollTop = c.ta.scrollTop; c.real.style.transform = `translateY(${-c.ta.scrollTop}px)`; });
@@ -243,7 +244,7 @@ function estado(t, erro){ const s = $('#cod-status'); s.textContent = t; s.class
   c.ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const a = c.ta.selectionStart; c.ta.setRangeText('  ', a, c.ta.selectionEnd, 'end'); }
     if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); aplicar(); } }); });
 // aplica no site de cima (sem gravar): o iframe recebe o código novo com a base da pasta do site
-function aplicar(){ if (!window.atual || !PARTES) return; const html = compor(), base = `/saidas/${encodeURIComponent(window.atual.id)}/`;
+function aplicar(){ if (!window.atual || !PARTES || _carregado !== window.atual.id) return; const html = compor(), base = `/saidas/${encodeURIComponent(window.atual.id)}/`;
   const erros = []; const f = $('#site');
   const comBase = html.replace(/(["'(]\s*)(\.\/)?assets\//g, `$1${base}assets/`).replace(/<head([^>]*)>/i, `<head$1><base href="${base}"><script>window.__cisErros=[];addEventListener('error',e=>{__cisErros.push({m:e.message,l:e.lineno})});<\/script>`);
   f.removeAttribute('src'); f.srcdoc = comBase;
@@ -255,7 +256,7 @@ function aplicar(){ if (!window.atual || !PARTES) return; const html = compor(),
 $('#cod-aplicar').onclick = aplicar;
 $('#cod-voltar').onclick = () => { if (!BOM) return; encher(BOM); aplicar(); aviso('Voltou ao último código que funcionava.'); };
 $('#cod-original').onclick = () => { if (!GERADO) return; encher(GERADO); aplicar(); aviso('Voltou ao código que o gerador fez.'); };
-$('#cod-salvar').onclick = async () => { if (!window.atual) return; const html = compor();
+$('#cod-salvar').onclick = async () => { if (!window.atual || !PARTES || _carregado !== window.atual.id) return estado('Abra o código desta página primeiro.', true); const html = compor();
   const j = await (await fetch('/api/salvar_codigo', {method: 'POST', body: JSON.stringify({id: window.atual.id, html})})).json();
   if (j.ok) { estado('✓ gravado no index.html'); ['html', 'css', 'js'].forEach(l => COL[l].col.classList.remove('mexido')); aviso('Código gravado no site. Atenção: "Gerar de novo" refaz o código (o seu fica em index_editado.html).'); } else estado('não gravou: ' + (j.erro || ''), true); };
 $('#btn-copiar').onclick = () => navigator.clipboard.writeText(PARTES ? compor() : $('#codigo').textContent).then(() => aviso('Código copiado.'));

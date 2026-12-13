@@ -1,0 +1,31 @@
+# CIS — três fluxos de criação e edição
+
+Atualização: 13/12/2026. Douglas Corrêa Cavasso.
+
+Abra o CIS local pelo inicializador existente. A central de projetos oferece três caminhos, compartilhando o editor, histórico, componentes, prévia e exportação. Os modos não são três motores independentes.
+
+## 1. Imagem → site
+1. Na central, selecione **A partir de imagem** e escolha PNG, JPG ou WEBP.
+2. Confira a imagem à esquerda. O rascunho é gravado e vinculado à página.
+3. Clique em **Analisar**. O motor existente detecta elementos e produz HTML/CSS/JS. Corrija as caixas, tipos, textos, links e efeitos no editor.
+4. Clique em **Atualizar**, confira a prévia e simule desktop/celular.
+5. Salve o projeto e exporte o ZIP. Abra o index.html extraído; confira os elementos e links. A aparência e os efeitos detectados precisam de conferência humana.
+
+## 2. Editar site existente
+1. Selecione **A partir de site** e escolha a pasta local com HTML ou informe uma URL que você tenha autorização para copiar.
+2. O CIS preserva arquivos importados em site_original, captura a página, mede elementos reais e reconstrói uma versão editável.
+3. Na tela única, alterne **Editar / Site**. Selecione elementos, altere textos, cores, links e efeitos; Atualizar aplica as alterações.
+4. A aba Código permite editar o HTML/CSS/JS da versão reconstruída; use Aplicar para prévia e Gravar no site para persistir. Atualizar pode substituir código manual (há cópia index_editado.html).
+5. Salve e exporte o resultado. A importação não altera o site original nem publica mudanças na hospedagem. A reconstrução não preserva necessariamente scripts, rotas, autenticação ou serviços de backend; não é um editor integral do código-fonte original. Use Edge/Chrome/Chromium ou Node + Playwright com navegador instalado.
+
+## 3. Criar do zero
+1. Selecione **Novo projeto — Do zero**.
+2. Escolha tamanho, fundo e degradê; clique em Criar a página em branco. O fluxo espera o rascunho antes de gerar e não usa o reconhecedor automático de imagem.
+3. Adicione elementos pela biblioteca e ferramentas manuais, marque links e efeitos e clique em Atualizar. Use Editar/Site para alternar entre desenho e visualização.
+4. Salve e exporte. É possível adicionar páginas ao mesmo projeto, inclusive misturando modos.
+
+## Homologação
+- Teste automatizado: `python -m unittest discover -s testes -p test_fluxos_site.py -v`.
+- O teste usa servidor local, uma imagem sintética PNG e uma pasta HTML de exemplo; verifica geração, edição persistente, reabertura e conteúdo do ZIP. Requer dependências Python, Tesseract e navegador compatível. Execute em uma cópia de teste; os motores podem registrar aprendizado na cópia.
+- Validação manual: abra cada cartão da central, cancele e reabra a entrada, altere componentes, confira a prévia, salve, reinicie e reabra. Exporte e confira fora do CIS. Teste duas páginas com o mesmo nome e a remoção de todos os elementos.
+- Sem resultados de execução ou capturas reais nesta revisão: não declarar os três fluxos homologados antes de executar os testes e registrar evidências visuais.

@@ -114,7 +114,13 @@ def medir_e_fotografar(entrada, png):
 await p.goto(%s);await p.waitForFunction(()=>document.getElementById('cis-medidas'),null,{timeout:20000}).catch(()=>{});const t=await p.evaluate(()=>{const e=document.getElementById('cis-medidas');return e?e.textContent:null});
 const m=t?JSON.parse(t):{H:900,itens:[]};const H=Math.min(%d,Math.max(600,m.H||900));m.H_foto=H;await p.setViewportSize({width:%d,height:H});await p.waitForTimeout(500);
 await p.screenshot({path:%s});console.log(JSON.stringify(m));await b.close();})();""" % (LARG, json.dumps(_uri(cop)), ALT_MAX, LARG, json.dumps(png)))
-        r = subprocess.run(["node", js], capture_output=True, timeout=180)
+        env = os.environ.copy()
+        local_modules = os.path.join(os.path.dirname(os.path.abspath(__file__)), "node_modules")
+        env["NODE_PATH"] = os.pathsep.join(filter(None, [local_modules, env.get("NODE_PATH")]))
+        r = subprocess.run(["node", js], capture_output=True, timeout=180, env=env)
+        if r.returncode or not r.stdout.strip():
+            raise ValueError("Falha ao capturar o site. Instale Edge/Chrome ou Playwright com Chromium. " +
+                             r.stderr.decode("utf-8", "replace")[-500:])
         med = json.loads(r.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
         return med, (png if os.path.exists(png) else None)
     finally:

@@ -51,7 +51,8 @@ def exemplos():
 def slug(nome):
     nome = unicodedata.normalize("NFKD", os.path.splitext(nome or "imagem")[0]).encode("ascii", "ignore").decode()
     nome = re.sub(r"[^A-Za-z0-9]+", "_", nome).strip("_")[:40] or "imagem"
-    return "%s_%s" % (time.strftime("%Y%m%d_%H%M%S"), nome)
+    import uuid
+    return "%s_%s_%s" % (time.strftime("%Y%m%d_%H%M%S"), nome, uuid.uuid4().hex[:8])
 
 
 def caminho_seguro(base, rel):
@@ -203,7 +204,7 @@ class Tratador(BaseHTTPRequestHandler):
                 try:
                     with open(mp, encoding="utf-8") as fh:
                         m = json.load(fh)
-                    salvo["analise"]["elementos"] = m.get("elementos") or salvo["analise"]["elementos"]
+                    salvo["analise"]["elementos"] = m.get("elementos", salvo["analise"]["elementos"])
                     salvo["opcoes_editor"] = m.get("opcoes")
                 except Exception:
                     traceback.print_exc()
@@ -550,6 +551,16 @@ class Tratador(BaseHTTPRequestHandler):
             fh.write(bruto)
         op = dict(d.get("opcoes") or {})
         op.setdefault("titulo", os.path.splitext(d.get("nome") or "Site gerado")[0])
+        if d.get("pagina_em_branco") is True:
+            # Página em branco é criação, não reconhecimento: não inventar componentes.
+            op.update(scanner=False, catalogo=False, sugerir_estrelas=False,
+                      sugerir_vento=False, nuvens_auto=False, pagina_em_branco=True)
+            an = dict(elementos=[], contagem={}, tamanho=[int(img.shape[1]), int(img.shape[0])],
+                      fundo_escuro=float(img.mean()) < 128, pagina_em_branco=True)
+            with TRAVA:
+                ger = G.gerar_site(img, an, pasta, op)
+            return dict(id=idt, url="/saidas/%s/index.html" % idt, pasta=pasta,
+                        analise=an, geracao=ger, segundos=0, aprendizado=AP.total())
         with TRAVA:
             t0 = time.time()
             an = A.analisar(img, usar_visao=bool(op.get("usar_visao")), modelo_visao=op.get("modelo_visao") or "qwen2.5vl:7b")
@@ -785,10 +796,14 @@ class Tratador(BaseHTTPRequestHandler):
             salvo = json.load(fh)
         an = salvo["analise"]
         antes = list(an.get("elementos") or [])
-        if d.get("elementos"):
+        if "elementos" in d:
+            if not isinstance(d["elementos"], list):
+                raise ValueError("elementos deve ser uma lista")
             an["elementos"] = d["elementos"]
         op = dict(salvo.get("opcoes") or {})
         op.update(d.get("opcoes") or {})
+        if an.get("pagina_em_branco"):
+            op.update(scanner=False, catalogo=False, sugerir_estrelas=False, sugerir_vento=False, nuvens_auto=False)
         # (12/11, Douglas) "Atualizar": só refaz o que mudou (+ efeito dominó). Nada mudou = resposta na hora.
         mud, ating, guardado = None, None, {}
         env_p = os.path.join(pasta, "ultimo_envio.json")
@@ -851,7 +866,7 @@ class Tratador(BaseHTTPRequestHandler):
                                      opcoes={k: op.get(k) for k in ("tela", "anim", "modo", "cel", "fundo")}))
         try:
             with open(env_p, "w", encoding="utf-8") as fh:
-                json.dump(d.get("elementos") or an["elementos"], fh, ensure_ascii=False)
+                json.dump(d.get("elementos", an["elementos"]), fh, ensure_ascii=False)
         except OSError:
             pass
         so = (ating if guardado else None) if mud is not None else None

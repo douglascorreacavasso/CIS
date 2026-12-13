@@ -49,3 +49,7 @@ O conteúdo remoto encontrado em 12/12/2026 era apenas um backup parcial. Esta b
 
 Consulte [LICENSE](LICENSE). Bibliotecas e componentes de terceiros mantêm suas próprias licenças.
 
+
+## Três fluxos de criação
+
+[Manual de imagem → site, edição de site existente e criação do zero](documentos/FLUXOS_CRIACAO.md).
