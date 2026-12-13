@@ -114,6 +114,31 @@ def _gravar_png(arq, im, novo=False):
     return hashlib.sha256(dados).hexdigest()
 
 
+def _arquivar_resultado(arq):
+    """Guarda uma versão local por hash antes de substituir o resultado escolhido.
+    A foto original e os arquivos de aprendizagem não são alterados.
+    """
+    if not os.path.isfile(arq):
+        return
+    with open(arq, "rb") as fh:
+        dados = fh.read()
+    digest = hashlib.sha256(dados).hexdigest()
+    prefixo = os.path.basename(arq).removesuffix("_limpa.png")
+    pasta = os.path.join(os.path.dirname(arq), "_historico", prefixo)
+    os.makedirs(pasta, exist_ok=True)
+    destino = os.path.join(pasta, digest + ".png")
+    if not os.path.isfile(destino):
+        _gravar_bytes(destino, dados, novo=True)
+
+
+def _gravar_resultado(arq, im):
+    """Não sobrescreve a única cópia de um resultado anterior."""
+    if not isinstance(im, np.ndarray) or im.dtype != np.uint8 or im.ndim != 3 or im.shape[2] != 3 or not im.size:
+        raise ValueError("resultado de restauração inválido")
+    _arquivar_resultado(arq)
+    return _gravar_png(arq, im)
+
+
 def _decodificar_envio(valor):
     """Limite de entrada equivalente ao upload por URL, antes de decodificar."""
     import base64
@@ -182,9 +207,9 @@ def _baixar_imagem_publica(url):
         conn = None
         resposta = None
         ultimo = None
-        alvo = quote(u.path or "/", safe="/%:@!def _estado(p, idx):'()*+,;=-._~")
+        alvo = quote(u.path or "/", safe="/%:@!!def _estado(p, idx):'()*+,;=-._~")
         if u.query:
-            alvo += "?" + quote(u.query, safe="/?%:@!def _estado(p, idx):'()*+,;=-._~")
+            alvo += "?" + quote(u.query, safe="/?%:@!!def _estado(p, idx):'()*+,;=-._~")
         for ip in ips:
             restante = prazo - time.monotonic()
             if restante <= 0:
@@ -422,7 +447,15 @@ def tratar(rota, d):
             if not ac["ach"]:
                 raise ValueError("a logo não foi achada dentro da área isolada")
         J, info = CB.tirar(im, ac, proteger=prot)
+        if not isinstance(J, np.ndarray) or J.shape != im.shape or J.dtype != np.uint8:
+            raise ValueError("resultado do carimbo inválido; resultado anterior preservado")
+        J = np.where((prot > 0)[..., None], im, J)
         M = info.pop("mascara")
+        if not isinstance(M, np.ndarray) or M.shape != im.shape[:2]:
+            raise ValueError("máscara do carimbo inválida; resultado anterior preservado")
+        M = M.copy()
+        if np.array_equal(J, im) and not (defe[prot == 0] > 0).any():
+            raise ValueError("o carimbo não produziu alterações; resultado anterior preservado")
         # A decomposição do carimbo é uma estimativa; sem prova pixel a pixel,
         # não atribuir recuperação exata nem incluir regiões protegidas.
         M[prot > 0] = 0
@@ -431,9 +464,12 @@ def tratar(rota, d):
         if defe.any():
             defe[prot > 0] = 0
             outras = [_foto(p, j) for j in lista(p) if j != idx]
-            J, rel2, _ = RS.restaurar(J, defe, proteger=prot, outras=outras,
+            J2, rel2, _ = RS.restaurar(J, defe, proteger=prot, outras=outras,
                                       motores=["particulas", "telea", "ns", "clonagem", "lama", "varias_fotos"])
-            tipo[(cv2.dilate(defe, MD._ker(2)) > 0) & (prot == 0)] = RS.ESTIM
+            if rel2.get("escolhido") is not None:
+                alterados = np.any(J2 != J, axis=2) & (prot == 0)
+                tipo[alterados] = RS.ESTIM
+                J = J2
         _gravar_png(os.path.join(p, "%02d_carimbo.png" % idx), J)
         _gravar_png(os.path.join(p, "%02d_carimbo_conf.png" % idx), RS.mapa_confianca(J, tipo))
         n = int((M > 0).sum())
@@ -452,11 +488,15 @@ def tratar(rota, d):
             e = _estado(p, idx)
             e.update(escolhido=rel["escolhido"], automatico=rel["escolhido"])
             _gravar_estado(p, idx, e)
+        J = np.where((prot > 0)[..., None], im, J)
+        rel["pixels_alterados"] = int(np.any(J != im, axis=2).sum())
+        if not rel["pixels_alterados"]:
+            raise ValueError("nenhuma alteração produzida; resultado anterior preservado")
         aum = int(d.get("aumentar") or 0)
         if aum > 1:
             import superres as SR
             J = SR.aumentar(J, aum)
-        _gravar_png(os.path.join(p, "%02d_limpa.png" % idx), J)
+        _gravar_resultado(os.path.join(p, "%02d_limpa.png" % idx), J)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), relatorio=rel, repeticoes=reps,
                     candidatos=urls)
 
@@ -530,7 +570,7 @@ def tratar(rota, d):
         if aum > 1:
             import superres as SR
             J = SR.aumentar(J, aum)
-        _gravar_png(os.path.join(p, "%02d_limpa.png" % idx), J)
+        _gravar_resultado(os.path.join(p, "%02d_limpa.png" % idx), J)
         _gravar_png(arq_tot, M)
         e = _estado(p, idx)
         e.update(medidas=rel.get("medidas"), escolhido=rel.get("escolhido"), automatico=rel.get("escolhido"), repeticoes=reps,
@@ -539,6 +579,33 @@ def tratar(rota, d):
         rel.pop("medidas", None)
         rel["marca_total"] = _url(s, "%02d_marca_total.png" % idx)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), candidatos=urls, relatorio=rel, repeticoes=reps)
+
+    if acao in ("historico_resultados", "restaurar_versao"):
+        _foto(p, idx)  # só sessões com original válido
+        pasta = os.path.join(p, "_historico", "%02d" % idx)
+        if acao == "historico_resultados":
+            versoes = [dict(sha=f[:-4], bytes=os.path.getsize(os.path.join(pasta, f)),
+                            img=_url(s, "_historico/%02d/%s" % (idx, f)))
+                       for f in sorted(os.listdir(pasta)) if re.fullmatch(r"[0-9a-f]{64}\.png", f)
+                       and os.path.isfile(os.path.join(pasta, f))] if os.path.isdir(pasta) else []
+            return dict(sessao=s, idx=idx, versoes=versoes)
+        sha = str(d.get("sha") or "")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ValueError("identificador de versão inválido")
+        src = os.path.join(pasta, sha + ".png")
+        if not os.path.isfile(src):
+            raise ValueError("versão não encontrada")
+        with open(src, "rb") as fh:
+            dados = fh.read()
+        if hashlib.sha256(dados).hexdigest() != sha:
+            raise ValueError("versão histórica corrompida")
+        arq = os.path.join(p, "%02d_limpa.png" % idx)
+        _arquivar_resultado(arq)
+        _gravar_bytes(arq, dados)
+        e = _estado(p, idx)
+        e.update(escolhido="historico", versao_restaurada=sha)
+        _gravar_estado(p, idx, e)
+        return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), sha=sha)
 
     if acao == "escolher":
         # a pessoa escolheu o melhor (👍) e/ou recusou outros (👎): vira experiência do seletor
@@ -557,7 +624,7 @@ def tratar(rota, d):
             if aum > 1:
                 import superres as SR
                 J = SR.aumentar(J, aum)
-            _gravar_png(os.path.join(p, "%02d_limpa.png" % idx), J)
+            _gravar_resultado(os.path.join(p, "%02d_limpa.png" % idx), J)
             e["escolhido"] = k
         med = dict(e.get("medidas") or {})
         med.update(e.get("medidas_var") or {})
@@ -664,7 +731,7 @@ def tratar(rota, d):
         _gravar_png(os.path.join(p, nome), out)
         if d.get("aceitar", True):
             _gravar_png(base_arq + ".antes_retoque.png", base)
-            _gravar_png(base_arq, out)
+            _gravar_resultado(base_arq, out)
         e = _estado(p, idx); e.setdefault("retoques", []).append(dict(variante=var, pixels=int((marc > 0).sum()))); _gravar_estado(p, idx, e)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), variante=var, ordem=ordem,
                     proxima=[v for v in ordem if v != var], info=info)
@@ -672,6 +739,7 @@ def tratar(rota, d):
     if acao == "desfazer_retoque":
         a = os.path.join(p, "%02d_limpa.png" % idx)
         if os.path.isfile(a + ".antes_retoque.png"):
+            _arquivar_resultado(a)
             os.replace(a + ".antes_retoque.png", a)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx))
 
@@ -722,7 +790,7 @@ def tratar(rota, d):
         im = cv2.imread(a) if os.path.isfile(a) else _foto(p, idx)
         modo = str(d.get("modo") or "rede")
         out = SR.aumentar(im, int(d.get("fator") or 2), modo=modo if modo in ("rede", "bordas", "bordas+rede") else "rede")
-        _gravar_png(a, out)
+        _gravar_resultado(a, out)
         return dict(sessao=s, idx=idx, resultado=_url(s, "%02d_limpa.png" % idx), w=out.shape[1], h=out.shape[0],
                     rede=SR.rede() is not None)
 
@@ -756,7 +824,7 @@ def tratar(rota, d):
             if aum > 1:
                 import superres as SR
                 J = SR.aumentar(J, aum)
-            _gravar_png(os.path.join(p, "%02d_limpa.png" % j), J)
+            _gravar_resultado(os.path.join(p, "%02d_limpa.png" % j), J)
             e = _estado(p, j)
             e.update(medidas=rel.get("medidas"), escolhido=rel.get("escolhido"), automatico=rel.get("escolhido"))
             _gravar_estado(p, j, e)
