@@ -738,6 +738,43 @@ class TestRetoqueSeguro(unittest.TestCase):
         self.assertEqual(a.read_bytes(),antes)
         self.assertEqual(original.read_bytes(),antes)
 
+    def test_reserva_direcional_escolhe_menor_custo_sem_mudar_principal(self):
+        import restaurar_cena as rc
+        sel=np.array([True,True,False,True])
+        c0=np.array([9.,np.inf,np.inf,np.inf],np.float32)
+        v0=np.full((4,3),77,np.float32)
+        a0=np.full(4,135,np.float32)
+        opcoes=[
+            (0.,np.array([1.,8.,2.,np.inf],np.float32),np.full((4,3),80,np.float32)),
+            (45.,np.array([2.,3.,1.,np.inf],np.float32),np.full((4,3),30,np.float32)),
+            (90.,np.array([3.,3.,0.,6.],np.float32),np.full((4,3),60,np.float32)),
+        ]
+        for melhor,esperado in ((False,8.),(True,3.)):
+            c,v,a=c0.copy(),v0.copy(),a0.copy()
+            rc._direcao_reserva(sel,c,v,a,opcoes,melhor_reserva=melhor)
+            self.assertEqual(c[0],9.)
+            self.assertEqual(v[0,0],77.)
+            self.assertEqual(c[1],esperado)
+            self.assertEqual(v[1,0],30. if melhor else 80.)
+            self.assertEqual(a[1],45. if melhor else 0.)
+            self.assertTrue(np.isinf(c[2]))
+            self.assertEqual(c[3],6.)
+
+    def test_reserva_direcional_custo_independente_da_ordem(self):
+        import restaurar_cena as rc
+        rng=np.random.default_rng(731)
+        for _ in range(100):
+            custos=rng.uniform(0,100,(4,24)).astype(np.float32)
+            custos[rng.random(custos.shape)<.3]=np.inf
+            sel=rng.random(24)>.2
+            c0=np.where(rng.random(24)<.3,10.,np.inf).astype(np.float32)
+            ops=[(float(i),custos[i],np.full((24,3),i,np.float32)) for i in range(4)]
+            exp=np.where(sel & ~np.isfinite(c0),custos.min(axis=0),c0)
+            for alternativas in (ops,ops[::-1]):
+                c,v,a=c0.copy(),np.zeros((24,3),np.float32),np.zeros(24,np.float32)
+                rc._direcao_reserva(sel,c,v,a,alternativas,melhor_reserva=True)
+                np.testing.assert_array_equal(c,exp)
+
     def test_bancada_retoque_superficies(self):
         import retoque_marca as rt
         y,x=np.mgrid[:64,:96]
