@@ -570,6 +570,28 @@ class TestFluxoRealRestauracao(unittest.TestCase):
             self.assertEqual(state["sha256_original_png"],hashlib.sha256(original.read_bytes()).hexdigest())
             self.assertTrue(np.all(cv2.imread(str(original))==20+i*10))
 
+class TestFalhasBancada100k(unittest.TestCase):
+    def test_dimensoes_numpy_sem_overflow(self):
+        import imagem_robusta as ir
+        with self.assertRaises(ValueError):
+            ir._validar_dimensoes(np.int32(70000),np.int32(70000))
+        ir._validar_dimensoes(np.int32(3000),np.int32(2000))
+
+    def test_consenso_candidato_incompativel(self):
+        import restaurador as rs
+        a={str(i):(np.zeros((4,5,3),np.uint8),np.zeros((4,5),np.uint8)) for i in range(3)}
+        a["0"]=(np.zeros((4,6,3),np.uint8),a["0"][1])
+        self.assertIsNone(rs.consenso(a,{k:1. for k in a}))
+
+    def test_fechamento_nao_invade_lacuna_do_pincel(self):
+        import marca_dagua as md
+        im=np.full((24,32,3),50,np.uint8)
+        pin=np.zeros((24,32),np.uint8);pin[8:15,10:17]=255;pin[11,13]=0
+        im[pin>0]=220
+        r=md.escanear(im,pin)
+        self.assertTrue(r["mascara"].any())
+        self.assertFalse(r["mascara"][pin==0].any())
+
 class TestAPI(unittest.TestCase):
     def test_lista_indices_canonicos(self):
         tree = ast.parse((ROOT / "marca_api.py").read_text(encoding="utf-8"))
