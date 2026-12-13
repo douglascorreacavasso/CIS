@@ -2443,9 +2443,19 @@ def tirar(img, ac, proteger=None, progresso=None):
     (Opus 06/12, rodada 10) Depois, o ACABAMENTO DO RISQUINHO (risquinho_marca.acabar): na foto JPEG, o contorno fino que
     o JPEG deixa na borda da marca (cor 4:2:0 e anel de quantização, amplificados por 1/(1 - a)) é refeito pela conta do
     JPEG. info['risquinho'] = dict(px, jpeg, mapa) diz onde mexeu. Foto que não é JPEG fica igual."""
+    # Todos os caminhos (inclusive preenchimento de opacos e acabamento)
+    # passam pela mesma proteção final. Não muda o algoritmo sem proteção.
+    def finalizar(out, info):
+        if proteger is not None:
+            prot = proteger > 0
+            out = np.where(prot[..., None], img, out)
+            if "mascara" in info:
+                info["mascara"] = np.where(prot, 0, info["mascara"]).astype(np.uint8)
+        return out, info
+
     out, info = _tirar_base(img, ac, proteger, progresso)
     if not CONF.get("risquinho10") or any(q.get("de_novo") for q in ac.get("ach", [])):
-        return out, info                    # (de_novo: 2ª volta da rede_copias, a foto de entrada já não é o JPEG)
+        return finalizar(out, info)                    # (de_novo: 2ª volta da rede_copias, a foto de entrada já não é o JPEG)
     try:
         import risquinho_marca as RQ
         out2, rq = RQ.acabar(img, out)
@@ -2454,11 +2464,11 @@ def tirar(img, ac, proteger=None, progresso=None):
                 out2 = np.where((proteger > 0)[..., None], out, out2)
             rq["antes"] = out
             info["risquinho"] = rq
-            return out2, info
+            return finalizar(out2, info)
         info["risquinho"] = rq
     except Exception as ex:
         print("carimbo: acabamento do risquinho falhou:", ex)
-    return out, info
+    return finalizar(out, info)
 
 
 def _tirar_base(img, ac, proteger=None, progresso=None):
