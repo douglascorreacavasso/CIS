@@ -6,7 +6,7 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const NOMES = {receita: 'Receita encadeada', carimbo: 'Carimbo (só a logo)', camada: 'Tirar a camada', frequencias: 'Frequências', particulas: 'Partículas', telea: 'Telea (OpenCV)', ns: 'Navier-Stokes',
+const NOMES = {historico: 'Versão histórica', receita: 'Receita encadeada', carimbo: 'Carimbo (só a logo)', camada: 'Tirar a camada', frequencias: 'Frequências', particulas: 'Partículas', telea: 'Telea (OpenCV)', ns: 'Navier-Stokes',
   clonagem: 'Clonagem', lama: 'LaMa (rede neural)', varias_fotos: 'Várias fotos', tons: 'Tons → cores', grupos: 'Grupos de pixels', consenso: 'Consenso de todos',
   'camada~borda_larga': 'Ajuste: borda larga', 'camada~borda_justa': 'Ajuste: borda justa', 'camada~mais_textura': 'Ajuste: mais textura',
   'camada~menos_textura': 'Ajuste: menos textura', 'camada~pega_mais': 'Ajuste: pega mais marca', 'camada~pega_menos': 'Ajuste: pega menos marca', 'camada~duas_camadas': 'Ajuste: 2 camadas (contorno)'};
@@ -100,9 +100,10 @@ A.innerHTML = `<div class="ma-top"><b>Remoção de marca d'água</b>
   <div class="bloco" data-b="rem"><h3>2 · Remover</h3><label class="dica"><input type="checkbox" data-a="repetir" checked> procurar a mesma marca no resto da foto</label><br>
     <button data-a="remover" class="prim" disabled style="margin-top:8px;width:100%">Remover marca desta foto</button>
     <div class="dica" style="margin-top:4px">Com a logo achada (carimbo), sai só a logo. <a href="#" data-a="antigos" style="color:#b48aff">Comparar com os motores antigos</a> · <a href="#" data-a="recomecar" style="color:#b48aff">Recomeçar desta foto do zero</a></div><div class="res"></div></div>
-  <div class="bloco" data-b="cands" hidden><h3>3 · Resultados dos motores</h3><div class="dica">O melhor já foi escolhido. Clique em outro para trocar; 👍 ensina que ele foi o melhor, 👎 que ficou ruim.</div><div class="cands" style="margin-top:8px"></div>
+  <div class="bloco" data-b="cands" hidden><h3>3 · Resultados dos motores</h3><div class="dica">O seletor sugeriu um resultado. Compare antes de aprovar; clique em outro para trocar; 👍 ensina que ele foi o melhor, 👎 que ficou ruim.</div><div class="cands" style="margin-top:8px"></div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button data-a="outras" class="prim" title="ficou errado: a oficina monta combinações novas (outra ordem dos motores e outras variáveis) para esta foto; o que você aprovar vira receita">👎 Tá errado: outras combinações</button><button data-a="ajustar" title="nenhum ficou bom: roda a camada com outras variáveis (borda, textura, quanto pega) e o que você aprovar vira receita">👎 Tentar com ajustes</button>
     <button data-a="apr" title="fórmulas, receitas, regras e quanto o seletor já acerta as suas escolhas">📈 Aprendizado</button></div></div>
+  <div class="bloco"><h3>Histórico de resultados</h3><div class="dica">Cada resultado anterior é guardado localmente. Compare e recupere uma versão sem treinar os motores.</div><button data-a="historico" style="width:100%;margin-top:6px">Ver versões anteriores</button><div data-b="historico" hidden></div></div>
   <div class="bloco"><h3>Resolução</h3><label class="dica">Como aumentar <select data-a="srmodo" style="width:100%;margin:4px 0 8px"><option value="rede">Rede FSRCNN (mais fiel na média)</option><option value="bordas">4 em 1 pelas bordas (linhas retas, sem escada)</option><option value="bordas+rede">As duas juntas</option></select></label>
   <button data-a="aumentar" disabled style="width:100%">Melhorar resolução da foto limpa (2×)</button><div class="dica" style="margin-top:6px">Roda sem internet. "4 em 1": cada pixel vira 4 seguindo a direção da borda (o novo pixel é estimado ao longo da linha, não atravessando ela). Medido em fotos reais: rede 31,6 dB, bordas 30,8 dB, bicúbico 30,5 dB.</div></div>
 </div>`;
@@ -258,8 +259,29 @@ async function remover(antigos){ const f = F(); if (!f) return; carga(true);
 async function aplicarResultado(f, url, cands, rel, reps){ f.limpa = url; f.cands = cands || {}; f.rel = rel || {}; f.reps = reps || f.reps || []; f.escolhido = (rel || {}).escolhido;
   f.imgLimpa = await carregarImg(url); const cc = f.cands[f.escolhido]; f.imgConf = cc ? await carregarImg(cc.conf) : null;
   if (f.imgLimpa && (f.imgLimpa.naturalWidth !== f.w)) { f.escala = f.imgLimpa.naturalWidth / f.w; }
+  if (f.imgLimpa && f.imgLimpa.naturalWidth === f.w) f.escala = 1;
   f.estado = (rel && rel.revisar && rel.revisar.length) ? 'rev' : 'ok'; S.ver = 'depois'; marcarVer(); painelRes(); desenharGal(); desenhar(); }
 
+async function historicoResultados(){ const f=F(); if(!f) return aviso('Selecione uma foto.');
+  const box=$('[data-b=historico]',A); box.hidden=false; box.textContent='Carregando…'; carga(true);
+  try { const j=await api('historico_resultados',{idx:f.idx});
+    if(F()!==f){box.hidden=true;return;}
+    box.replaceChildren();
+    if(!j.versoes.length){box.textContent='Ainda não há versões anteriores.';return;}
+    for(const v of j.versoes){
+      const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;margin:8px 0';
+      const img=document.createElement('img');img.src=v.img;img.alt='Prévia de versão anterior';img.style.cssText='width:96px;max-height:70px;object-fit:contain;cursor:zoom-in';img.onclick=()=>window.open(v.img,'_blank');
+      const bt=document.createElement('button');bt.textContent='Recuperar '+v.sha.slice(0,8);bt.onclick=async()=>{
+        if(F()!==f)return aviso('Selecione novamente a foto.');
+        carga(true);try{
+          const x=await api('restaurar_versao',{idx:f.idx,sha:v.sha});
+          await aplicarResultado(f,x.resultado,{}, {escolhido:'historico',revisar:['Versão recuperada; qualidade a conferir']},[]);
+          box.hidden=true;aviso('Versão recuperada. O resultado substituído também está no histórico.');
+        }catch(e){aviso(e.message,true)}finally{carga(false)}
+      };row.append(img,bt);box.append(row);
+    }
+  }catch(e){box.textContent=e.message;aviso(e.message,true)}finally{carga(false)}
+}
 function painelRes(){ const f = F(), r = $('[data-b=rem] .res', A), cb = $('[data-b=cands]', A);
   ['baixar', 'usar', 'aumentar'].forEach(a => $(`[data-a=${a}]`, A).disabled = !(f && f.limpa));
   if (!f || !f.rel || !f.rel.escolhido) { r.innerHTML = ''; cb.hidden = true; return; }
@@ -267,7 +289,7 @@ function painelRes(){ const f = F(), r = $('[data-b=rem] .res', A), cb = $('[dat
   r.innerHTML = `<div style="margin-top:8px">Escolhido: <b>${esc(NOMES[f.escolhido] || f.escolhido)}</b>${f.rel.aprendeu ? '' : ' <span class="dica">(seletor ainda sem treino)</span>'}</div>
     <div class="barra"><i style="width:${pc(c.recuperado)}%;background:#3cc85a"></i><i style="width:${pc(c.estimado)}%;background:#f0c828"></i><i style="width:${pc(c.inventado)}%;background:#e63c3c"></i></div>
     <div class="leg"><span><b style="background:#3cc85a"></b>recuperado ${pc(c.recuperado)}%</span><span><b style="background:#f0c828"></b>estimado ${pc(c.estimado)}%</span><span><b style="background:#e63c3c"></b>inventado ${pc(c.inventado)}%</span></div>
-    ${f.reps.length ? `<div class="dica" style="margin-top:4px">Achou a mesma marca em mais ${f.reps.length} lugar(es) e tirou de todos:</div><div class="reps">${f.reps.map((x, i) => `<span data-rep="${i}">cópia ${i + 1}: <b>${x.pct != null ? x.pct : Math.round(x.nota * 100)}%</b> <i style="width:${Math.max(4, (x.pct != null ? x.pct : x.nota * 100) * 0.6)}px"></i>${x.cortada ? ' cortada na borda' : x.parcial ? ' parcial' : ' inteira'}</span>`).join('')}</div>` : ''}
+    ${f.reps.length ? `<div class="dica" style="margin-top:4px">Identificou ${f.reps.length} regiões candidatas. Confira se ficaram resíduos:</div><div class="reps">${f.reps.map((x, i) => `<span data-rep="${i}">cópia ${i + 1}: <b>${x.pct != null ? x.pct : Math.round(x.nota * 100)}%</b> <i style="width:${Math.max(4, (x.pct != null ? x.pct : x.nota * 100) * 0.6)}px"></i>${x.cortada ? ' cortada na borda' : x.parcial ? ' parcial' : ' inteira'}</span>`).join('')}</div>` : ''}
     ${(f.rel.revisar || []).map(x => `<div class="aviso">⚠ ${esc(x)}: confira de perto.</div>`).join('')}
     ${painelReceita(f.rel.receita)}`;
   r.querySelectorAll('[data-rep]').forEach(sp => { sp.onmouseenter = () => { S.repLuz = +sp.dataset.rep; desenhar(); }; sp.onmouseleave = () => { S.repLuz = null; desenhar(); }; });
@@ -361,6 +383,7 @@ A.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-t]
   if (b.dataset.t) { S.ferr = b.dataset.t; A.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); if (S.ver !== 'antes') { S.ver = 'antes'; marcarVer(); desenhar(); } return; }
   if (b.dataset.v) { S.ver = b.dataset.v; marcarVer(); return desenhar(); }
   const a = b.dataset.a;
+  if (a === 'historico') return historicoResultados();
   if (a === 'ajustar') return ajustarVars(); if (a === 'outras') return outrasCombinacoes(); if (a === 'apr') return aprendizado();
   if (a === 'antigos') { e.preventDefault(); remover(true); return; }
   if (a === 'recomecar') { e.preventDefault(); const f = F(); if (f) { f.recomecar = true; aviso('Na próxima remoção esta foto começa do zero (o que foi removido antes não entra).'); } return; }
