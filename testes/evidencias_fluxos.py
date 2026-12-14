@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 # Execução direta (python testes/evidencias_fluxos.py) precisa da raiz.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from comparar_capturas import salvar, geometria, avaliar_candidato
+from calibrar_geometria import ensaiar
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -163,6 +164,29 @@ def main():
             assert salva["largura"] == 1440 and salva["altura"] == 600
             diag_alinhado=geometria(caixa_original,audit.locator('[id="'+medido["id"]+'"] button').bounding_box())
             (out / "geometria-alinhada.json").write_text(json.dumps(diag_alinhado,indent=2),encoding="utf-8")
+            seletor = '[id="'+medido["id"]+'"] button'
+            relatorio = ensaiar(audit,seletor,caixa_original,out / "05-estilos-original.png",out / "calibracao-real")
+            (out / "calibracao-real.json").write_text(json.dumps(relatorio,indent=2),encoding="utf-8")
+            assert not relatorio["aplicado"]
+            # Controle positivo: reproduz um deslocamento conhecido de 12 px
+            # em uma página de teste e exige recuperação real no Chromium.
+            pagina_teste = browser.new_page(viewport={"width":400,"height":240})
+            pagina_teste.set_content("""<body class="cis-auditoria" style="margin:0;background:#fff">
+            <div class="el" style="position:absolute;left:80px;top:70px;width:120px;height:50px">
+            <button id="cal" style="display:block;width:100%;height:100%;border:0;background:#176b87;color:white">Teste</button></div></body>""")
+            controle_alvo=pagina_teste.locator("#cal")
+            caixa_ref=controle_alvo.bounding_box()
+            referencia_cal=out / "calibracao-referencia.png"
+            pagina_teste.screenshot(path=str(referencia_cal))
+            controle_alvo.evaluate("e=>e.parentElement.style.left='92px'")
+            estilo_antes=controle_alvo.evaluate("e=>e.parentElement.getAttribute('style')")
+            r=ensaiar(pagina_teste,"#cal",caixa_ref,referencia_cal,out / "calibracao-controle")
+            assert r["melhor"]=="posicao",r
+            assert r["tentativas"][0]["geometria"]["iou"]==1,r
+            assert controle_alvo.evaluate("e=>e.parentElement.getAttribute('style')")==estilo_antes
+            assert controle_alvo.bounding_box()["x"]==92
+            (out / "calibracao-controle.json").write_text(json.dumps(r,indent=2),encoding="utf-8")
+            pagina_teste.close()
             audit.close()
             btn.click()
             popup = reconstruido.locator("#cis-menu-popup")
