@@ -841,6 +841,38 @@ class TestTerceiraReceita(unittest.TestCase):
         self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
         self.assertEqual(cv2.imread(str(a)).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
 
+    def test_somente_ampliar_preserva_pontos_legitimos(self):
+        import qualidade_foto as qf
+        im=np.full((40,60,3),25,np.uint8)
+        im[12,12]=240;im[25,35]=200
+        original=im.copy()
+        classico,_=qf.melhorar(im,1)
+        self.assertFalse(np.array_equal(classico,im))
+        out,info=qf.melhorar(im,1,modo="ampliar")
+        np.testing.assert_array_equal(out,im)
+        self.assertEqual(info["pixels_isolados_detectados"],2)
+        self.assertEqual(info["pixels_isolados_corrigidos"],0)
+        for f in (2,4):
+            p=np.zeros(im.shape[:2],np.uint8);p[12,12]=255;p[25,35]=255
+            # Comparar com ampliação da entrada sem remoção dos pontos.
+            out,info=qf.melhorar(im,f,modo="ampliar")
+            esperado=cv2.resize(im,(60*f,40*f),interpolation=cv2.INTER_LANCZOS4)
+            qf._limitar_halos(esperado,cv2.erode(im,np.ones((3,3),np.uint8)),cv2.dilate(im,np.ones((3,3),np.uint8)),f)
+            np.testing.assert_array_equal(out,esperado)
+            protegido,_=qf.melhorar(im,f,p,modo="ampliar")
+            m=cv2.resize(cv2.dilate(p,np.ones((9,9),np.uint8)),(60*f,40*f),interpolation=cv2.INTER_NEAREST)>0
+            np.testing.assert_array_equal(protegido[m],cv2.resize(im,(60*f,40*f),interpolation=cv2.INTER_LANCZOS4)[m])
+        np.testing.assert_array_equal(im,original)
+
+    def test_somente_ampliar_api(self):
+        idx,a,ref,base,m=self.preparar()
+        antes=a.read_bytes()
+        q=self.chamar("qualidade",idx=idx,fator=1,pular_segunda=True,modo="ampliar")
+        self.assertEqual(q["info"]["modo"],"ampliar")
+        self.assertFalse(q["info"]["correcao_isolados_ativa"])
+        self.assertEqual(a.read_bytes(),antes)
+        np.testing.assert_array_equal(cv2.imread(str(a.parent/f"{idx:02d}_qualidade.png")),base)
+
     def test_dimensoes_e_limites(self):
         import qualidade_foto as qf
         im=np.full((20,30,3),90,np.uint8)
