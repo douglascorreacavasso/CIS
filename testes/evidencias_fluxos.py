@@ -94,7 +94,7 @@ def main():
             html = """<!doctype html><html><head><style>
             body{margin:0;background:#203046;color:white;font:20px sans-serif}
             button{position:absolute;left:120px;top:120px;width:260px;height:64px;
-              color:white;background:linear-gradient(120deg,#204a80,#9864bc);
+              color:white;font:400 18px/24px Arial,sans-serif;letter-spacing:1px;background:linear-gradient(120deg,#204a80,#9864bc);
               opacity:.85;border:2px solid #8ea9cc;border-radius:12px;
               box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
             </style></head><body><button aria-haspopup="menu" aria-controls="opcoes">Salvar alterações</button><div id="opcoes" hidden><a href="https://example.com/">Ajuda</a><button>Opção local</button><button aria-haspopup="menu" aria-controls="sub">Produtos</button><div id="sub" hidden><a href="https://example.com/produtos">Catálogo</a></div></div></body></html>"""
@@ -108,6 +108,7 @@ def main():
             original.locator("body > button").wait_for(state="visible")
             original.evaluate("document.fonts.ready")
             caixa_original = original.locator("body > button").bounding_box()
+            tipografia_original = original.locator("body > button").evaluate("(e)=>{const s=getComputedStyle(e);return {fonte:s.fontFamily,tam:s.fontSize,peso:s.fontWeight,espaco:s.letterSpacing,linha:s.lineHeight}}")
             original.screenshot(path=str(out / "05-estilos-original.png"))
             original.close()
             reconstruido = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
@@ -119,6 +120,11 @@ def main():
             assert abs(float(css["opacidade"])-.85)<.01, css
             assert "blur(" in css["vidro"], css
             assert css["raio"] != "0px", css
+            tipografia = btn.evaluate("(e)=>{const s=getComputedStyle(e);return {fonte:s.fontFamily,tam:s.fontSize,peso:getComputedStyle(e.querySelector('.rotulo')).fontWeight,espaco:s.letterSpacing,linha:s.lineHeight,largura:e.closest('.palco').clientWidth}}")
+            assert tipografia["peso"] == tipografia_original["peso"] == "400", tipografia
+            assert "arial" in tipografia["fonte"].lower(), tipografia
+            assert abs(float(tipografia["tam"].removesuffix("px"))-18*tipografia["largura"]/1440)<.5, tipografia
+            (out / "tipografia-botao.json").write_text(json.dumps({"original":tipografia_original,"reconstruido":tipografia},indent=2),encoding="utf-8")
             reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
             salvar(out / "05-estilos-original.png", out / "06-estilos-reconstruido.png",
                    out / "comparacao-estilos.json", mapa_saida=out / "09-mapa-divergencias.png")

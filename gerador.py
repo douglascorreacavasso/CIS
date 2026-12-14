@@ -2774,7 +2774,7 @@ body:not(.anim-nenhuma) .el[data-mov="girar3d"] .camadas{animation:luz-gira 10s 
 .palco .botao-css .icone-btn{display:block;flex:none;pointer-events:none}
 .seta-fim{display:inline-block;transition:transform .3s;font-size:1.25em;font-weight:400}
 .palco .botao-css.tem-seta{justify-content:space-between;padding:0 1.1em}
-.palco .botao-css .rotulo{font-weight:700;margin-left:.2em}
+.palco .botao-css .rotulo{font-weight:var(--cis-peso,700);margin-left:var(--cis-margem-rotulo,.2em)}
 .botao-css:hover .seta-fim{transform:translateX(.5em)}
 .palco .campo-css{all:unset;box-sizing:border-box;width:100%%;height:100%%;padding:0 1em;color:var(--t);font-family:var(--fonte);
   background:var(--bg);border:max(1px,.1cqw) solid var(--c);box-shadow:0 0 .8cqw var(--c)}

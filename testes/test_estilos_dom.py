@@ -22,3 +22,16 @@ class EstilosDOM(unittest.TestCase):
             self.assertIsNone(seguro(v))
         self.assertNotIn("background-image",estilo({"do_site":True,
             "estilo_site":{"imagem_fundo":"url(https://example.com)" }},1000))
+
+
+    def test_tipografia_medida_e_preservacao(self):
+        e={"tipo":"botao","do_site":True,"estilo_site":{"fonte":"Arial","tam":18,
+            "peso_fonte":"400","estilo_fonte":"italic","espacamento_letra":"1px",
+            "altura_linha":"24px","alinhamento":"center","transformacao_texto":"none"}}
+        css=estilo(e,1440)
+        for q in ("font-family:Arial,sans-serif","font-size:1.2500cqw","--cis-peso:400",
+                  "letter-spacing:0.0694cqw","line-height:1.6667cqw","font-style:italic"):
+            self.assertIn(q,css)
+        self.assertEqual("",estilo(dict(e,efeito_aprendido={"receita_css":"x"}),1440))
+        e["estilo_site"]["fonte"]="Arial;position:fixed"
+        self.assertNotIn("font-family",estilo(e,1440))

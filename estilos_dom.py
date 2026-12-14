@@ -53,6 +53,36 @@ def estilo(el, W):
     add("background-image","imagem_fundo",lambda v:v=="none" or "gradient(" in v,True)
     add("color","cor",cor)
     add("--t","cor",cor)
+    if el.get("tipo") in ("botao","botao_icone","campo"):
+        # Fonte local ou genérica: não copiar URLs nem carregar fontes externas.
+        fonte=st.get("fonte")
+        if isinstance(fonte,str) and re.fullmatch(r"[A-Za-z0-9 _-]{1,80}",fonte.strip()):
+            nome=fonte.strip()
+            genericas={"serif","sans-serif","monospace","system-ui","cursive","fantasy"}
+            out.append("font-family:"+ (nome if nome.lower() in genericas else nome+",sans-serif"))
+        try:
+            tam=float(st.get("tam"))
+            if math.isfinite(tam) and 4<=tam<=240:
+                valor="%.4fcqw"%(tam*100/W)
+                out.extend(["font-size:"+valor,"--fs:"+valor])
+        except (ValueError,TypeError):
+            pass
+        out.append("--cis-margem-rotulo:0")
+        peso=str(st.get("peso_fonte") or "")
+        if re.fullmatch(r"[1-9][0-9]{0,2}|1000",peso):
+            out.extend(["font-weight:"+peso,"--cis-peso:"+peso])
+        for prop,chave,permitidos in (
+            ("font-style","estilo_fonte",("normal","italic","oblique")),
+            ("text-align","alinhamento",("left","right","center","start","end","justify")),
+            ("text-transform","transformacao_texto",("none","uppercase","lowercase","capitalize"))):
+            v=st.get(chave)
+            if isinstance(v,str) and v in permitidos:
+                out.append(prop+":"+v)
+        for prop,chave in (("letter-spacing","espacamento_letra"),("line-height","altura_linha")):
+            v=st.get(chave)
+            if isinstance(v,str) and (v=="normal" or re.fullmatch(r"-?\d+(?:\.\d+)?px",v)):
+                if v=="normal" or abs(float(v[:-2]))<=300:
+                    out.append(prop+":"+escala(v))
     add("border-radius","raio",lambda v:bool(re.fullmatch(r"[0-9. %/px]+",v)),True)
     add("border-width","borda_largura",lambda v:bool(re.fullmatch(r"[0-9. px]+",v)),True)
     add("border-color","borda_cor",cor)
