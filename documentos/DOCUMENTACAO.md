@@ -26,6 +26,12 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 26 — consistência da auditoria e proteção contra entradas inválidas (14/12/2026)
+
+Base conferida: `222e1a4d976536861b6a251359c96d2376a224b2`. O auditor da quarta receita agora valida dimensões, tipos, proporção da escala e máscaras finitas não negativas. Normaliza máscaras de intensidade para booleanas antes das operações. A contagem de componentes aprovadas considera apenas alterações que efetivamente sobreviveram à proteção e ao filtro multiescala; a quantidade de referências aceitas é informada separadamente. Os métodos Legado, Validado e Curvo permanecem disponíveis. A geração dos candidatos não foi modificada.
+
+Commits `765c203762e0783a8fee6fbe9128662825847965`, `61402fa88956de9b20479a1caf008e4814111c07`. Dois novos testes cobrem contagem após filtros, máscaras de intensidade, entradas inválidas e proteção. CI https://github.com/douglascorreacavasso/CIS/actions/runs/49212427713; conclusão a confirmar. Não foram reprocessadas as fotografias Titanic; trata-se de robustez e qualidade do diagnóstico, sem comprovação de ganho visual.
+
 ### Rodada 25 — validação experimental de superfícies curvas (14/12/2026)
 
 Base conferida: `fc62c5be5786e111ad77276631f88a0fadb50377`. Novo modo opcional Curvo na quarta receita: quando o plano local não representa a superfície, o auditor considera um modelo quadrático com duas partições espaciais, verificações em amostras reservadas, condicionamento numérico e concordância das previsões. O modo não altera a geração do candidato, apenas sua validação. Mantém as regras multiescala e proteção, o modo Validado como padrão e o Legado disponível. O relatório contabiliza regiões com referência curva, sem tratá-las como prova de restauração exata.
