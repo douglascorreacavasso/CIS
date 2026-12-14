@@ -11,7 +11,7 @@ def refinar(base, original, primeira, proteger=None, modo="legado"):
     A correção é limitada à evidência de alterações da primeira etapa, e
     aplicada à base atual sem substituir as correções das etapas intermediárias.
     """
-    if modo not in ("legado", "validado"):
+    if modo not in ("legado", "validado", "curvo"):
         raise ValueError("modo de acabamento inválido")
     for im in (base, original, primeira):
         if not isinstance(im,np.ndarray) or im.ndim!=3 or im.shape[2]!=3 or im.dtype!=np.uint8 or not im.size:
@@ -55,12 +55,12 @@ def refinar(base, original, primeira, proteger=None, modo="legado"):
     permitido &= ~prot
     out=np.where(permitido[...,None],np.rint(np.clip(base.astype(np.float32)-corr,0,255)).astype(np.uint8),base)
     diagnostico = {}
-    if modo == "validado":
-        out, diagnostico = validar_candidato(base, out, suporte, prot)
+    if modo in ("validado", "curvo"):
+        out, diagnostico = validar_candidato(base, out, suporte, prot, curvas=(modo=="curvo"))
     return out,dict(pixels_alterados=int(np.any(out!=base,axis=2).sum()),pixels_elegiveis=int(ok.sum()),metodo="resíduo local guiado por alteração anterior",modo=modo,recuperacao_exata=False,**diagnostico)
 
 
-def validar_candidato(base, candidato, suporte, prot):
+def validar_candidato(base, candidato, suporte, prot, curvas=False):
     """Auditoria independente: só conserva uma alteração se ela aproxima a
     imagem de uma superfície local sustentada por referências não alteradas.
     Não usa a nota do próprio motor como evidência de melhora. A referência
@@ -78,7 +78,7 @@ def validar_candidato(base, candidato, suporte, prot):
     bloqueio=cv2.dilate((suporte|pn).astype(np.uint8),np.ones((3,3),np.uint8))>0
     n,lab,stats,_=cv2.connectedComponentsWithStats(alterado.astype(np.uint8),connectivity=8)
     manter=np.zeros((h,w),bool)
-    aceitas=recusadas=0
+    aceitas=recusadas=curvas_usadas=0
     for k in range(1,n):
         x,y,ww,hh,_=map(int,stats[k])
         r=8
@@ -103,10 +103,19 @@ def validar_candidato(base, candidato, suporte, prot):
         # Ajuste em amostra determinística; validação em TODAS as referências.
         coef,_,rank,_=np.linalg.lstsq(X[::passo],Y[::passo],rcond=None)
         err=np.abs(X@coef-Y)
-        if rank!=3 or np.percentile(err,95)>2.0 or err.max()>6.0:
+        if rank==3 and np.percentile(err,95)<=2.0 and err.max()<=6.0:
+            pred=matriz(tx,ty)@coef
+        elif curvas:
+            # Modelo alternativo só quando o plano falha: validar em pontos
+            # reservados e exigir concordância entre dois ajustes independentes.
+            pred=_referencia_curva(xx,yy,Y,tx,ty,escala)
+            if pred is None:
+                recusadas+=1
+                continue
+            curvas_usadas+=1
+        else:
             recusadas+=1
             continue
-        pred=matriz(tx,ty)@coef
         antes=np.abs(b[y0:y1,x0:x1][comp].astype(float)-pred)
         depois=np.abs(c[y0:y1,x0:x1][comp].astype(float)-pred)
         # Rejeitar se qualquer canal piora acima da tolerância de quantização.
@@ -144,5 +153,41 @@ def validar_candidato(base, candidato, suporte, prot):
     efetivos=np.any(candidato!=base,axis=2)
     out=np.where(mask[...,None],candidato,base)
     return out,dict(componentes_validadas=aceitas,componentes_recusadas=recusadas,
-                    pixels_recusados=int((efetivos&~mask).sum()),pixels_recusados_escala=recusados_escala,referencia="plano local independente")
+                    pixels_recusados=int((efetivos&~mask).sum()),pixels_recusados_escala=recusados_escala,componentes_curvas=curvas_usadas,referencia="plano ou curva local independente" if curvas else "plano local independente")
 
+
+
+def _referencia_curva(xx,yy,Y,tx,ty,escala):
+    """Validação conservadora de iluminação curva. Não altera o candidato;
+    somente estima uma referência suave quando há dados suficientes.
+    """
+    if len(xx)<96:
+        return None
+    cx,cy=float(xx.mean()),float(yy.mean())
+    def design(x,y):
+        u=(x-cx)/escala; v=(y-cy)/escala
+        return np.column_stack((np.ones(len(x)),u,v,u*u,u*v,v*v))
+    X=design(xx,yy)
+    T=design(tx,ty)
+    # Duas partições espaciais intercaladas; ambas precisam explicar
+    # os dados que não viram no ajuste, inclusive regiões de borda.
+    part=(xx+yy)%2==0
+    preds=[]
+    for p in (part,~part):
+        if p.sum()<48 or (~p).sum()<48:
+            return None
+        A,B=X[p],Y[p]
+        passo=max(1,(len(A)+2047)//2048)
+        coef,_,rank,s=np.linalg.lstsq(A[::passo],B[::passo],rcond=None)
+        if rank!=6 or s[-1]<=0 or s[0]/s[-1]>250:
+            return None
+        erro=np.abs(X[~p]@coef-Y[~p])
+        if np.percentile(erro,95)>1.5 or erro.max()>4:
+            return None
+        preds.append(T@coef)
+    if np.max(np.abs(preds[0]-preds[1]))>1.0:
+        return None
+    pred=(preds[0]+preds[1])/2
+    if not np.isfinite(pred).all() or pred.min()<0 or pred.max()>255:
+        return None
+    return pred
