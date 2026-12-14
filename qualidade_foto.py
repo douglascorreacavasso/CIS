@@ -17,7 +17,7 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
         raise ValueError("imagem inválida")
     if isinstance(fator, (bool, np.bool_)) or not isinstance(fator, (int, np.integer)) or fator not in (1, 2, 4):
         raise ValueError("fator deve ser 1, 2 ou 4")
-    if modo not in ("classico", "contornos", "ampliar"):
+    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos"):
         raise ValueError("modo de qualidade inválido")
     fator = int(fator)
     h, w = img.shape[:2]
@@ -43,7 +43,8 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
     isolado[[0,-1],:] = False; isolado[:,[0,-1]] = False
     base = img.copy()
     detectados = int(isolado.sum())
-    if modo != "ampliar":
+    corrigir_isolados = modo in ("classico", "contornos")
+    if corrigir_isolados:
         base[isolado] = med[isolado]
     else:
         # Brilhos pontuais e outros detalhes legítimos podem parecer ruído.
@@ -62,7 +63,7 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
         # O vizinho mais próximo, em escala inteira, repete cada amostra
         # fator vezes. Limitar por faixas evita dois buffers RGB ampliados.
         _limitar_halos(out, mn, mx, fator)
-        if modo == "contornos":
+        if modo in ("contornos", "ampliar_contornos"):
             pixels_limitados = _limitar_contornos(out, base, fator)
         if prot.any():
             # Proteção refere-se às correções em resolução original; na saída
@@ -76,10 +77,10 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
                 np.copyto(out[sl],ref[sl],where=bloco[...,None])
     return out, dict(fator=fator, largura=w*fator, altura=h*fator,
                      pixels_isolados_corrigidos=int(isolado.sum()),
-                     metodo="Lanczos com contenção de halos" if fator>1 else ("sem alteração" if modo=="ampliar" else "correção de impulsos isolados"),
+                     metodo="Lanczos com contenção de halos" if fator>1 else ("correção de impulsos isolados" if corrigir_isolados else "sem alteração"),
                      modo=modo, pixels_limitados_contornos=pixels_limitados,
                      pixels_isolados_detectados=detectados,
-                     correcao_isolados_ativa=modo!="ampliar",
+                     correcao_isolados_ativa=corrigir_isolados,
                      detalhe_optico_recuperado=False)
 
 
