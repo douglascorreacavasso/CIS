@@ -59,3 +59,58 @@ def salvar(original,reconstruido,saida,mapa_saida=None):
         dados["mapa"]={"arquivo":Path(mapa_saida).name,"legenda":{"preto":"0 a 20","amarelo":"21 a 80","vermelho":"81 a 255"}}
     Path(saida).write_text(json.dumps(dados,ensure_ascii=False,indent=2),encoding="utf-8")
     return dados
+
+
+def geometria(original, reconstruido):
+    """Compara caixas correspondentes, medidas no mesmo viewport (px).
+    Não tenta casar componentes por aparência ou adivinhar a causa."""
+    import math
+    def caixa(v):
+        if not isinstance(v,dict):
+            return None
+        try:
+            q=[float(v[k]) for k in ("x","y","width","height")]
+        except (KeyError,TypeError,ValueError):
+            return None
+        if not all(math.isfinite(n) for n in q) or min(q[2:])<=0:
+            return None
+        return q
+    a,b=caixa(original),caixa(reconstruido)
+    if a is None or b is None:
+        return {"estado":"sem_medicao_valida"}
+    dx,dy,dw,dh=[v-u for u,v in zip(a,b)]
+    inter=max(0,min(a[0]+a[2],b[0]+b[2])-max(a[0],b[0]))*max(0,min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1]))
+    iou=inter/(a[2]*a[3]+b[2]*b[3]-inter)
+    return {"estado":"medido","original_px":a,"reconstruido_px":b,
+            "deslocamento_xy_px":[round(dx,3),round(dy,3)],
+            "variacao_wh_px":[round(dw,3),round(dh,3)],
+            "iou":round(iou,5)}
+
+
+def avaliar_candidato(original, anterior, candidato):
+    """Compara duas versões sobre a mesma referência, sem modificar arquivos.
+    Critério conservador: ganho global de MAE e nenhum aumento relevante de
+    MAE (>1) ou da taxa de pixels divergentes (>1 ponto percentual) por região.
+    A decisão é exclusivamente visual; não autoriza substituir a versão."""
+    x,a=_ler(original,anterior)
+    _,b=_ler(original,candidato)
+    antes,_=_medir(x,a)
+    depois,_=_medir(x,b)
+    chave=lambda r:tuple(r["caixa_px"])
+    aa={chave(r):r for r in antes["regioes"]}
+    regress=[]
+    for r in depois["regioes"]:
+        p=aa[chave(r)]
+        d=round(r["mae_rgb_0_255"]-p["mae_rgb_0_255"],4)
+        t=round(r["pixels_desvio_maior_que_20_pct"]-p["pixels_desvio_maior_que_20_pct"],4)
+        if d>1 or t>1:
+            regress.append({"caixa_px":r["caixa_px"],"delta_mae":d,"delta_pct":t})
+    ganho=round(antes["mae_rgb_0_255"]-depois["mae_rgb_0_255"],4)
+    taxa=round(depois["pixels_desvio_maior_que_20_pct"]-antes["pixels_desvio_maior_que_20_pct"],4)
+    return {"ganho_mae":ganho,"delta_pixels_divergentes_pct":taxa,
+            "regioes_regredidas":regress,"mae_anterior":antes["mae_rgb_0_255"],
+            "mae_candidato":depois["mae_rgb_0_255"],
+            "candidato_visual":ganho>0 and taxa<=0 and not regress,
+            "criterio":"ganho_global_sem_regressao_regional_relevante",
+            "limites":{"delta_mae_regional":1,"delta_pct_regional":1},
+            "homologado":False}

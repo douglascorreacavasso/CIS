@@ -1,5 +1,6 @@
 """Capturas reais da interface CIS com Chromium, sem simular respostas HTTP."""
 import base64
+import json
 import os
 import sys
 from pathlib import Path
@@ -7,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 # Execução direta (python testes/evidencias_fluxos.py) precisa da raiz.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from comparar_capturas import salvar
+from comparar_capturas import salvar, geometria, avaliar_candidato
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -104,6 +105,9 @@ def main():
             assert "linear-gradient" in medido["estilo_site"]["imagem_fundo"]
             original = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
             original.goto(FluxosSite.base + "/saidas/" + j["id"] + "/site_original/index.html")
+            original.locator("body > button").wait_for(state="visible")
+            original.evaluate("document.fonts.ready")
+            caixa_original = original.locator("body > button").bounding_box()
             original.screenshot(path=str(out / "05-estilos-original.png"))
             original.close()
             reconstruido = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
@@ -118,6 +122,13 @@ def main():
             reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
             salvar(out / "05-estilos-original.png", out / "06-estilos-reconstruido.png",
                    out / "comparacao-estilos.json", mapa_saida=out / "09-mapa-divergencias.png")
+            diag = geometria(caixa_original, btn.bounding_box())
+            assert diag["estado"] == "medido", diag
+            (out / "geometria-botao.json").write_text(json.dumps(diag,indent=2),encoding="utf-8")
+            # Controle negativo: a mesma reconstrução não é melhoria.
+            controle = avaliar_candidato(out / "05-estilos-original.png",
+                out / "06-estilos-reconstruido.png", out / "06-estilos-reconstruido.png")
+            assert not controle["candidato_visual"] and controle["ganho_mae"] == 0
             btn.click()
             popup = reconstruido.locator("#cis-menu-popup")
             popup.wait_for(state="visible")

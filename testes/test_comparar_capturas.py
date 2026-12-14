@@ -37,3 +37,33 @@ class CompararCapturas(unittest.TestCase):
                 self.assertEqual((255,50,40),mapa.getpixel((16,12)))
                 self.assertEqual((255,210,0),mapa.getpixel((0,0)))
                 self.assertEqual((0,0,0),mapa.getpixel((1,1)))
+
+
+    def test_geometria_posicao_tamanho_e_iou(self):
+        from comparar_capturas import geometria
+        a=dict(x=10,y=20,width=100,height=50)
+        self.assertEqual(1,geometria(a,a)["iou"])
+        b=dict(x=30,y=20,width=80,height=50)
+        r=geometria(a,b)
+        self.assertEqual([20,0],r["deslocamento_xy_px"])
+        self.assertEqual([-20,0],r["variacao_wh_px"])
+        self.assertEqual(.8,r["iou"])
+        self.assertEqual("sem_medicao_valida",geometria(a,None)["estado"])
+
+    def test_candidato_nao_esconde_regressao_local(self):
+        from comparar_capturas import avaliar_candidato
+        with tempfile.TemporaryDirectory() as tmp:
+            a=Path(tmp)/"a.png";b=Path(tmp)/"b.png";c=Path(tmp)/"c.png"
+            ref=Image.new("RGB",(80,80));ref.save(a)
+            anterior=Image.new("RGB",(80,80),(30,30,30))
+            anterior.paste((0,0,0),(0,0,10,10));anterior.save(b)
+            candidato=ref.copy()
+            candidato.paste((90,90,90),(0,0,10,10));candidato.save(c)
+            r=avaliar_candidato(a,b,c)
+            self.assertGreater(r["ganho_mae"],0)
+            self.assertFalse(r["candidato_visual"])
+            self.assertEqual([0,0,10,10],r["regioes_regredidas"][0]["caixa_px"])
+            ref.save(c)
+            r=avaliar_candidato(a,b,c)
+            self.assertTrue(r["candidato_visual"])
+            self.assertFalse(r["homologado"])
