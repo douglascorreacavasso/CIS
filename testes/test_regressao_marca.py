@@ -831,6 +831,41 @@ class TestQuartaReceita(unittest.TestCase):
         np.testing.assert_array_equal(novo,antigo)
         with self.assertRaises(ValueError):ar.refinar(primeira,original,primeira,modo="invalido")
 
+    def test_auditoria_multiescala_recusa_artefato_oculto_pela_media(self):
+        import acabamento_residual as ar
+        m=np.zeros((64,80),bool);m[24:32,30:38]=True
+        for f in (2,4):
+            with self.subTest(fator=f):
+                mask=np.repeat(np.repeat(m,f,axis=0),f,axis=1)
+                base=np.full((64*f,80*f,3),100,np.uint8)
+                base[mask]=110
+                candidato=base.copy();candidato[mask]=100
+                prot=np.zeros(mask.shape,bool)
+                bom,info=ar.validar_candidato(base,candidato,m,prot)
+                self.assertTrue(np.all(bom[mask]==100))
+                # A média de cada bloco continua sendo 100, mas as amostras
+                # individuais oscilam artificialmente entre 90 e 110.
+                ruim=candidato.copy()
+                for yy in range(0,f):
+                    for xx in range(0,f):
+                        v=ruim[yy::f,xx::f];v[m]=90 if xx%2==0 else 110
+                np.testing.assert_array_equal(cv2.resize(ruim,(80,64),interpolation=cv2.INTER_AREA),cv2.resize(candidato,(80,64),interpolation=cv2.INTER_AREA))
+                out,info=ar.validar_candidato(base,ruim,m,prot)
+                np.testing.assert_array_equal(out,base)
+                self.assertGreater(info["pixels_recusados_escala"],0)
+
+    def test_auditoria_multiescala_protege_amostra_unica(self):
+        import acabamento_residual as ar
+        f=4;m=np.zeros((64,80),bool);m[24:32,30:38]=True
+        mask=np.repeat(np.repeat(m,f,axis=0),f,axis=1)
+        base=np.full((64*f,80*f,3),100,np.uint8);base[mask]=110
+        candidato=base.copy();candidato[mask]=100
+        prot=np.zeros(mask.shape,bool);prot[27*f+1,33*f+2]=True
+        out,info=ar.validar_candidato(base,candidato,m,prot)
+        np.testing.assert_array_equal(out[27*f:28*f,33*f:34*f],base[27*f:28*f,33*f:34*f])
+        np.testing.assert_array_equal(out[~mask],base[~mask])
+        self.assertTrue(np.all(out[25*f:26*f,31*f:32*f]==100))
+
     def test_quarta_etapa_historico_e_previa(self):
         idx,a,ref,base,m=self.preparar()
         with self.assertRaisesRegex(ValueError,"terceira receita"):
