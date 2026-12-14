@@ -27,9 +27,14 @@ def refinar(base, original, primeira, proteger=None, modo="legado"):
     if proteger is None:
         prot=np.zeros((H,W),bool)
     else:
-        if proteger.shape!=(H,W): raise ValueError("proteção incompatível")
+        if not isinstance(proteger,np.ndarray) or proteger.shape!=(H,W):
+            raise ValueError("proteção incompatível")
+        if proteger.dtype.kind not in "buif" or not np.isfinite(proteger).all() or (proteger<0).any():
+            raise ValueError("máscara de proteção inválida")
         prot=proteger>0
-    pn=cv2.resize(prot.astype(np.uint8),(w,h),interpolation=cv2.INTER_AREA)>0
+    # Não perder uma amostra protegida ao reduzir a máscara (uint8 0/1
+    # seria arredondado para zero quando a cobertura é menor que metade).
+    pn=cv2.resize(prot.astype(np.float32 if modo!="legado" else np.uint8),(w,h),interpolation=cv2.INTER_AREA)>0
     viz=cv2.dilate(suporte.astype(np.uint8),np.ones((3,3),np.uint8))>0
     livre=(~viz & ~pn).astype(np.float32)
     I=atual.astype(np.float32)
@@ -53,11 +58,27 @@ def refinar(base, original, primeira, proteger=None, modo="legado"):
     else:
         permitido=ok
     permitido &= ~prot
-    out=np.where(permitido[...,None],np.rint(np.clip(base.astype(np.float32)-corr,0,255)).astype(np.uint8),base)
+    out=_aplicar_em_faixas(base,corr,permitido)
     diagnostico = {}
     if modo in ("validado", "curvo"):
         out, diagnostico = validar_candidato(base, out, suporte, prot, curvas=(modo=="curvo"))
     return out,dict(pixels_alterados=int(np.any(out!=base,axis=2).sum()),pixels_elegiveis=int(ok.sum()),metodo="resíduo local guiado por alteração anterior",modo=modo,recuperacao_exata=False,**diagnostico)
+
+
+def _aplicar_em_faixas(base,corr,permitido,linhas=64):
+    """Mesmo cálculo por pixel, sem temporários float32 da foto inteira."""
+    out=base.copy()
+    for y in range(0,base.shape[0],linhas):
+        sl=slice(y,y+linhas)
+        m=permitido[sl]
+        if not m.any():
+            continue
+        v=base[sl][m].astype(np.float32)
+        v-=corr[sl][m]
+        np.clip(v,0,255,out=v)
+        np.rint(v,out=v)
+        out[sl][m]=v.astype(np.uint8)
+    return out
 
 
 def validar_candidato(base, candidato, suporte, prot, curvas=False):
@@ -141,6 +162,7 @@ def validar_candidato(base, candidato, suporte, prot, curvas=False):
     # A média na resolução nativa pode ocultar um novo artefato na saída
     # ampliada. Valide também a coerência da alteração dentro de cada
     # pixel nativo, sem alterar a textura de alta frequência.
+    efetivos=np.any(candidato!=base,axis=2)
     recusados_escala=0
     if (H,W)!=(h,w):
         antes_escala=mask.copy()
@@ -162,9 +184,8 @@ def validar_candidato(base, candidato, suporte, prot, curvas=False):
                 protegido=prot[sl].reshape(y1-y,f,w,f).any(axis=(1,3))
                 seguro=coerente & ~protegido
                 mask[sl] &= np.repeat(np.repeat(seguro,f,axis=0),f,axis=1)
-        recusados_escala=int((antes_escala & ~mask & np.any(candidato!=base,axis=2)).sum())
+        recusados_escala=int((antes_escala & ~mask & efetivos).sum())
     mask &= ~prot
-    efetivos=np.any(candidato!=base,axis=2)
     aplicados=mask & efetivos
     out=np.where(aplicados[...,None],candidato,base)
     # Contar componentes pela alteração efetivamente mantida, após TODOS
