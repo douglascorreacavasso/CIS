@@ -12,6 +12,7 @@ from comparar_capturas import salvar, geometria, avaliar_candidato
 from calibrar_geometria import ensaiar
 from calibrar_cores import ensaiar as ensaiar_cores, medir as medir_cores
 from calibrar_conjunto import ensaiar as ensaiar_conjunto
+from correspondencia_ui import coletar, parear
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -112,6 +113,7 @@ def main():
             original.evaluate("document.fonts.ready")
             caixa_original = original.locator("body > button").bounding_box()
             cores_original = medir_cores(original.locator("body > button"))
+            controles_originais=coletar(original)
             tipografia_original = original.locator("body > button").evaluate("(e)=>{const s=getComputedStyle(e);return {fonte:s.fontFamily,tam:s.fontSize,peso:s.fontWeight,espaco:s.letterSpacing,linha:s.lineHeight}}")
             original.screenshot(path=str(out / "05-estilos-original.png"))
             original.close()
@@ -174,8 +176,11 @@ def main():
             rel_cores=ensaiar_cores(audit,seletor,cores_original,out / "05-estilos-original.png",out / "cores-real")
             (out / "cores-real.json").write_text(json.dumps(rel_cores,indent=2),encoding="utf-8")
             assert not rel_cores["aplicado"]
-            rel_conjunto=ensaiar_conjunto(audit,[{"seletor":seletor,"caixa_original":caixa_original,
-                "css_original":cores_original}],out / "05-estilos-original.png",out / "conjunto-real")
+            pares=parear(controles_originais,coletar(audit,reconstruido=True))
+            (out / "correspondencias-dom.json").write_text(json.dumps(pares,ensure_ascii=False,indent=2),encoding="utf-8")
+            assert any(c["id"]==medido["id"] for c in pares["controles"]),pares
+            rel_conjunto=ensaiar_conjunto(audit,pares["controles"],
+                out / "05-estilos-original.png",out / "conjunto-real")
             (out / "conjunto-real.json").write_text(json.dumps(rel_conjunto,indent=2),encoding="utf-8")
             assert not rel_conjunto["aplicado"]
             # Controle positivo: reproduz um deslocamento conhecido de 12 px

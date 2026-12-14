@@ -47,6 +47,7 @@ jobs:
       - run: python -m unittest discover -s testes -p test_calibrar_geometria.py -v
       - run: python -m unittest discover -s testes -p test_calibrar_cores.py -v
       - run: python -m unittest discover -s testes -p test_calibrar_conjunto.py -v
+      - run: python -m unittest discover -s testes -p test_correspondencia_ui.py -v
       - run: python -m unittest discover -s testes -p test_layout_responsivo.py -v
       - run: python -m unittest discover -s testes -p test_fluxos_site.py -v
       - run: python testes/evidencias_fluxos.py
