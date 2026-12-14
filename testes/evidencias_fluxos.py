@@ -91,7 +91,7 @@ def main():
               color:white;background:linear-gradient(120deg,#204a80,#9864bc);
               opacity:.85;border:2px solid #8ea9cc;border-radius:12px;
               box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
-            </style></head><body><button>Salvar alterações</button></body></html>"""
+            </style></head><body><button aria-haspopup="menu" aria-controls="opcoes">Salvar alterações</button><div id="opcoes" hidden><a href="https://example.com/">Ajuda</a><button>Opção local</button></div></body></html>"""
             j = FluxosSite.post("/api/importar_site", {"nome":"estilos_dom_fixture",
                 "arquivos":[{"caminho":"index.html","dados":data_uri(html.encode(),"text/html")}],
                 "opcoes":{"modo":"recriado","animacao":"nenhuma","entrada3d":False,"variantes":False}})
@@ -111,6 +111,16 @@ def main():
             assert "blur(" in css["vidro"], css
             assert css["raio"] != "0px", css
             reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
+            btn.click()
+            popup = reconstruido.locator("#cis-menu-popup")
+            popup.wait_for(state="visible")
+            assert popup.locator("a").get_attribute("href") == "https://example.com/"
+            assert popup.locator("button").is_disabled()
+            assert btn.get_attribute("aria-expanded") == "true"
+            reconstruido.screenshot(path=str(out / "07-menu-aberto.png"))
+            reconstruido.keyboard.press("Escape")
+            assert popup.is_hidden()
+            assert btn.get_attribute("aria-expanded") == "false"
             reconstruido.close()
             browser.close()
     finally:

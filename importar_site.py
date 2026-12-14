@@ -21,6 +21,20 @@ ALT_MAX = 4200
 MEDIR = r"""<script>(function(){ function go(){ try {
   const S = 'a,button,[role=button],[role=link],input,select,textarea,h1,h2,h3,h4,img,video,nav,form,label,p,li';
   const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.width > 6 && r.height > 6; };
+  // Só lê o popup explicitamente associado ao botão; não executa cliques.
+  const menu = e => {
+    const popup = e.getAttribute('aria-haspopup');
+    if (!['true','menu'].includes(popup)) return [];
+    const ids = (e.getAttribute('aria-controls') || '').trim().split(/\s+/);
+    if (ids.length !== 1 || !ids[0]) return [];
+    const alvo = document.getElementById(ids[0]);
+    if (!alvo || alvo === e || alvo.contains(e)) return [];
+    return Array.from(alvo.querySelectorAll('a[href],button,[role=menuitem]')).slice(0,40).map(q => ({
+      texto:(q.getAttribute('aria-label') || q.textContent || '').trim().slice(0,120),
+      href:q.getAttribute('href') || '',
+      desativado:q.matches(':disabled') || q.getAttribute('aria-disabled')==='true'
+    }));
+  };
   const L = []; document.querySelectorAll(S).forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect();
     if (e.closest('a,button') && e.closest('a,button') !== e && !/^(IMG)$/.test(e.tagName)) return;
     const cs = getComputedStyle(e), tag = e.tagName.toLowerCase(), role = e.getAttribute('role') || '';
@@ -31,7 +45,7 @@ MEDIR = r"""<script>(function(){ function go(){ try {
     const texto = control ? (rotulo || (/^(submit|button|reset)$/i.test(tipo) ? e.getAttribute('value') : '') || '') : (e.innerText || e.getAttribute('aria-label') || e.alt || '');
     L.push({tag, role, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, texto: texto.trim().slice(0, 120),
       href: e.getAttribute('href') || '', tipo, nome: e.getAttribute('name') || e.id || '', src: e.getAttribute('src') || '',
-      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius, borda_largura: cs.borderWidth, borda_cor: cs.borderColor, borda_estilo: cs.borderStyle, sombra: cs.boxShadow, z: cs.zIndex, posicao: cs.position, cursor: cs.cursor, transicao: cs.transitionDuration, imagem_fundo: cs.backgroundImage, opacidade: cs.opacity, filtro_fundo: cs.backdropFilter, transformacao: cs.transform, animacao: cs.animationName, expandido: e.getAttribute('aria-expanded'), popup: e.getAttribute('aria-haspopup')}); });
+      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius, borda_largura: cs.borderWidth, borda_cor: cs.borderColor, borda_estilo: cs.borderStyle, sombra: cs.boxShadow, z: cs.zIndex, posicao: cs.position, cursor: cs.cursor, transicao: cs.transitionDuration, imagem_fundo: cs.backgroundImage, opacidade: cs.opacity, filtro_fundo: cs.backdropFilter, transformacao: cs.transform, animacao: cs.animationName, expandido: e.getAttribute('aria-expanded'), popup: e.getAttribute('aria-haspopup'), menu: menu(e), desativado: e.matches(':disabled') || e.getAttribute('aria-disabled')==='true'}); });
   const H = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
   const o = document.createElement('script'); o.type = 'application/json'; o.id = 'cis-medidas';
   o.textContent = JSON.stringify({H, W: innerWidth, titulo: document.title, itens: L}).replace(/</g, '\\u003c'); document.body.appendChild(o);
@@ -170,6 +184,12 @@ def elementos_medidos(med):
             if not it.get("texto") and w * h < 1e-4:
                 continue
             e = dict(base, tipo="botao", texto=it.get("texto") or "", link=it.get("href") or "")
+            from menus_dom import itens
+            menu = itens(it.get("menu"))
+            if menu:
+                e["menu_site"] = menu
+            if it.get("desativado"):
+                e["desativado_site"] = True
         elif tg in ("input", "select", "textarea"):
             e = dict(base, tipo="campo", texto=it.get("texto") or it.get("nome") or "", campo_tipo=it.get("tipo") or tg)
         elif tg in ("h1", "h2", "h3", "h4"):

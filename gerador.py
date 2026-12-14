@@ -2499,6 +2499,14 @@ CIS_JOGO.barra = function(id){ const el = document.getElementById(id); if (!el) 
     _lk = {e_["id"]: "../%s/index.html" % e_["link_pagina"] for e_ in analise["elementos"] if e_.get("link_pagina") and not e_.get("ignorar")}
     if _lk:
         pagina = pagina.replace("<script>", "<script>window.CIS_LINKS = %s;</script>\n<script>" % json.dumps(_lk), 1)
+    # Menus importados só quando há associação declarada. Não inventa destinos.
+    from menus_dom import configuracao as menus_config
+    menus = menus_config(analise["elementos"])
+    desativados = [str(e["id"]) for e in analise["elementos"] if e.get("id") and e.get("do_site")
+                   and e.get("desativado_site") and not e.get("ignorar")]
+    if menus or desativados:
+        from menus_runtime import html_runtime
+        pagina = pagina.replace("</body>", html_runtime(menus, desativados) + "</body>", 1)
     # (12/11, Douglas) o que roda num navegador e não em outro: conserta o que dá, avisa o resto, aponta o que é dinâmico
     try:
         import compat_site as CS
@@ -2860,6 +2868,8 @@ const ACOES = {
       .sort((p, q) => q[0] - p[0]); L.forEach(([ar, e], i) => { if (!e.style.zIndex) e.style.zIndex = String(20 + i); }); })();
   document.querySelectorAll('[data-clicavel]').forEach(el => {
     const agir = (ev) => {
+      if (el.dataset.cisDisabled === '1') return;
+      if (window.cisMenuAbrir && window.cisMenuAbrir(el)) return;
       onda(el, ev);
       if (window.CIS_ACAO && CIS_ACAO[el.id] && window.cisAcao && window.cisAcao(el, CIS_ACAO[el.id], ev)) return;   // (17/11) ampliar foto, abrir post, voltar ao topo
       if (window.CIS_LINKS && CIS_LINKS[el.id]) { setTimeout(() => { location.href = CIS_LINKS[el.id]; }, 180); return; }   // botão ligado a outra página do projeto
