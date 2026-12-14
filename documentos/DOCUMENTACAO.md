@@ -26,6 +26,12 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 30 — preservação de detalhes pontuais e bancada de qualidade (14/12/2026)
+
+Base conferida: `ce8b10cff5935448dfcfa1804a1c01eaa24a9d1f`. Novo modo opcional Somente ampliar na terceira receita: mantém a contenção de halos clássica na ampliação, mas desativa a correção de impulsos isolados, pois brilhos pontuais legítimos podem parecer ruído. Em 1×, este modo preserva a entrada pixel a pixel. O modo Clássico permanece padrão, Contornos continua disponível, e as demais receitas não foram modificadas. O relatório distingue pixels isolados detectados dos corrigidos.
+
+Commits `6ba807b1dad5c36d020c15f9224687477af1b006`, `96bcad210e9a2cc1bcda3dcdb92a1271302407f1`, `9ae74b58eaea9aeaace05384379251f71cf343c7`, `de0f23dc9e058e7e307fcda52192b550f8d4055f`, `1f6539b1971a6c1d7fbc4451213de9ccc2b502b9`. Dois testes novos verificam preservação de detalhes pontuais, proteção, identidade em 1× e fluxo de prévia pela API. A bancada reproduzível usa três imagens sintéticas próprias sem marcas, duas escalas e quatro métodos, produzindo 24 medidas MAE/PSNR e painel PNG. CI https://github.com/douglascorreacavasso/CIS/actions/runs/49289444888; conclusão a confirmar. O modo Somente ampliar também preserva ruído real e pode ser inadequado para imagens com impulsos indesejados. Não houve reprocessamento das 13 fotografias nem comprovação de melhoria de remoção de resíduos.
+
 ### Rodada 29 — contenção de ondulações na ampliação (14/12/2026)
 
 Base conferida: `af0e21f40013aac4fec1e63b977252144293fcdf`. Novo modo experimental Contornos seguros na terceira receita: após a ampliação Lanczos e contenção clássica, limita cada amostra ao intervalo das quatro amostras adjacentes na resolução de entrada. Preserva as regiões protegidas segundo a política anterior. O modo Clássico permanece como padrão e a quarta receita não foi modificada. O novo modo pode reduzir contraste fino legítimo, razão pela qual a prévia exige aprovação.
