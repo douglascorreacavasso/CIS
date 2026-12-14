@@ -795,6 +795,9 @@ class TestTerceiraReceita(unittest.TestCase):
         import qualidade_foto as qf
         im=np.full((48,80,3),60,np.uint8)
         im[:,40:]=190
+        # A contenção clássica já resolve o degrau simples. A transição
+        # com um nível intermediário expõe a ondulação restante.
+        im[:,39]=90
         for f in (2,4):
             for origem in (im,im.transpose(1,0,2).copy()):
                 h,w=origem.shape[:2]
