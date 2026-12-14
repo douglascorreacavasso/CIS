@@ -937,6 +937,39 @@ class TestQuartaReceita(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ar.validar_candidato(b,candidato,suporte,prot)
 
+    def test_aplicacao_em_faixas_equivale_calculo_integral(self):
+        import acabamento_residual as ar
+        rng=np.random.default_rng(2701)
+        for h,w in ((1,3),(65,81),(129,156),(256,320)):
+            b=rng.integers(0,256,(h,w,3),dtype=np.uint8)
+            corr=rng.uniform(-18,18,b.shape).astype(np.float32)
+            m=rng.random((h,w))>.8
+            esperado=np.where(m[...,None],np.rint(np.clip(b.astype(np.float32)-corr,0,255)).astype(np.uint8),b)
+            antes=b.copy()
+            for linhas in (1,17,64):
+                np.testing.assert_array_equal(ar._aplicar_em_faixas(b,corr,m,linhas),esperado)
+            np.testing.assert_array_equal(b,antes)
+
+    def test_refinar_recusa_protecao_malformada(self):
+        import acabamento_residual as ar
+        im=np.full((20,32,3),100,np.uint8)
+        for p in ([],np.zeros((20,32,1)),np.full((20,32),np.nan),np.full((20,32),-1),np.full((20,32),"x")):
+            with self.subTest(tipo=type(p).__name__):
+                with self.assertRaises(ValueError):
+                    ar.refinar(im,im,im,proteger=p,modo="validado")
+
+    def test_reducao_preserva_amostra_protegida_na_geracao(self):
+        import acabamento_residual as ar
+        ref=np.full((40,60,3),100,np.uint8)
+        primeira=ref.copy();primeira[10:30,25]=110
+        original=ref.copy();original[10:30,25]=150
+        base=cv2.resize(primeira,(240,160),interpolation=cv2.INTER_NEAREST)
+        prot=np.zeros(base.shape[:2],np.uint8);prot[15*4+1,25*4+2]=255
+        _,sem=ar.refinar(base,original,primeira,modo="validado")
+        out,com=ar.refinar(base,original,primeira,proteger=prot,modo="validado")
+        self.assertGreater(sem["pixels_elegiveis"],com["pixels_elegiveis"])
+        np.testing.assert_array_equal(out[15*4:16*4,25*4:26*4],base[15*4:16*4,25*4:26*4])
+
     def test_quarta_etapa_historico_e_previa(self):
         idx,a,ref,base,m=self.preparar()
         with self.assertRaisesRegex(ValueError,"terceira receita"):
