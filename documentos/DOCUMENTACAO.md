@@ -30,7 +30,7 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 Base conferida: `222e1a4d976536861b6a251359c96d2376a224b2`. O auditor da quarta receita agora valida dimensões, tipos, proporção da escala e máscaras finitas não negativas. Normaliza máscaras de intensidade para booleanas antes das operações. A contagem de componentes aprovadas considera apenas alterações que efetivamente sobreviveram à proteção e ao filtro multiescala; a quantidade de referências aceitas é informada separadamente. Os métodos Legado, Validado e Curvo permanecem disponíveis. A geração dos candidatos não foi modificada.
 
-Commits `765c203762e0783a8fee6fbe9128662825847965`, `61402fa88956de9b20479a1caf008e4814111c07`. Dois novos testes cobrem contagem após filtros, máscaras de intensidade, entradas inválidas e proteção. CI https://github.com/douglascorreacavasso/CIS/actions/runs/49212427713; conclusão a confirmar. Não foram reprocessadas as fotografias Titanic; trata-se de robustez e qualidade do diagnóstico, sem comprovação de ganho visual.
+Commits `765c203762e0783a8fee6fbe9128662825847965`, `61402fa88956de9b20479a1caf008e4814111c07`. Dois novos testes cobrem contagem após filtros, máscaras de intensidade, entradas inválidas e proteção. CI https://github.com/douglascorreacavasso/CIS/actions/runs/49212427713; **93 testes aprovados, zero reprovados**, job 151394994670. Não foram reprocessadas as fotografias Titanic; trata-se de robustez e qualidade do diagnóstico, sem comprovação de ganho visual.
 
 ### Rodada 25 — validação experimental de superfícies curvas (14/12/2026)
 
