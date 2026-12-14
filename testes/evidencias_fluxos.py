@@ -125,7 +125,13 @@ def main():
             assert "arial" in tipografia["fonte"].lower(), tipografia
             assert abs(float(tipografia["tam"].removesuffix("px"))-18*tipografia["largura"]/1440)<.5, tipografia
             layout_controle = btn.evaluate("(e)=>{const s=getComputedStyle(e);return {padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft].map(parseFloat),alinhamento:s.justifyContent,quebra:getComputedStyle(e.querySelector('.rotulo')).whiteSpace,largura:e.closest('.palco').clientWidth}}")
-            assert layout_controle["alinhamento"] == "flex-start", layout_controle
+            # Chromium pode serializar flex-start como flow-start. Confere
+            # também a posição física, não só o nome da propriedade CSS.
+            assert layout_controle["alinhamento"] in ("flex-start","flow-start","start"), layout_controle
+            margem = btn.evaluate("""(e)=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),
+                t=e.querySelector('.rotulo').getBoundingClientRect();
+                return t.left-r.left-parseFloat(s.borderLeftWidth)-parseFloat(s.paddingLeft)}""")
+            assert abs(margem)<1.5, margem
             assert layout_controle["quebra"] == "normal", layout_controle
             assert all(abs(a-b*layout_controle["largura"]/1440)<.3 for a,b in zip(layout_controle["padding"],[4,20,8,12])), layout_controle
             reconstruido.evaluate("window.dispatchEvent(new Event('resize'))")
@@ -142,6 +148,22 @@ def main():
             controle = avaliar_candidato(out / "05-estilos-original.png",
                 out / "06-estilos-reconstruido.png", out / "06-estilos-reconstruido.png")
             assert not controle["candidato_visual"] and controle["ganho_mae"] == 0
+            # Compara também a referência sem o encaixe padrão na altura.
+            # Não substitui o layout do usuário nem pressupõe ganho visual.
+            audit = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
+            sep = "&" if "?" in j["url"] else "?"
+            audit.goto(FluxosSite.base+j["url"]+sep+"cis_auditoria=1",wait_until="domcontentloaded")
+            audit.locator("body.cis-auditoria .palco").wait_for(state="visible")
+            area = audit.locator(".palco").bounding_box()
+            assert abs(area["width"]-1440)<1 and abs(area["x"])<1 and abs(area["y"])<1, area
+            audit.evaluate("document.fonts.ready")
+            audit.screenshot(path=str(out / "10-reconstrucao-alinhada.png"))
+            salva = salvar(out / "05-estilos-original.png",out / "10-reconstrucao-alinhada.png",
+                out / "comparacao-alinhada.json",mapa_saida=out / "11-mapa-alinhado.png")
+            assert salva["largura"] == 1440 and salva["altura"] == 600
+            diag_alinhado=geometria(caixa_original,audit.locator('[id="'+medido["id"]+'"] button').bounding_box())
+            (out / "geometria-alinhada.json").write_text(json.dumps(diag_alinhado,indent=2),encoding="utf-8")
+            audit.close()
             btn.click()
             popup = reconstruido.locator("#cis-menu-popup")
             popup.wait_for(state="visible")

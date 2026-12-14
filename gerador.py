@@ -2668,6 +2668,10 @@ body{display:grid;place-items:center;min-height:100vh;overflow-x:hidden}
   background:url(assets/fundo.jpg) center/cover no-repeat;filter:blur(34px) brightness(.62) saturate(1.15)}
 .tela-preencher.corta-pouco{height:100vh;min-height:0;overflow:hidden}
 .tela-preencher.corta-pouco .palco{width:max(100vw, calc(100vh * var(--ar)));flex:none}
+/* Auditoria opt-in: largura da referência, origem (0,0), sem encaixar na altura. */
+body.cis-auditoria{display:block;min-height:100vh;height:auto;overflow-x:hidden}
+body.cis-auditoria .palco{width:100vw;max-width:none;margin:0;flex:none}
+body.cis-auditoria #btn-ajuda,body.cis-auditoria #ajuda,body.cis-auditoria #aviso{display:none!important}
 #fundo3d{position:absolute;inset:0;width:100%%;height:100%%;z-index:1;pointer-events:none;mix-blend-mode:screen}
 .frente-ocl{position:absolute;pointer-events:none}.frente-ocl img{width:100%%;height:100%%;display:block}
 .camada-svg{position:absolute;inset:0;width:100%%;height:100%%;z-index:2;pointer-events:none;overflow:visible}
@@ -2835,11 +2839,13 @@ const ACOES = {
 
 (function(){
   // ?parado=1 congela as animações (usado para comparar com a imagem original)
-  if (/[?&]parado=1/.test(location.search)) { document.body.className = 'anim-nenhuma'; }
+  const auditoria = new URLSearchParams(location.search).get('cis_auditoria') === '1';
+  if (/[?&]parado=1/.test(location.search) || auditoria) { document.body.className = 'anim-nenhuma'; }
+  if (auditoria) document.body.classList.add('cis-auditoria');
   const CORES = %s;
   const reduzirMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MOTOR = /[?&]parado=1/.test(location.search) || reduzirMovimento ? 'nenhuma' : %s;
-  const ENTRADA3D = /[?&]parado=1/.test(location.search) || reduzirMovimento ? false : %s;
+  const MOTOR = /[?&]parado=1/.test(location.search) || auditoria || reduzirMovimento ? 'nenhuma' : %s;
+  const ENTRADA3D = /[?&]parado=1/.test(location.search) || auditoria || reduzirMovimento ? false : %s;
   const palco = document.querySelector('.palco');
   // camadas viram z-index (2 × nível); o pedaço de nuvem que fica NA FRENTE do planeta sobe junto (2 × nível + 1)
   const zCamadas = () => { if (palco.dataset.zcam) return; palco.dataset.zcam = '1';
@@ -2901,7 +2907,7 @@ const ACOES = {
   document.querySelectorAll('.campo-sobre').forEach(i => i.addEventListener('input', () => i.classList.toggle('cheio', !!i.value)));
   // esfera principal acompanha o mouse (inclinação 3D)
   const principais = document.querySelectorAll('.esfera.principal .mov');
-  if (principais.length && !reduzirMovimento) palco.addEventListener('pointermove', ev => {
+  if (principais.length && !reduzirMovimento && !auditoria) palco.addEventListener('pointermove', ev => {
     const r = palco.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
     principais.forEach(m => m.style.transform = `perspective(700px) rotateY(${x*22}deg) rotateX(${-y*22}deg)`);
   });
