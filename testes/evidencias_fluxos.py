@@ -1,8 +1,13 @@
 """Capturas reais da interface CIS com Chromium, sem simular respostas HTTP."""
 import base64
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+# Execução direta (python testes/evidencias_fluxos.py) precisa da raiz.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from comparar_capturas import salvar
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -111,9 +116,8 @@ def main():
             assert "blur(" in css["vidro"], css
             assert css["raio"] != "0px", css
             reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
-            from comparar_capturas import salvar
             salvar(out / "05-estilos-original.png", out / "06-estilos-reconstruido.png",
-                   out / "comparacao-estilos.json")
+                   out / "comparacao-estilos.json", mapa_saida=out / "09-mapa-divergencias.png")
             btn.click()
             popup = reconstruido.locator("#cis-menu-popup")
             popup.wait_for(state="visible")
