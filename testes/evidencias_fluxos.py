@@ -122,7 +122,7 @@ def main():
             assert popup.get_by_role("link",name="Catálogo").get_attribute("href") == "https://example.com/produtos"
             reconstruido.screenshot(path=str(out / "08-submenu.png"))
             reconstruido.keyboard.press("ArrowLeft")
-            assert popup.get_by_role("button",name="Produtos, submenu").is_focused()
+            assert popup.get_by_role("button",name="Produtos, submenu").evaluate("(e) => e === document.activeElement")
             reconstruido.keyboard.press("Escape")
             assert popup.is_hidden()
             assert btn.get_attribute("aria-expanded") == "false"
