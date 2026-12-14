@@ -17,7 +17,7 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
         raise ValueError("imagem inválida")
     if isinstance(fator, (bool, np.bool_)) or not isinstance(fator, (int, np.integer)) or fator not in (1, 2, 4):
         raise ValueError("fator deve ser 1, 2 ou 4")
-    if modo not in ("classico", "contornos"):
+    if modo not in ("classico", "contornos", "ampliar"):
         raise ValueError("modo de qualidade inválido")
     fator = int(fator)
     h, w = img.shape[:2]
@@ -42,7 +42,13 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
     isolado = (delta >= 28) & (amplitude <= 8) & ~prot
     isolado[[0,-1],:] = False; isolado[:,[0,-1]] = False
     base = img.copy()
-    base[isolado] = med[isolado]
+    detectados = int(isolado.sum())
+    if modo != "ampliar":
+        base[isolado] = med[isolado]
+    else:
+        # Brilhos pontuais e outros detalhes legítimos podem parecer ruído.
+        # Neste modo não se altera nenhum pixel na resolução de entrada.
+        isolado[:] = False
     pixels_limitados = 0
     # Lanczos com contenção de overshoot nas vizinhanças: evita novos halos.
     if fator == 1:
@@ -70,8 +76,10 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
                 np.copyto(out[sl],ref[sl],where=bloco[...,None])
     return out, dict(fator=fator, largura=w*fator, altura=h*fator,
                      pixels_isolados_corrigidos=int(isolado.sum()),
-                     metodo="Lanczos com contenção de halos" if fator>1 else "correção de impulsos isolados",
+                     metodo="Lanczos com contenção de halos" if fator>1 else ("sem alteração" if modo=="ampliar" else "correção de impulsos isolados"),
                      modo=modo, pixels_limitados_contornos=pixels_limitados,
+                     pixels_isolados_detectados=detectados,
+                     correcao_isolados_ativa=modo!="ampliar",
                      detalhe_optico_recuperado=False)
 
 
