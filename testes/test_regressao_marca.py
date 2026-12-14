@@ -759,6 +759,38 @@ class TestTerceiraReceita(unittest.TestCase):
         self.assertEqual(info["pixels_isolados_corrigidos"],1)
         self.assertEqual(im[12,12,0],245)
 
+    def test_qualidade_faixas_equivalem_limites_integrais(self):
+        import qualidade_foto as qf
+        rng=np.random.default_rng(2801)
+        for h,w in ((1,3),(33,39),(65,81)):
+            b=rng.integers(0,256,(h,w,3),dtype=np.uint8)
+            mn=cv2.erode(b,np.ones((3,3),np.uint8))
+            mx=cv2.dilate(b,np.ones((3,3),np.uint8))
+            for f in (2,4):
+                out=cv2.resize(b,(w*f,h*f),interpolation=cv2.INTER_LANCZOS4)
+                esperado=np.minimum(np.maximum(out,cv2.resize(mn,(w*f,h*f),interpolation=cv2.INTER_NEAREST)),cv2.resize(mx,(w*f,h*f),interpolation=cv2.INTER_NEAREST))
+                for linhas in (1,17,32):
+                    c=out.copy()
+                    qf._limitar_halos(c,mn,mx,f,linhas)
+                    np.testing.assert_array_equal(c,esperado)
+
+    def test_qualidade_protecao_ampliada_e_parametros_invalidos(self):
+        import qualidade_foto as qf
+        b=np.full((67,80,3),100,np.uint8)
+        b[32,34]=240
+        b[35,39]=220
+        p=np.zeros(b.shape[:2],np.uint8);p[32,34]=255
+        for f in (2,4):
+            out,info=qf.melhorar(b,f,p)
+            ref=cv2.resize(b,(80*f,67*f),interpolation=cv2.INTER_LANCZOS4)
+            m=cv2.resize(cv2.dilate(p,np.ones((9,9),np.uint8)),(80*f,67*f),interpolation=cv2.INTER_NEAREST)>0
+            np.testing.assert_array_equal(out[m],ref[m])
+            self.assertEqual(info["pixels_isolados_corrigidos"],1)
+        for f in (2.0,"2",np.bool_(True),None):
+            with self.assertRaises(ValueError):qf.melhorar(b,f)
+        for p in ([],np.full(b.shape[:2],np.nan),np.full(b.shape[:2],-1),np.full(b.shape[:2],"x")):
+            with self.assertRaises(ValueError):qf.melhorar(b,1,p)
+
     def test_dimensoes_e_limites(self):
         import qualidade_foto as qf
         im=np.full((20,30,3),90,np.uint8)
