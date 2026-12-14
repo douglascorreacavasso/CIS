@@ -791,6 +791,53 @@ class TestTerceiraReceita(unittest.TestCase):
         for p in ([],np.full(b.shape[:2],np.nan),np.full(b.shape[:2],-1),np.full(b.shape[:2],"x")):
             with self.assertRaises(ValueError):qf.melhorar(b,1,p)
 
+    def test_contornos_reduzem_ondulacao_em_degrau(self):
+        import qualidade_foto as qf
+        im=np.full((48,80,3),60,np.uint8)
+        im[:,40:]=190
+        for f in (2,4):
+            for origem in (im,im.transpose(1,0,2).copy()):
+                h,w=origem.shape[:2]
+                a,_=qf.melhorar(origem,f)
+                b,info=qf.melhorar(origem,f,modo="contornos")
+                # Fora da transição entre centros de amostras, uma
+                # superfície constante deve permanecer constante.
+                ref=cv2.resize(origem,(w*f,h*f),interpolation=cv2.INTER_LINEAR)
+                m=(ref[:,:,0]==60)|(ref[:,:,0]==190)
+                err_a=int(np.abs(a[m].astype(int)-ref[m]).sum())
+                err_b=int(np.abs(b[m].astype(int)-ref[m]).sum())
+                self.assertGreater(err_a,0)
+                self.assertEqual(err_b,0)
+                self.assertGreater(info["pixels_limitados_contornos"],0)
+                self.assertEqual(a.shape,b.shape)
+
+    def test_contornos_preservam_protecao_e_modo_classico(self):
+        import qualidade_foto as qf
+        rng=np.random.default_rng(2901)
+        im=rng.integers(30,220,(39,65,3),dtype=np.uint8)
+        p=np.zeros(im.shape[:2],np.uint8);p[10:15,20:25]=255
+        for f in (1,2,4):
+            a,_=qf.melhorar(im,f,p)
+            b,_=qf.melhorar(im,f,p,modo="classico")
+            np.testing.assert_array_equal(a,b)
+            c,_=qf.melhorar(im,f,p,modo="contornos")
+            if f==1:
+                np.testing.assert_array_equal(c,b)
+            else:
+                m=cv2.resize(cv2.dilate(p,np.ones((9,9),np.uint8)),(65*f,39*f),interpolation=cv2.INTER_NEAREST)>0
+                np.testing.assert_array_equal(c[m],b[m])
+        with self.assertRaises(ValueError):qf.melhorar(im,2,modo="invalido")
+
+    def test_contornos_api_preserva_resultado_ate_aprovacao(self):
+        idx,a,ref,base,m=self.preparar()
+        antes=a.read_bytes()
+        q=self.chamar("qualidade",idx=idx,fator=2,pular_segunda=True,modo="contornos")
+        self.assertEqual(q["info"]["modo"],"contornos")
+        self.assertFalse(q["aplicado"])
+        self.assertEqual(a.read_bytes(),antes)
+        self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        self.assertEqual(cv2.imread(str(a)).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
+
     def test_dimensoes_e_limites(self):
         import qualidade_foto as qf
         im=np.full((20,30,3),90,np.uint8)
