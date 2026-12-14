@@ -793,6 +793,44 @@ class TestQuartaReceita(unittest.TestCase):
         np.testing.assert_array_equal(out[~m],primeira[~m])
         np.testing.assert_array_equal(out[prot>0],primeira[prot>0])
 
+    def test_auditoria_preserva_gradiente_natural_e_aceita_correcao(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:80,:112]
+        ref=np.stack([40+x,50+y,30+x+y],axis=-1).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],bool);m[20:40,30:34]=True
+        prot=np.zeros_like(m)
+        # Alteração indevida num gradiente limpo deve ser revertida.
+        candidato=ref.copy();candidato[m]+=5
+        out,info=ar.validar_candidato(ref,candidato,m,prot)
+        np.testing.assert_array_equal(out,ref)
+        self.assertEqual(info["pixels_recusados"],int(m.sum()))
+        # Uma correção real no mesmo gradiente passa pelo auditor.
+        base=ref.copy();base[m]+=10
+        candidato=ref.copy()
+        prot[25:30,31]=True
+        out,info=ar.validar_candidato(base,candidato,m,prot)
+        esperado=ref.copy();esperado[prot]=base[prot]
+        np.testing.assert_array_equal(out,esperado)
+        self.assertGreater(info["componentes_validadas"],0)
+
+    def test_auditoria_recusa_textura_e_conserva_modo_legado(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:80,:112]
+        base=np.repeat(np.where((x+y)%12<6,200,45)[...,None],3,axis=2).astype(np.uint8)
+        m=np.zeros(base.shape[:2],bool);m[20:40,30:34]=True
+        candidato=base.copy();candidato[m]=120
+        out,info=ar.validar_candidato(base,candidato,m,np.zeros_like(m))
+        np.testing.assert_array_equal(out,base)
+        self.assertEqual(info["componentes_recusadas"],1)
+        flat=np.full_like(base,100)
+        original=flat.copy();original[m]=150
+        primeira=flat.copy();primeira[m]=110
+        antigo,_=ar.refinar(primeira,original,primeira,modo="legado")
+        novo,info=ar.refinar(primeira,original,primeira,modo="validado")
+        self.assertGreater(info["pixels_alterados"],0)
+        np.testing.assert_array_equal(novo,antigo)
+        with self.assertRaises(ValueError):ar.refinar(primeira,original,primeira,modo="invalido")
+
     def test_quarta_etapa_historico_e_previa(self):
         idx,a,ref,base,m=self.preparar()
         with self.assertRaisesRegex(ValueError,"terceira receita"):
