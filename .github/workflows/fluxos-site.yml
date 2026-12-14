@@ -40,6 +40,8 @@ jobs:
       - run: python -m unittest discover -s testes -p test_importacao_site.py -v
       - run: python -m unittest discover -s testes -p test_interface_modern.py -v
       - run: python -m unittest discover -s testes -p test_hierarquia_ui.py -v
+      - run: python -m unittest discover -s testes -p test_profundidade_ui.py -v
+      - run: python -m unittest discover -s testes -p test_layout_responsivo.py -v
       - run: python -m unittest discover -s testes -p test_fluxos_site.py -v
       - run: python testes/evidencias_fluxos.py
       - uses: actions/upload-artifact@v4

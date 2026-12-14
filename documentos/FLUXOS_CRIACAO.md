@@ -50,3 +50,6 @@ A medição agora considera o viewport final da captura, recorta caixas parcialm
 
 ### Hierarquia visual e efeitos sugeridos
 Na aba Estrutura, após gerar/atualizar, aparece uma árvore dos elementos e grupos prováveis de formulário. Um container só recebe um filho se praticamente o contiver e tiver área maior; sobreposição parcial não cria parentesco. As sugestões de foco, realce e zoom são metadados consultivos, não mudam efeitos já escolhidos, nem simulam o backend. A lista usa até 2.000 elementos válidos e não modifica a malha visual. Teste: `python -m unittest discover -s testes -p test_hierarquia_ui.py -v`.
+
+### Relevo visual e responsividade
+A aba Estrutura registra sombras CSS medidas e pistas de sombra em capturas (gradiente exterior em pelo menos dois lados, fundo estável). São indícios de relevo 2D, não profundidade física nem prova de ordem de camadas. A geometria e os efeitos originais não são alterados. No plano móvel, janelas de recorte próximas das bordas respeitam o limite de ampliação e o corte para evitar repetição não invade uma região ocupada. Capturas verticais continuam sem divisão. Testes novos: `test_profundidade_ui.py` e `test_layout_responsivo.py`.

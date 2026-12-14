@@ -222,9 +222,10 @@ async function arvore(){ if (!window.atual) { $('#arvore').innerHTML = '<p style
   const hNos = h && Array.isArray(h.nos) ? h.nos : [];
   const hMap = new Map(); hNos.forEach(n => { if (!hMap.has(n.pai)) hMap.set(n.pai, []); hMap.get(n.pai).push(n); });
   const feitos = new Set();
+  const relevo = new Map((h && h.relevo || []).map(q => [q.id,q]));
   function visual(pai, prof) { return (hMap.get(pai) || []).map(n => {
     if (feitos.has(n.id)) return ''; feitos.add(n.id);
-    return `<div class="no" style="padding-left:${8+Math.min(prof,12)*14}px" title="Hipótese espacial; origem: ${esc(n.origem)}"><b>${esc(n.papel)}</b> ${esc(n.texto || n.id)}${n.efeito_sugerido ? ' <small>· sugestão: '+esc(n.efeito_sugerido)+'</small>' : ''}</div>` + visual(n.id, prof+1);
+    return `<div class="no" style="padding-left:${8+Math.min(prof,12)*14}px" title="Hipótese espacial; origem: ${esc(n.origem)}"><b>${esc(n.papel)}</b> ${esc(n.texto || n.id)}${n.efeito_sugerido ? ' <small>· sugestão: '+esc(n.efeito_sugerido)+'</small>' : ''}${relevo.has(n.id) ? ' <small>· '+(relevo.get(n.id).origem==='dom' ? 'sombra CSS' : 'sombra provável')+'</small>' : ''}</div>` + visual(n.id, prof+1);
   }).join(''); }
   const painel = h ? `<details open><summary>Hierarquia visual · ${hNos.length} itens · ${(h.formularios || []).length} grupos de formulário</summary><p style="padding:8px;color:var(--fraco)">Organização provável após Atualizar; efeitos sugeridos não são efeitos comprovados.${h.truncado ? ' Lista limitada a 2.000 itens.' : ''}</p>${visual(null,1)}</details>` : '';
   $('#arvore').innerHTML = painel + `<div class="no">📁 <b>${esc(PJ.atual)}</b> · ${esc(proj().paginas[proj().aberta].nome)}</div>` + r(raiz, 1);

@@ -2573,6 +2573,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.
     # Metadados de diagnóstico; não alteram o HTML nem os efeitos manuais.
     import hierarquia_ui as HUI
     analise["hierarquia_ui"] = HUI.estrutura(analise["elementos"])
+    # Pistas de relevo são consultivas, sem converter sombra em distância física.
+    import profundidade_ui as PUI
+    analise["hierarquia_ui"]["relevo"] = PUI.pistas(img_original, analise["elementos"])
     with open(os.path.join(pasta, "analise.json"), "w", encoding="utf-8") as fh:
         json.dump(dict(analise=analise, opcoes=op), fh, ensure_ascii=False, indent=1)
     return dict(pasta=pasta, index=os.path.join(pasta, "index.html"), contagem=cont, pincel_segunda_passada=_pincel2,

@@ -81,6 +81,7 @@ def plano_celular(corpo, W, H, escala_max=1.6, margem=0.045, vao=0.004, obstacul
     """Lê o corpo do site (divs .el com left/top/width/height em %), divide em regiões, e devolve:
     (corpo com as variáveis do celular em cada elemento, html das fatias do fundo, css do celular, regiões p/ JSON)."""
     A = H / float(W)
+    escala_max = max(1.0, float(escala_max))
     # (30/11, doug: "as fotos estão cortadas demais: corta em cima e pega a parte de baixo") imagem que já é de pé
     # (desenho de celular, recorte estreito de uma imagem maior) NÃO é dividida em regiões ampliadas: a divisão
     # cortava as fotos pela metade (rosto sumia, ficava só a parte de baixo) e repetia faixas. Ela só encolhe inteira.
@@ -111,15 +112,19 @@ def plano_celular(corpo, W, H, escala_max=1.6, margem=0.045, vao=0.004, obstacul
     for r in regioes:
         x0, x1 = max(0.0, r["x0"] - margem), min(1.0, r["x1"] + margem)
         if x1 - x0 < 1.0 / escala_max:
+            # Deslocar a janela inteira nas bordas, não truncá-la.
+            largura = 1.0 / escala_max
             cx = (x0 + x1) / 2
-            x0, x1 = max(0.0, cx - 0.5 / escala_max), min(1.0, cx + 0.5 / escala_max)
+            x0 = min(1.0 - largura, max(0.0, cx - largura / 2))
+            x1 = x0 + largura
         y0, y1 = max(0.0, r["y0"] - margem * A * 0.5), min(A, r["y1"] + margem * A * 0.5)
         # (30/11) a margem não pode repetir o pedaço que a região de cima já mostrou (era o texto "fantasma" duplicado)
         for q in regioes:
             if q is r:
                 break
             if "ry" in q and q["rx"] < x1 and q["rx"] + q["rw"] > x0 and q["ry"] < y0 + 1e-9 < q["ry"] + q["rh"] <= r["y1"]:
-                y0 = max(y0, q["ry"] + q["rh"])
+                # Nunca cortar a área ocupada para eliminar uma repetição.
+                y0 = min(r["y0"], max(y0, q["ry"] + q["rh"]))
         s = 1.0 / (x1 - x0)
         r.update(rx=x0, ry=y0, rw=x1 - x0, rh=y1 - y0, s=s, oy=oy)
         oy += (y1 - y0) * s + vao
