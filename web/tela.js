@@ -227,7 +227,11 @@ async function arvore(){ if (!window.atual) { $('#arvore').innerHTML = '<p style
     if (feitos.has(n.id)) return ''; feitos.add(n.id);
     return `<div class="no" style="padding-left:${8+Math.min(prof,12)*14}px" title="Hipótese espacial; origem: ${esc(n.origem)}"><b>${esc(n.papel)}</b> ${esc(n.texto || n.id)}${n.efeito_sugerido ? ' <small>· sugestão: '+esc(n.efeito_sugerido)+'</small>' : ''}${relevo.has(n.id) ? ' <small>· '+(relevo.get(n.id).origem==='dom' ? 'sombra CSS' : 'sombra provável')+'</small>' : ''}</div>` + visual(n.id, prof+1);
   }).join(''); }
-  const painel = h ? `<details open><summary>Hierarquia visual · ${hNos.length} itens · ${(h.formularios || []).length} grupos de formulário</summary><p style="padding:8px;color:var(--fraco)">Organização provável após Atualizar; efeitos sugeridos não são efeitos comprovados.${h.truncado ? ' Lista limitada a 2.000 itens.' : ''}</p>${visual(null,1)}</details>` : '';
+  const grupos = h && Array.isArray(h.formularios) ? h.formularios : [];
+  const porId = new Map(hNos.map(n => [n.id,n]));
+  const nomes = ids => (ids || []).map(id => esc((porId.get(id)||{}).texto || id)).join(', ');
+  const forms = grupos.length ? '<details><summary>Grupos de formulário</summary>' + grupos.map(g => '<div class="no" style="padding:8px"><b>'+esc(g.origem==='alinhamento_sem_borda'?'Sem borda · hipótese':g.origem==='dom'?'Formulário medido':'Agrupamento espacial')+'</b><br>Campos: '+nomes(g.campos)+'<br>Ações: '+nomes(g.acoes)+'</div>').join('')+'</details>' : '';
+  const painel = h ? `<details open><summary>Hierarquia visual · ${hNos.length} itens · ${(h.formularios || []).length} grupos de formulário</summary><p style="padding:8px;color:var(--fraco)">Organização provável após Atualizar; efeitos sugeridos não são efeitos comprovados.${h.truncado ? ' Lista limitada a 2.000 itens.' : ''}</p>${forms}${visual(null,1)}</details>` : '';
   $('#arvore').innerHTML = painel + `<div class="no">📁 <b>${esc(PJ.atual)}</b> · ${esc(proj().paginas[proj().aberta].nome)}</div>` + r(raiz, 1);
   $('#st-tam').textContent = 'Total: ' + tam(it.reduce((s, f) => s + f.tamanho, 0));
   $$('#arvore [data-arq]').forEach(d => d.onclick = async () => { $$('#arvore .no').forEach(x => x.classList.remove('on')); d.classList.add('on'); const c = d.dataset.arq, url = `/saidas/${encodeURIComponent(window.atual.id)}/${c}`;

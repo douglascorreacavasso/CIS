@@ -55,6 +55,51 @@ def _sugestao(e):
     return None
 
 
+def _formularios_sem_borda(nodes, grupos):
+    """Agrupa controles alinhados, com intervalos coerentes e ação próxima.
+    Não inventa uma caixa visual, não muda pais e não gera um <form>."""
+    usados = {id_ for g in grupos for id_ in g["campos"]}
+    campos = [n for n in nodes if n["tipo"] == "campo" and n["id"] not in usados
+              and n["caixa"][2] >= .12 and .01 <= n["caixa"][3] <= .15]
+    campos.sort(key=lambda n:(n["caixa"][1],n["caixa"][0],n["id"]))
+    botoes = [n for n in nodes if n["tipo"]=="botao" and n["papel"]=="acao"]
+    achados = []
+    for a in campos:
+        if a["id"] in usados:
+            continue
+        seq = [a]
+        x,y,w,h = a["caixa"]
+        for b in campos:
+            if b["id"] in usados or b["id"]==a["id"] or b["pai"] != a["pai"]:
+                continue
+            bx,by,bw,bh = b["caixa"]
+            _,py,_,ph = seq[-1]["caixa"]
+            gap = by-py-ph
+            if not (-.0001 <= gap <= max(.04,1.5*ph) and abs(bx-x)<=.025
+                    and .8<=bw/w<=1.25 and .65<=bh/h<=1.5):
+                continue
+            seq.append(b)
+        if len(seq)<2:
+            continue
+        _,ly,_,lh = seq[-1]["caixa"]
+        acoes = []
+        for c in botoes:
+            if c["pai"]!=a["pai"]:
+                continue
+            cx,cy,cw,ch = c["caixa"]
+            if -.0001<=cy-ly-lh<=max(.04,1.5*lh) and cx>=x-.025 and cx+cw<=x+w+.025:
+                acoes.append(c)
+        # Sem botão próximo, não separar campos de tabelas ou filtros como formulário.
+        if not acoes:
+            continue
+        acao=min(acoes,key=lambda c:(c["caixa"][1],c["caixa"][0],c["id"]))
+        ids=[n["id"] for n in seq]
+        usados.update(ids)
+        achados.append({"container":None,"campos":ids,"acoes":[acao["id"]],
+                       "origem":"alinhamento_sem_borda","pai_comum":a["pai"]})
+    return achados
+
+
 def estrutura(elementos):
     """Árvore acíclica: pai é o menor container estritamente maior e quase
     inteiramente envolvente. Sobreposição simples nunca significa parentesco.
@@ -96,6 +141,7 @@ def estrutura(elementos):
             grupos.append({"container": str(p["id"]), "campos": campos,
                            "acoes": [n["id"] for n in filhos if n["tipo"] == "botao"],
                            "origem": "dom" if p.get("do_site") and p.get("texto") == "formulário" else "geometria"})
+    grupos.extend(_formularios_sem_borda(nodes, grupos))
     nodes.sort(key=lambda n: (n["caixa"][1], n["caixa"][0], n["id"]))
     return {"versao": 1, "nos": nodes, "formularios": grupos, "total": total,
             "truncado": total > len(nodes), "natureza": "hipotese_espacial"}

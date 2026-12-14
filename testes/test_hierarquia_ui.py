@@ -35,3 +35,22 @@ class HierarquiaUI(unittest.TestCase):
         self.assertEqual([], estrutura([])["nos"])
         r = estrutura([el("a","campo",[-.1,.2,.3,.1])])
         self.assertEqual([0,.2,.2,.1], r["nos"][0]["caixa"])
+
+
+    def test_formulario_sem_borda_exige_acao_proxima(self):
+        e=[el("a","campo",[.2,.2,.4,.06],texto="Nome"),
+           el("b","campo",[.2,.28,.4,.06],texto="E-mail"),
+           el("c","botao",[.2,.37,.2,.06],texto="Enviar")]
+        r=estrutura(e)
+        self.assertEqual(1,len(r["formularios"]))
+        self.assertEqual("alinhamento_sem_borda",r["formularios"][0]["origem"])
+        self.assertEqual(["a","b"],r["formularios"][0]["campos"])
+        self.assertTrue(all(n["pai"] is None for n in r["nos"]))
+        self.assertEqual([],estrutura(e[:2])["formularios"])
+        e[2]["caixa"][1]=.8
+        self.assertEqual([],estrutura(e)["formularios"])
+
+    def test_colunas_independentes(self):
+        e=[el("a","campo",[.1,.1,.3,.05]),el("b","campo",[.6,.18,.3,.05]),
+           el("c","botao",[.1,.26,.2,.05])]
+        self.assertEqual([],estrutura(e)["formularios"])

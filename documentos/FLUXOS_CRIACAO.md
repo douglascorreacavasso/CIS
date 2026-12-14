@@ -53,3 +53,6 @@ Na aba Estrutura, após gerar/atualizar, aparece uma árvore dos elementos e gru
 
 ### Relevo visual e responsividade
 A aba Estrutura registra sombras CSS medidas e pistas de sombra em capturas (gradiente exterior em pelo menos dois lados, fundo estável). São indícios de relevo 2D, não profundidade física nem prova de ordem de camadas. A geometria e os efeitos originais não são alterados. No plano móvel, janelas de recorte próximas das bordas respeitam o limite de ampliação e o corte para evitar repetição não invade uma região ocupada. Capturas verticais continuam sem divisão. Testes novos: `test_profundidade_ui.py` e `test_layout_responsivo.py`.
+
+### Formulários sem contorno
+A estrutura também propõe grupos sem painel explícito quando existem dois ou mais campos alinhados verticalmente, com dimensões e intervalos próximos, e um botão de ação logo abaixo. A aba Estrutura lista os grupos e seus campos e ações. Não são criados containers no HTML nem destinos de envio automaticamente; a hipótese precisa de conferência.
