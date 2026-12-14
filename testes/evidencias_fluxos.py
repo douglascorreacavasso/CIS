@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from comparar_capturas import salvar, geometria, avaliar_candidato
 from calibrar_geometria import ensaiar
+from calibrar_cores import ensaiar as ensaiar_cores, medir as medir_cores
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -109,6 +110,7 @@ def main():
             original.locator("body > button").wait_for(state="visible")
             original.evaluate("document.fonts.ready")
             caixa_original = original.locator("body > button").bounding_box()
+            cores_original = medir_cores(original.locator("body > button"))
             tipografia_original = original.locator("body > button").evaluate("(e)=>{const s=getComputedStyle(e);return {fonte:s.fontFamily,tam:s.fontSize,peso:s.fontWeight,espaco:s.letterSpacing,linha:s.lineHeight}}")
             original.screenshot(path=str(out / "05-estilos-original.png"))
             original.close()
@@ -168,6 +170,9 @@ def main():
             relatorio = ensaiar(audit,seletor,caixa_original,out / "05-estilos-original.png",out / "calibracao-real")
             (out / "calibracao-real.json").write_text(json.dumps(relatorio,indent=2),encoding="utf-8")
             assert not relatorio["aplicado"]
+            rel_cores=ensaiar_cores(audit,seletor,cores_original,out / "05-estilos-original.png",out / "cores-real")
+            (out / "cores-real.json").write_text(json.dumps(rel_cores,indent=2),encoding="utf-8")
+            assert not rel_cores["aplicado"]
             # Controle positivo: reproduz um deslocamento conhecido de 12 px
             # em uma página de teste e exige recuperação real no Chromium.
             pagina_teste = browser.new_page(viewport={"width":400,"height":240})
@@ -186,6 +191,17 @@ def main():
             assert controle_alvo.evaluate("e=>e.parentElement.getAttribute('style')")==estilo_antes
             assert controle_alvo.bounding_box()["x"]==92
             (out / "calibracao-controle.json").write_text(json.dumps(r,indent=2),encoding="utf-8")
+            # Controle de cor independente: referência correta, depois
+            # altera somente o fundo e exige melhora sem mudar geometria.
+            controle_alvo.evaluate("e=>{e.parentElement.style.left='80px';}")
+            cores_ref=medir_cores(controle_alvo)
+            controle_alvo.evaluate("e=>e.style.backgroundColor='rgb(200, 50, 40)'")
+            estilo_cor_antes=controle_alvo.get_attribute("style")
+            rcor=ensaiar_cores(pagina_teste,"#cal",cores_ref,referencia_cal,out / "cores-controle")
+            assert rcor["melhor"]=="fundo",rcor
+            assert rcor["tentativas"][0]["geometria_preservada"],rcor
+            assert controle_alvo.get_attribute("style")==estilo_cor_antes
+            (out / "cores-controle.json").write_text(json.dumps(rcor,indent=2),encoding="utf-8")
             pagina_teste.close()
             audit.close()
             btn.click()
