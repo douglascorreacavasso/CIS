@@ -72,7 +72,7 @@ def validar_candidato(base, candidato, suporte, prot):
     b=cv2.resize(base,(w,h),interpolation=cv2.INTER_AREA) if (H,W)!=(h,w) else base
     c=cv2.resize(candidato,(w,h),interpolation=cv2.INTER_AREA) if (H,W)!=(h,w) else candidato
     alterado=np.any(b!=c,axis=2)&suporte
-    pn=cv2.resize(prot.astype(np.uint8),(w,h),interpolation=cv2.INTER_AREA)>0
+    pn=cv2.resize(prot.astype(np.float32),(w,h),interpolation=cv2.INTER_AREA)>0
     # Excluir todo o suporte anterior das referências; a área protegida
     # permanece intocável mesmo quando está dentro de uma componente.
     bloqueio=cv2.dilate((suporte|pn).astype(np.uint8),np.ones((3,3),np.uint8))>0
@@ -115,9 +115,34 @@ def validar_candidato(base, candidato, suporte, prot):
         if valido.any(): aceitas+=1
         else: recusadas+=1
     mask=cv2.resize(manter.astype(np.uint8),(W,H),interpolation=cv2.INTER_NEAREST)>0
+    # A média na resolução nativa pode ocultar um novo artefato na saída
+    # ampliada. Valide também a coerência da alteração dentro de cada
+    # pixel nativo, sem alterar a textura de alta frequência.
+    recusados_escala=0
+    if (H,W)!=(h,w):
+        antes_escala=mask.copy()
+        if H%h or W%w or H//h!=W//w:
+            # Sem correspondência exata de blocos, não promover alterações.
+            mask[:]=False
+        else:
+            f=H//h
+            # Processar faixas para limitar temporários de imagens 4x.
+            for y in range(0,h,64):
+                y1=min(h,y+64)
+                sl=slice(y*f,y1*f)
+                dif=candidato[sl].astype(np.float32)-base[sl].astype(np.float32)
+                blocos=dif.reshape(y1-y,f,w,f,3)
+                amplitude=blocos.max(axis=(1,3))-blocos.min(axis=(1,3))
+                coerente=(amplitude<=3.0).all(axis=2)
+                # Uma única amostra protegida impede a correção do bloco
+                # inteiro; a média da máscara não pode diluir a proteção.
+                protegido=prot[sl].reshape(y1-y,f,w,f).any(axis=(1,3))
+                seguro=coerente & ~protegido
+                mask[sl] &= np.repeat(np.repeat(seguro,f,axis=0),f,axis=1)
+        recusados_escala=int((antes_escala & ~mask & np.any(candidato!=base,axis=2)).sum())
     mask &= ~prot
     efetivos=np.any(candidato!=base,axis=2)
     out=np.where(mask[...,None],candidato,base)
     return out,dict(componentes_validadas=aceitas,componentes_recusadas=recusadas,
-                    pixels_recusados=int((efetivos&~mask).sum()),referencia="plano local independente")
+                    pixels_recusados=int((efetivos&~mask).sum()),pixels_recusados_escala=recusados_escala,referencia="plano local independente")
 
