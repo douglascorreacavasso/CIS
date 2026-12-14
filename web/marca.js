@@ -109,7 +109,7 @@ A.innerHTML = `<div class="ma-top"><b>Remoção de marca d'água</b>
   <div class="bloco"><h3>5 · Terceira receita (qualidade)</h3><div class="dica">Depois do acabamento: corrige pixels isolados, conserva bordas e amplia com contenção de halos. A ampliação não recupera detalhe óptico perdido. Confira a prévia antes de aceitar.</div>
     <select data-a="qualidade_fator" style="width:100%;margin:6px 0"><option value="2">2× resolução</option><option value="1">Sem ampliação</option><option value="4">4× resolução</option></select>
     <button data-a="qualidade" style="width:100%">Gerar qualidade final</button><div data-b="qualidade" hidden></div></div>
-  <div class="bloco"><h3>6 · Quarta receita (resíduos)</h3><div class="dica">Após a qualidade final, tenta corrigir pequenos artefatos nas áreas já restauradas. Compare antes de aceitar.</div><button data-a="residual" style="width:100%">Gerar acabamento residual</button><div data-b="residual" hidden></div></div>
+  <div class="bloco"><h3>6 · Quarta receita (resíduos)</h3><div class="dica">Após a qualidade final, tenta corrigir pequenos artefatos nas áreas já restauradas. Compare antes de aceitar.</div><select data-a="residual_modo" style="width:100%;margin:6px 0"><option value="validado">Validado (conservador)</option><option value="legado">Método anterior (comparação)</option></select><button data-a="residual" style="width:100%">Gerar acabamento residual</button><div data-b="residual" hidden></div></div>
   <div class="bloco"><h3>Histórico de resultados</h3><div class="dica">Cada resultado anterior é guardado localmente. Compare e recupere uma versão sem treinar os motores.</div><button data-a="historico" style="width:100%;margin-top:6px">Ver versões anteriores</button><div data-b="historico" hidden></div></div>
   <div class="bloco"><h3>Resolução</h3><label class="dica">Como aumentar <select data-a="srmodo" style="width:100%;margin:4px 0 8px"><option value="rede">Rede FSRCNN (mais fiel na média)</option><option value="bordas">4 em 1 pelas bordas (linhas retas, sem escada)</option><option value="bordas+rede">As duas juntas</option></select></label>
   <button data-a="aumentar" disabled style="width:100%">Melhorar resolução da foto limpa (2×)</button><div class="dica" style="margin-top:6px">Roda sem internet. "4 em 1": cada pixel vira 4 seguindo a direção da borda (o novo pixel é estimado ao longo da linha, não atravessando ela). Medido em fotos reais: rede 31,6 dB, bordas 30,8 dB, bicúbico 30,5 dB.</div></div>
@@ -317,10 +317,10 @@ async function qualidade(){const f=F();if(!f || !f.limpa)return aviso('Execute a
 async function residual(){const f=F();if(!f || !f.limpa)return aviso('Execute as etapas anteriores.');
   const box=$('[data-b=residual]',A);box.hidden=false;box.textContent='Gerando acabamento residual…';carga(true);
   try{
-    const j=await api('residual',{idx:f.idx,proteger:f.prot.toDataURL('image/png')});
+    const j=await api('residual',{idx:f.idx,modo:$('[data-a=residual_modo]',A).value,proteger:f.prot.toDataURL('image/png')});
     if(F()!==f){box.hidden=true;return;}
     box.replaceChildren();
-    const p=document.createElement('p');p.textContent=j.info.pixels_alterados+' pixels alterados. Alteração não comprova melhora.';box.append(p);
+    const p=document.createElement('p');p.textContent=j.info.pixels_alterados+' pixels alterados; '+(j.info.pixels_recusados||0)+' rejeitados pela validação independente. Alteração não comprova melhora.';box.append(p);
     for(const [nome,url] of [['Antes',j.base],['Depois',j.previa]]){
       const b=document.createElement('button');b.textContent=nome;b.onclick=()=>window.open(url,'_blank');box.append(b);
     }
