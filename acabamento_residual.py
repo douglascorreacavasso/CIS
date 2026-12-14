@@ -6,11 +6,13 @@ do original: a estimativa local recusa regiões sem referência homogênea.
 import cv2
 import numpy as np
 
-def refinar(base, original, primeira, proteger=None):
+def refinar(base, original, primeira, proteger=None, modo="legado"):
     """base pode estar ampliada; original e primeira têm a resolução nativa.
     A correção é limitada à evidência de alterações da primeira etapa, e
     aplicada à base atual sem substituir as correções das etapas intermediárias.
     """
+    if modo not in ("legado", "validado"):
+        raise ValueError("modo de acabamento inválido")
     for im in (base, original, primeira):
         if not isinstance(im,np.ndarray) or im.ndim!=3 or im.shape[2]!=3 or im.dtype!=np.uint8 or not im.size:
             raise ValueError("imagem inválida")
@@ -52,4 +54,70 @@ def refinar(base, original, primeira, proteger=None):
         permitido=ok
     permitido &= ~prot
     out=np.where(permitido[...,None],np.rint(np.clip(base.astype(np.float32)-corr,0,255)).astype(np.uint8),base)
-    return out,dict(pixels_alterados=int(np.any(out!=base,axis=2).sum()),pixels_elegiveis=int(ok.sum()),metodo="resíduo local guiado por alteração anterior",recuperacao_exata=False)
+    diagnostico = {}
+    if modo == "validado":
+        out, diagnostico = validar_candidato(base, out, suporte, prot)
+    return out,dict(pixels_alterados=int(np.any(out!=base,axis=2).sum()),pixels_elegiveis=int(ok.sum()),metodo="resíduo local guiado por alteração anterior",modo=modo,recuperacao_exata=False,**diagnostico)
+
+
+def validar_candidato(base, candidato, suporte, prot):
+    """Auditoria independente: só conserva uma alteração se ela aproxima a
+    imagem de uma superfície local sustentada por referências não alteradas.
+    Não usa a nota do próprio motor como evidência de melhora. A referência
+    ajustada é uma estimativa, não uma fotografia limpa.
+    """
+    H,W=base.shape[:2]
+    h,w=suporte.shape
+    # Medir na resolução nativa, não confundir interpolação com detalhe real.
+    b=cv2.resize(base,(w,h),interpolation=cv2.INTER_AREA) if (H,W)!=(h,w) else base
+    c=cv2.resize(candidato,(w,h),interpolation=cv2.INTER_AREA) if (H,W)!=(h,w) else candidato
+    alterado=np.any(b!=c,axis=2)&suporte
+    pn=cv2.resize(prot.astype(np.uint8),(w,h),interpolation=cv2.INTER_AREA)>0
+    # Excluir todo o suporte anterior das referências; a área protegida
+    # permanece intocável mesmo quando está dentro de uma componente.
+    bloqueio=cv2.dilate((suporte|pn).astype(np.uint8),np.ones((3,3),np.uint8))>0
+    n,lab,stats,_=cv2.connectedComponentsWithStats(alterado.astype(np.uint8),connectivity=8)
+    manter=np.zeros((h,w),bool)
+    aceitas=recusadas=0
+    for k in range(1,n):
+        x,y,ww,hh,_=map(int,stats[k])
+        r=8
+        x0,x1=max(0,x-r),min(w,x+ww+r)
+        y0,y1=max(0,y-r),min(h,y+hh+r)
+        if (x1-x0)*(y1-y0)>250000:
+            recusadas+=1
+            continue
+        comp=lab[y0:y1,x0:x1]==k
+        ref=~bloqueio[y0:y1,x0:x1]
+        yy,xx=np.nonzero(ref)
+        ty,tx=np.nonzero(comp)
+        if len(xx)<32 or xx.min()>=tx.min() or xx.max()<=tx.max() or yy.min()>=ty.min() or yy.max()<=ty.max():
+            recusadas+=1
+            continue
+        escala=float(max(x1-x0,y1-y0))
+        def matriz(xx,yy):
+            return np.column_stack((np.ones(len(xx)),xx/escala,yy/escala))
+        X=matriz(xx,yy)
+        Y=b[y0:y1,x0:x1][ref].astype(np.float64)
+        passo=max(1,(len(xx)+2047)//2048)
+        # Ajuste em amostra determinística; validação em TODAS as referências.
+        coef,_,rank,_=np.linalg.lstsq(X[::passo],Y[::passo],rcond=None)
+        err=np.abs(X@coef-Y)
+        if rank!=3 or np.percentile(err,95)>2.0 or err.max()>6.0:
+            recusadas+=1
+            continue
+        pred=matriz(tx,ty)@coef
+        antes=np.abs(b[y0:y1,x0:x1][comp].astype(float)-pred)
+        depois=np.abs(c[y0:y1,x0:x1][comp].astype(float)-pred)
+        # Rejeitar se qualquer canal piora acima da tolerância de quantização.
+        valido=(depois.mean(1)+0.5<antes.mean(1)) & np.all(depois<=antes+0.5,axis=1)
+        manter[y0:y1,x0:x1][comp]=valido
+        if valido.any(): aceitas+=1
+        else: recusadas+=1
+    mask=cv2.resize(manter.astype(np.uint8),(W,H),interpolation=cv2.INTER_NEAREST)>0
+    mask &= ~prot
+    efetivos=np.any(candidato!=base,axis=2)
+    out=np.where(mask[...,None],candidato,base)
+    return out,dict(componentes_validadas=aceitas,componentes_recusadas=recusadas,
+                    pixels_recusados=int((efetivos&~mask).sum()),referencia="plano local independente")
+
