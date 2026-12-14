@@ -2570,6 +2570,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.
             e.pop("precisao_recorte", None)    # veio do aprendizado: não fica gravado no elemento
         for k in [k for k in e if k.startswith("_") and k not in ("_aro_ok", "_rb_aro")]:
             del e[k]
+    # Metadados de diagnóstico; não alteram o HTML nem os efeitos manuais.
+    import hierarquia_ui as HUI
+    analise["hierarquia_ui"] = HUI.estrutura(analise["elementos"])
     with open(os.path.join(pasta, "analise.json"), "w", encoding="utf-8") as fh:
         json.dump(dict(analise=analise, opcoes=op), fh, ensure_ascii=False, indent=1)
     return dict(pasta=pasta, index=os.path.join(pasta, "index.html"), contagem=cont, pincel_segunda_passada=_pincel2,

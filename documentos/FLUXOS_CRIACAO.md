@@ -47,3 +47,6 @@ Botões de ação com preenchimento uniforme, contraste local e texto central de
 
 ### Medição de sites importados
 A medição agora considera o viewport final da captura, recorta caixas parcialmente fora da tela e reconhece controles ARIA (`role=button/link`). Registra sombra, posição, cursor, z-index e duração de transição como evidência do DOM, não como prova do efeito em hover. Tipos nativos conhecidos dos inputs são preservados; a análise não copia valores preenchidos dos campos (o arquivo original continua intacto). A reconstrução ainda não replica o backend nem todos os controles especiais.
+
+### Hierarquia visual e efeitos sugeridos
+Na aba Estrutura, após gerar/atualizar, aparece uma árvore dos elementos e grupos prováveis de formulário. Um container só recebe um filho se praticamente o contiver e tiver área maior; sobreposição parcial não cria parentesco. As sugestões de foco, realce e zoom são metadados consultivos, não mudam efeitos já escolhidos, nem simulam o backend. A lista usa até 2.000 elementos válidos e não modifica a malha visual. Teste: `python -m unittest discover -s testes -p test_hierarquia_ui.py -v`.

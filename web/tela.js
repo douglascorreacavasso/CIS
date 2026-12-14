@@ -211,13 +211,23 @@ function links(){ const P = proj(), L = els().filter(e => ['botao', 'botao_icone
 
 // ================= ESTRUTURA DO SITE (árvore) =================
 async function arvore(){ if (!window.atual) { $('#arvore').innerHTML = '<p style="color:var(--fraco)">Sem site ainda.</p>'; return; }
-  const j = await (await fetch('/api/arquivos?id=' + encodeURIComponent(window.atual.id))).json(); const it = j.itens || [];
+  const trabalho = window.atual.id;
+  const j = await (await fetch('/api/arquivos?id=' + encodeURIComponent(trabalho))).json(); if (!window.atual || window.atual.id !== trabalho) return; const it = j.itens || [];
   const raiz = {}; it.forEach(f => { const ps = f.caminho.split('/'); let n = raiz; ps.forEach((p, k) => { if (k === ps.length - 1) (n.__f = n.__f || []).push(f); else n = n[p] = n[p] || {}; }); });
   const tam = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
   const ic = n => /\.html?$/.test(n) ? '🟧' : /\.css$/.test(n) ? '🟦' : /\.js$/.test(n) ? '🟨' : /\.(png|jpe?g|webp|svg)$/.test(n) ? '🖼' : /\.json$/.test(n) ? '{}' : '📄';
   const r = (n, d) => Object.keys(n).filter(k => k !== '__f').sort().map(k => `<div class="no" style="padding-left:${8 + d * 14}px" data-pasta>📁 ${esc(k)}/</div>` + r(n[k], d + 1)).join('') +
     (n.__f || []).map(f => `<div class="no" style="padding-left:${8 + d * 14}px" data-arq="${esc(f.caminho)}">${ic(f.caminho)} ${esc(f.caminho.split('/').pop())} <small style="color:var(--fraco)">${tam(f.tamanho)}</small></div>`).join('');
-  $('#arvore').innerHTML = `<div class="no">📁 <b>${esc(PJ.atual)}</b> · ${esc(proj().paginas[proj().aberta].nome)}</div>` + r(raiz, 1);
+  const h = window.atual.analise && window.atual.analise.hierarquia_ui;
+  const hNos = h && Array.isArray(h.nos) ? h.nos : [];
+  const hMap = new Map(); hNos.forEach(n => { if (!hMap.has(n.pai)) hMap.set(n.pai, []); hMap.get(n.pai).push(n); });
+  const feitos = new Set();
+  function visual(pai, prof) { return (hMap.get(pai) || []).map(n => {
+    if (feitos.has(n.id)) return ''; feitos.add(n.id);
+    return `<div class="no" style="padding-left:${8+Math.min(prof,12)*14}px" title="Hipótese espacial; origem: ${esc(n.origem)}"><b>${esc(n.papel)}</b> ${esc(n.texto || n.id)}${n.efeito_sugerido ? ' <small>· sugestão: '+esc(n.efeito_sugerido)+'</small>' : ''}</div>` + visual(n.id, prof+1);
+  }).join(''); }
+  const painel = h ? `<details open><summary>Hierarquia visual · ${hNos.length} itens · ${(h.formularios || []).length} grupos de formulário</summary><p style="padding:8px;color:var(--fraco)">Organização provável após Atualizar; efeitos sugeridos não são efeitos comprovados.${h.truncado ? ' Lista limitada a 2.000 itens.' : ''}</p>${visual(null,1)}</details>` : '';
+  $('#arvore').innerHTML = painel + `<div class="no">📁 <b>${esc(PJ.atual)}</b> · ${esc(proj().paginas[proj().aberta].nome)}</div>` + r(raiz, 1);
   $('#st-tam').textContent = 'Total: ' + tam(it.reduce((s, f) => s + f.tamanho, 0));
   $$('#arvore [data-arq]').forEach(d => d.onclick = async () => { $$('#arvore .no').forEach(x => x.classList.remove('on')); d.classList.add('on'); const c = d.dataset.arq, url = `/saidas/${encodeURIComponent(window.atual.id)}/${c}`;
     if (/\.(png|jpe?g|webp|svg)$/.test(c)) $('#arq-ver').innerHTML = `<p><b>${esc(c)}</b></p><img src="${url}?v=${Date.now()}">`;
