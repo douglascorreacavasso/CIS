@@ -2557,7 +2557,7 @@ window.cisAcao = function(el, a, ev){
   return false; };
 addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.getElementById('cis-lightbox'); if (L) L.classList.remove('ver'); } });
 </script>
-""" % json.dumps(_ac, ensure_ascii=False)
+""" % json.dumps(_ac, ensure_ascii=False).replace("<", "\\u003c")
             pagina = pagina.replace("</body>", js_ac + "</body>", 1) if "</body>" in pagina else pagina + js_ac
     except Exception:
         import traceback; traceback.print_exc()
@@ -2576,6 +2576,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.
     # Pistas de relevo são consultivas, sem converter sombra em distância física.
     import profundidade_ui as PUI
     analise["hierarquia_ui"]["relevo"] = PUI.pistas(img_original, analise["elementos"])
+    analise["hierarquia_ui"]["camadas"] = PUI.camadas(analise["elementos"])
     with open(os.path.join(pasta, "analise.json"), "w", encoding="utf-8") as fh:
         json.dump(dict(analise=analise, opcoes=op), fh, ensure_ascii=False, indent=1)
     return dict(pasta=pasta, index=os.path.join(pasta, "index.html"), contagem=cont, pincel_segunda_passada=_pincel2,
@@ -2664,6 +2665,7 @@ body{display:grid;place-items:center;min-height:100vh;overflow-x:hidden}
 .el .mov{position:relative;width:100%%;height:100%%}
 .el img{display:block;width:100%%;height:100%%;pointer-events:none;user-select:none}
 [data-clicavel]{cursor:pointer;outline:none}
+[data-clicavel]:focus-visible,.palco button:focus-visible,.palco input:focus-visible{outline:2px solid #fff!important;outline-offset:3px;box-shadow:0 0 0 5px #17243b!important}
 .palco .el.esfera.sem-reacao{pointer-events:none;outline:none}
 /* esferas */
 .esfera .mov{transition:transform .35s cubic-bezier(.2,.8,.2,1), filter .35s}
@@ -2819,8 +2821,9 @@ const ACOES = {
   // ?parado=1 congela as animações (usado para comparar com a imagem original)
   if (/[?&]parado=1/.test(location.search)) { document.body.className = 'anim-nenhuma'; }
   const CORES = %s;
-  const MOTOR = /[?&]parado=1/.test(location.search) ? 'nenhuma' : %s;
-  const ENTRADA3D = /[?&]parado=1/.test(location.search) ? false : %s;
+  const reduzirMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOTOR = /[?&]parado=1/.test(location.search) || reduzirMovimento ? 'nenhuma' : %s;
+  const ENTRADA3D = /[?&]parado=1/.test(location.search) || reduzirMovimento ? false : %s;
   const palco = document.querySelector('.palco');
   // camadas viram z-index (2 × nível); o pedaço de nuvem que fica NA FRENTE do planeta sobe junto (2 × nível + 1)
   const zCamadas = () => { if (palco.dataset.zcam) return; palco.dataset.zcam = '1';
@@ -2836,6 +2839,7 @@ const ACOES = {
     clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), 1800); };
   window.avisoSite = aviso;
   function onda(el, ev){
+    if (reduzirMovimento) return;
     const mov = el.querySelector('.mov') || el; const r = mov.getBoundingClientRect();
     const s = document.createElement('span'); s.className = 'onda';
     const d = Math.max(r.width, r.height) * 1.6; s.style.width = s.style.height = d + 'px';
@@ -2856,8 +2860,16 @@ const ACOES = {
       const f = ACOES[nome] || ACOES[el.id];
       if (f) f(el, ev); else aviso((el.dataset.tipo === 'esfera' ? 'Esfera: ' : 'Clicou: ') + nome);
     };
-    el.addEventListener('click', agir);
-    el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); agir(ev); } });
+    el.addEventListener('click', ev => {
+      if (ev.target.closest('[data-clicavel]') !== el) return;
+      agir(ev);
+    });
+    // Botões/links nativos já disparam click pelo teclado. Só sintetizar
+    // nos controles personalizados, sem capturar digitação de campos.
+    el.addEventListener('keydown', ev => {
+      if (ev.target !== el || el.matches('button,a[href],input,select,textarea')) return;
+      if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); el.click(); }
+    });
   });
   // texto do botão sempre cabe dentro do botão
   const caberTexto = () => document.querySelectorAll('.texto.real').forEach(t => { t.style.fontSize = '';
@@ -2871,7 +2883,7 @@ const ACOES = {
   document.querySelectorAll('.campo-sobre').forEach(i => i.addEventListener('input', () => i.classList.toggle('cheio', !!i.value)));
   // esfera principal acompanha o mouse (inclinação 3D)
   const principais = document.querySelectorAll('.esfera.principal .mov');
-  if (principais.length) palco.addEventListener('pointermove', ev => {
+  if (principais.length && !reduzirMovimento) palco.addEventListener('pointermove', ev => {
     const r = palco.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
     principais.forEach(m => m.style.transform = `perspective(700px) rotateY(${x*22}deg) rotateX(${-y*22}deg)`);
   });

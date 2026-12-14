@@ -58,3 +58,54 @@ def pistas(img, elementos):
         if q:
             saida.append(dict(q,id=str(e["id"]),origem="imagem"))
     return saida
+
+
+def camadas(elementos):
+    """Sobreposição parcial entre caixas, sem inferir quem está na frente.
+    Mede efeitos CSS só quando o elemento veio do DOM."""
+    from hierarquia_ui import _area, _cobre
+    rows = []
+    estilos = []
+    for e in elementos:
+        if e.get("ignorar") or not e.get("id"):
+            continue
+        id_ = str(e["id"])
+        b = _box(e)
+        if b is None:
+            continue
+        if e.get("do_site"):
+            st = e.get("estilo_site") or {}
+            sinais = []
+            fundo = str(st.get("imagem_fundo") or "")
+            if "gradient(" in fundo:
+                sinais.append("degrade_css")
+            try:
+                if 0 <= float(st.get("opacidade")) < .99:
+                    sinais.append("opacidade_css")
+            except (TypeError,ValueError):
+                pass
+            if "blur(" in str(st.get("filtro_fundo") or ""):
+                sinais.append("desfoque_fundo_css")
+            if str(st.get("popup") or "") not in ("","false","None"):
+                sinais.append("popup_declarado")
+            if str(st.get("animacao") or "") not in ("","none","None"):
+                sinais.append("animacao_css")
+            if sinais:
+                estilos.append({"id":id_,"sinais":sinais,"origem":"dom"})
+        if e.get("tipo") in ("painel","cartao","info","area","botao","campo","imagem","esfera","botao_icone"):
+            rows.append((id_,b))
+    total=len(rows)
+    rows=rows[:600]
+    pares=[]
+    for i,(a,ab) in enumerate(rows):
+        for c,cb in rows[i+1:]:
+            if a==c:
+                continue
+            fa,fc=_cobre(cb,ab),_cobre(ab,cb)
+            # Contenção e quase duplicatas não contam como sobreposição parcial.
+            if max(fa,fc)>=.90 or min(fa,fc)<.06 or max(fa,fc)<.20:
+                continue
+            pares.append({"a":a,"b":c,"fracao_a":round(fa,3),"fracao_b":round(fc,3)})
+            if len(pares)>=300:
+                return {"pares":pares,"estilos":estilos,"truncado":True,"ordem":"indeterminada"}
+    return {"pares":pares,"estilos":estilos,"truncado":total>len(rows),"ordem":"indeterminada"}

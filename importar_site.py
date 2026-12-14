@@ -31,7 +31,7 @@ MEDIR = r"""<script>(function(){ function go(){ try {
     const texto = control ? (rotulo || (/^(submit|button|reset)$/i.test(tipo) ? e.getAttribute('value') : '') || '') : (e.innerText || e.getAttribute('aria-label') || e.alt || '');
     L.push({tag, role, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, texto: texto.trim().slice(0, 120),
       href: e.getAttribute('href') || '', tipo, nome: e.getAttribute('name') || e.id || '', src: e.getAttribute('src') || '',
-      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius, sombra: cs.boxShadow, z: cs.zIndex, posicao: cs.position, cursor: cs.cursor, transicao: cs.transitionDuration}); });
+      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius, sombra: cs.boxShadow, z: cs.zIndex, posicao: cs.position, cursor: cs.cursor, transicao: cs.transitionDuration, imagem_fundo: cs.backgroundImage, opacidade: cs.opacity, filtro_fundo: cs.backdropFilter, transformacao: cs.transform, animacao: cs.animationName, expandido: e.getAttribute('aria-expanded'), popup: e.getAttribute('aria-haspopup')}); });
   const H = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
   const o = document.createElement('script'); o.type = 'application/json'; o.id = 'cis-medidas';
   o.textContent = JSON.stringify({H, W: innerWidth, titulo: document.title, itens: L}).replace(/</g, '\\u003c'); document.body.appendChild(o);
@@ -165,7 +165,7 @@ def elementos_medidos(med):
             continue
         tg = it.get("tag")
         base = dict(caixa=[round(x, 5), round(y, 5), round(w, 5), round(h, 5)], manual=True, editado=True, do_site=True,
-                    estilo_site={k: it.get(k) for k in ("cor", "fundo", "fonte", "tam", "raio", "sombra", "z", "posicao", "cursor", "transicao")})
+                    estilo_site={k: it.get(k) for k in ("cor", "fundo", "fonte", "tam", "raio", "sombra", "z", "posicao", "cursor", "transicao", "imagem_fundo", "opacidade", "filtro_fundo", "transformacao", "animacao", "expandido", "popup")})
         if tg in ("a", "button") or it.get("role") in ("button", "link") or (tg == "input" and it.get("tipo") in ("submit", "button", "reset")):
             if not it.get("texto") and w * h < 1e-4:
                 continue

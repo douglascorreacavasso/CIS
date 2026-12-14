@@ -56,3 +56,6 @@ A aba Estrutura registra sombras CSS medidas e pistas de sombra em capturas (gra
 
 ### Formulários sem contorno
 A estrutura também propõe grupos sem painel explícito quando existem dois ou mais campos alinhados verticalmente, com dimensões e intervalos próximos, e um botão de ação logo abaixo. A aba Estrutura lista os grupos e seus campos e ações. Não são criados containers no HTML nem destinos de envio automaticamente; a hipótese precisa de conferência.
+
+### Camadas, estilos e interação acessível
+A estrutura lista sobreposições parciais de caixas (não estabelece a ordem das camadas), degradês, transparência, desfoque de fundo, animações e popups declarados no DOM. Esses estilos são dados de diagnóstico, não efeitos reconstruídos automaticamente. Nos sites gerados, botões nativos usam a ativação de teclado do navegador; controles personalizados sintetizam um único clique, sem interceptar a digitação dos campos. Foco visível e preferência de movimento reduzido são respeitados nos controles e no motor principal. O roteiro Chromium inclui captura móvel e teste de Enter/Espaço quando há botão nativo na amostra.

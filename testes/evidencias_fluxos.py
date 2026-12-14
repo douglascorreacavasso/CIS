@@ -38,6 +38,28 @@ def main():
             page.wait_for_function("window.atual && !window.atual.rascunho && window.atual.url !== 'about:blank'", timeout=300000)
             page.locator("#site").wait_for(state="visible")
             page.screenshot(path=str(out / "01-imagem-site.png"))
+            # Testa a página gerada diretamente no Chromium, incluindo teclado.
+            url = page.evaluate("window.atual.url")
+            preview = browser.new_page(viewport={"width":390,"height":844}, reduced_motion="reduce")
+            preview.goto(FluxosSite.base + url, wait_until="domcontentloaded")
+            preview.evaluate("""() => {
+                const el = document.querySelector('[data-clicavel] button');
+                if (!el) return;
+                const pai = el.closest('[data-clicavel]');
+                window.__cisTeclas = 0;
+                window.CIS_ACAO = window.CIS_ACAO || {};
+                window.CIS_ACAO[pai.id] = {acao:'teste'};
+                window.cisAcao = () => { window.__cisTeclas++; return true; };
+            }""")
+            if preview.locator('[data-clicavel] button').count():
+                btn = preview.locator('[data-clicavel] button').first
+                btn.focus()
+                btn.press("Enter")
+                assert preview.evaluate("window.__cisTeclas") == 1
+                btn.press("Space")
+                assert preview.evaluate("window.__cisTeclas") == 2
+            preview.screenshot(path=str(out / "01b-site-celular.png"))
+            preview.close()
             page.evaluate("document.querySelector('#barra-proj button').click()")
             page.locator('#central button[data-c="site"]').click()
             with page.expect_file_chooser(timeout=15000) as fc:

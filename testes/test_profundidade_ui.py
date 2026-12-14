@@ -25,3 +25,17 @@ class ProfundidadeUI(unittest.TestCase):
            dict(id="b",tipo="painel",ignorar=True,caixa=[.1,.1,.5,.5])]
         self.assertEqual("sombra_css",pistas(img,e)[0]["tipo"])
         self.assertEqual(1,len(pistas(img,e)))
+
+
+    def test_camadas_e_estilos_medidos(self):
+        from profundidade_ui import camadas
+        e=[dict(id="a",tipo="painel",caixa=[.1,.1,.4,.4],do_site=True,
+                estilo_site={"imagem_fundo":"linear-gradient(red, blue)","opacidade":"0.7","filtro_fundo":"blur(4px)","popup":"menu"}),
+           dict(id="b",tipo="cartao",caixa=[.3,.3,.4,.4]),
+           dict(id="c",tipo="campo",caixa=[.15,.15,.1,.1]),
+           dict(id="d",tipo="painel",caixa=[.8,.8,.1,.1],estilo_site={"opacidade":"0.5"})]
+        r=camadas(e)
+        self.assertEqual("indeterminada",r["ordem"])
+        self.assertEqual([{"a":"a","b":"b","fracao_a":.25,"fracao_b":.25}],r["pares"])
+        self.assertEqual(["degrade_css","opacidade_css","desfoque_fundo_css","popup_declarado"],r["estilos"][0]["sinais"])
+        self.assertEqual(1,len(r["estilos"]))
