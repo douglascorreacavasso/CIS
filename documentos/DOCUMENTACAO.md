@@ -26,6 +26,12 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 29 — contenção de ondulações na ampliação (14/12/2026)
+
+Base conferida: `af0e21f40013aac4fec1e63b977252144293fcdf`. Novo modo experimental Contornos seguros na terceira receita: após a ampliação Lanczos e contenção clássica, limita cada amostra ao intervalo das quatro amostras adjacentes na resolução de entrada. Preserva as regiões protegidas segundo a política anterior. O modo Clássico permanece como padrão e a quarta receita não foi modificada. O novo modo pode reduzir contraste fino legítimo, razão pela qual a prévia exige aprovação.
+
+Commits `7f52e7e829da92b5583ca5a7762f7cf0937cc7e9`, `1eb1e8c0e0ec11b6664b1ce580b4a4f1e0e4e7b3`, `29660c4befc37109c0e1e99e63baa7955012b94c`, `372833241a70bcd48edbd72260fb9a0aadbb246e`. Três testes novos verificam superfícies constantes em bordas de contraste horizontal e vertical em 2× e 4×, equivalência do modo clássico, proteção e fluxo de prévia pela API. CI ainda não confirmada. https://github.com/douglascorreacavasso/CIS/actions/runs/49281282122. O teste usa degraus sintéticos com referência conhecida, não demonstra recuperação óptica nem redução de resíduos de marca em fotografias. O lote de 13 fotos não foi reprocessado e não houve homologação visual do navegador.
+
 ### Rodada 28 — otimização da ampliação fotográfica (14/12/2026)
 
 Base conferida: `45c61c55fb194a3e97991ff5f1f30e8aba6f5157`. Na terceira receita, a contenção de halos usa broadcasting em faixas de 32 linhas nativas, eliminando dois buffers RGB de limites na resolução ampliada. A restauração das regiões protegidas usa máscaras por faixa. A ampliação Lanczos e os limites de intensidade permanecem os mesmos. O fator de escala deve ser inteiro 1, 2 ou 4; máscaras com tipos incompatíveis, valores não finitos ou negativos são recusadas. As quatro receitas permanecem disponíveis.
