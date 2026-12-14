@@ -26,6 +26,12 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 27 — aplicação em faixas e proteção em múltiplas resoluções (14/12/2026)
+
+Base conferida: `646ab4c485628549014ecbf9a91bff30f38ed5f5`. A aplicação das correções existentes na quarta receita agora trabalha em faixas de 64 linhas, evitando criar temporários float32 de toda a imagem para a subtração, saturação e arredondamento. A auditoria reutiliza o mapa de diferenças. A máscara de proteção é validada antes de processar; nos modos Validado e Curvo, a redução da máscara usa ponto flutuante para não perder uma única amostra protegida em 4×. A redução histórica permanece no Legado. Os filtros de geração de correções e seus limites não foram ampliados.
+
+Commits `4762fc5c7b476c0c87b47431a058dd558abe00ef` e `6dd92ffba31619be4d775a7547798027b9a1df70`. Três novos testes verificam equivalência pixel a pixel do cálculo em faixas em 12 combinações de dimensões e tamanho de faixa, máscaras malformadas e proteção de amostra única em 4×. Resultado da CI ainda não confirmado. https://github.com/douglascorreacavasso/CIS/actions/runs/49229456556. A aplicação em faixas reduz temporários por construção; não foi medida a RAM total nem o tempo em fotografias reais. Ainda existem buffers integrais no algoritmo. As 13 fotografias Titanic não foram reprocessadas; não há comprovação de melhora visual adicional.
+
 ### Rodada 26 — consistência da auditoria e proteção contra entradas inválidas (14/12/2026)
 
 Base conferida: `222e1a4d976536861b6a251359c96d2376a224b2`. O auditor da quarta receita agora valida dimensões, tipos, proporção da escala e máscaras finitas não negativas. Normaliza máscaras de intensidade para booleanas antes das operações. A contagem de componentes aprovadas considera apenas alterações que efetivamente sobreviveram à proteção e ao filtro multiescala; a quantidade de referências aceitas é informada separadamente. Os métodos Legado, Validado e Curvo permanecem disponíveis. A geração dos candidatos não foi modificada.
