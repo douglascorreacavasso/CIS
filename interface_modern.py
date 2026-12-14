@@ -62,8 +62,11 @@ TIPOS_INPUT = {"email", "password", "tel", "search", "url", "text"}
 
 def tipo_input(el):
     explicito = el.get("tipo_input")
-    if explicito in TIPOS_INPUT:
+    if isinstance(explicito, str) and explicito in TIPOS_INPUT:
         return explicito
+    medido = el.get("campo_tipo")
+    if el.get("do_site") and isinstance(medido, str) and medido in TIPOS_INPUT:
+        return medido
     t = normalizar(el.get("texto"))
     # Evitar transformar "confirmar e-mail" e outros textos livres em input especial.
     grupos = {

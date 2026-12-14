@@ -38,6 +38,28 @@ def main():
             page.wait_for_function("window.atual && !window.atual.rascunho && window.atual.url !== 'about:blank'", timeout=300000)
             page.locator("#site").wait_for(state="visible")
             page.screenshot(path=str(out / "01-imagem-site.png"))
+            # Testa a página gerada diretamente no Chromium, incluindo teclado.
+            url = page.evaluate("window.atual.url")
+            preview = browser.new_page(viewport={"width":390,"height":844}, reduced_motion="reduce")
+            preview.goto(FluxosSite.base + url, wait_until="domcontentloaded")
+            preview.evaluate("""() => {
+                const el = document.querySelector('[data-clicavel] button');
+                if (!el) return;
+                const pai = el.closest('[data-clicavel]');
+                window.__cisTeclas = 0;
+                window.CIS_ACAO = window.CIS_ACAO || {};
+                window.CIS_ACAO[pai.id] = {acao:'teste'};
+                window.cisAcao = () => { window.__cisTeclas++; return true; };
+            }""")
+            if preview.locator('[data-clicavel] button').count():
+                btn = preview.locator('[data-clicavel] button').first
+                btn.focus()
+                btn.press("Enter")
+                assert preview.evaluate("window.__cisTeclas") == 1
+                btn.press("Space")
+                assert preview.evaluate("window.__cisTeclas") == 2
+            preview.screenshot(path=str(out / "01b-site-celular.png"))
+            preview.close()
             page.evaluate("document.querySelector('#barra-proj button').click()")
             page.locator('#central button[data-c="site"]').click()
             with page.expect_file_chooser(timeout=15000) as fc:
@@ -61,6 +83,62 @@ def main():
             page.locator('#vazio-modo [data-x="criar"]').click()
             page.wait_for_function("window.atual && window.atual.analise.pagina_em_branco && !window.atual.rascunho", timeout=300000)
             page.screenshot(path=str(out / "04-do-zero.png"))
+            # Exercita o motor novo em uma página real, não só em strings CSS.
+            from test_fluxos_site import data_uri
+            html = """<!doctype html><html><head><style>
+            body{margin:0;background:#203046;color:white;font:20px sans-serif}
+            button{position:absolute;left:120px;top:120px;width:260px;height:64px;
+              color:white;background:linear-gradient(120deg,#204a80,#9864bc);
+              opacity:.85;border:2px solid #8ea9cc;border-radius:12px;
+              box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
+            </style></head><body><button aria-haspopup="menu" aria-controls="opcoes">Salvar alterações</button><div id="opcoes" hidden><a href="https://example.com/">Ajuda</a><button>Opção local</button><button aria-haspopup="menu" aria-controls="sub">Produtos</button><div id="sub" hidden><a href="https://example.com/produtos">Catálogo</a></div></div></body></html>"""
+            j = FluxosSite.post("/api/importar_site", {"nome":"estilos_dom_fixture",
+                "arquivos":[{"caminho":"index.html","dados":data_uri(html.encode(),"text/html")}],
+                "opcoes":{"modo":"recriado","animacao":"nenhuma","entrada3d":False,"variantes":False}})
+            medido = next(e for e in j["analise"]["elementos"] if e.get("do_site") and e.get("tipo")=="botao")
+            assert "linear-gradient" in medido["estilo_site"]["imagem_fundo"]
+            original = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
+            original.goto(FluxosSite.base + "/saidas/" + j["id"] + "/site_original/index.html")
+            original.screenshot(path=str(out / "05-estilos-original.png"))
+            original.close()
+            reconstruido = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
+            reconstruido.goto(FluxosSite.base + j["url"],wait_until="domcontentloaded")
+            btn = reconstruido.locator('[id="'+medido["id"]+'"] button')
+            btn.wait_for(state="visible")
+            css = btn.evaluate("(e) => { const s=getComputedStyle(e); return {fundo:s.backgroundImage,opacidade:s.opacity,vidro:s.backdropFilter,raio:s.borderRadius}; }")
+            assert "linear-gradient" in css["fundo"], css
+            assert abs(float(css["opacidade"])-.85)<.01, css
+            assert "blur(" in css["vidro"], css
+            assert css["raio"] != "0px", css
+            reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
+            from comparar_capturas import salvar
+            salvar(out / "05-estilos-original.png", out / "06-estilos-reconstruido.png",
+                   out / "comparacao-estilos.json")
+            btn.click()
+            popup = reconstruido.locator("#cis-menu-popup")
+            popup.wait_for(state="visible")
+            assert popup.locator("a").get_attribute("href") == "https://example.com/"
+            assert popup.get_by_role("button",name="Opção local").is_disabled()
+            assert btn.get_attribute("aria-expanded") == "true"
+            reconstruido.screenshot(path=str(out / "07-menu-aberto.png"))
+            popup.get_by_role("button",name="Produtos, submenu").click()
+            assert popup.is_visible(), "Submenu foi fechado durante o clique"
+            assert popup.get_by_role("link",name="Catálogo").get_attribute("href") == "https://example.com/produtos"
+            reconstruido.screenshot(path=str(out / "08-submenu.png"))
+            reconstruido.keyboard.press("ArrowLeft")
+            assert popup.get_by_role("button",name="Produtos, submenu").evaluate("(e) => e === document.activeElement")
+            reconstruido.keyboard.press("Escape")
+            assert popup.is_hidden()
+            assert btn.get_attribute("aria-expanded") == "false"
+            assert btn.evaluate("(e) => e === document.activeElement")
+            # Também verifica ativação por teclado e fechamento externo.
+            btn.press("Enter")
+            assert popup.is_visible()
+            popup.get_by_role("button",name="Produtos, submenu").press("Enter")
+            assert popup.get_by_role("link",name="Catálogo").is_visible()
+            reconstruido.mouse.click(4,4)
+            assert popup.is_hidden()
+            reconstruido.close()
             browser.close()
     finally:
         FluxosSite.doClassCleanups()

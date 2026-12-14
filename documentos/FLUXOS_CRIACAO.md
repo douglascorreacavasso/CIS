@@ -44,3 +44,32 @@ Execute `python -m pip install playwright`, `python -m playwright install chromi
 
 ### Interfaces modernas sem neon
 Botões de ação com preenchimento uniforme, contraste local e texto central de OCR confiável preservam a caixa mesmo sem brilho ou borda. A evidência não confirma que a ação existia no original; configure o destino no editor. Campos com rótulos reconhecidos passam a usar tipos HTML nativos (e-mail, senha, telefone, busca e URL). Os demais continuam texto. Nenhum envio de formulário ou backend é inferido. Testes: `python -m unittest discover -s testes -p test_interface_modern.py -v`.
+
+### Medição de sites importados
+A medição agora considera o viewport final da captura, recorta caixas parcialmente fora da tela e reconhece controles ARIA (`role=button/link`). Registra sombra, posição, cursor, z-index e duração de transição como evidência do DOM, não como prova do efeito em hover. Tipos nativos conhecidos dos inputs são preservados; a análise não copia valores preenchidos dos campos (o arquivo original continua intacto). A reconstrução ainda não replica o backend nem todos os controles especiais.
+
+### Hierarquia visual e efeitos sugeridos
+Na aba Estrutura, após gerar/atualizar, aparece uma árvore dos elementos e grupos prováveis de formulário. Um container só recebe um filho se praticamente o contiver e tiver área maior; sobreposição parcial não cria parentesco. As sugestões de foco, realce e zoom são metadados consultivos, não mudam efeitos já escolhidos, nem simulam o backend. A lista usa até 2.000 elementos válidos e não modifica a malha visual. Teste: `python -m unittest discover -s testes -p test_hierarquia_ui.py -v`.
+
+### Relevo visual e responsividade
+A aba Estrutura registra sombras CSS medidas e pistas de sombra em capturas (gradiente exterior em pelo menos dois lados, fundo estável). São indícios de relevo 2D, não profundidade física nem prova de ordem de camadas. A geometria e os efeitos originais não são alterados. No plano móvel, janelas de recorte próximas das bordas respeitam o limite de ampliação e o corte para evitar repetição não invade uma região ocupada. Capturas verticais continuam sem divisão. Testes novos: `test_profundidade_ui.py` e `test_layout_responsivo.py`.
+
+### Formulários sem contorno
+A estrutura também propõe grupos sem painel explícito quando existem dois ou mais campos alinhados verticalmente, com dimensões e intervalos próximos, e um botão de ação logo abaixo. A aba Estrutura lista os grupos e seus campos e ações. Não são criados containers no HTML nem destinos de envio automaticamente; a hipótese precisa de conferência.
+
+### Camadas, estilos e interação acessível
+A estrutura lista sobreposições parciais de caixas (não estabelece a ordem das camadas), degradês, transparência, desfoque de fundo, animações e popups declarados no DOM. Esses estilos são dados de diagnóstico, não efeitos reconstruídos automaticamente. Nos sites gerados, botões nativos usam a ativação de teclado do navegador; controles personalizados sintetizam um único clique, sem interceptar a digitação dos campos. Foco visível e preferência de movimento reduzido são respeitados nos controles e no motor principal. O roteiro Chromium inclui captura móvel e teste de Enter/Espaço quando há botão nativo na amostra.
+
+### Reconstrução de estilos medidos
+No modo **Recriado**, botões, campos, cartões e painéis importados do DOM podem usar propriedades CSS computadas: cor, degradê, borda, raio, sombra, opacidade e desfoque de fundo. O motor converte medidas em px para cqw e aceita somente valores visuais restritos, sem URLs ou CSS arbitrário. Modos Fiel/Misto e a escolha explícita de manter desenho permanecem intactos. Efeitos manuais/aprendidos têm prioridade. Isso não recupera eventos, menus ou animações originais; fundos com transparência podem diferir quando o fundo reconstruído não coincide.
+
+O roteiro de evidências também importa uma página com botão de degradê, opacidade, borda e vidro, verifica propriedades computadas na reconstrução e salva `05-estilos-original.png` e `06-estilos-reconstruido.png`. A escala das medidas usa a largura original da captura, inclusive quando a imagem foi reduzida para análise.
+
+### Menus funcionais declarados
+Controles importados com `aria-haspopup=menu/true` e `aria-controls` apontando para um popup têm seus rótulos e links coletados sem executar cliques. A reconstrução abre um menu local com navegação por teclado, Escape e clique externo; somente destinos HTTP/HTTPS explícitos são habilitados. Links relativos, âncoras e ações JS não recuperadas ficam desativados (o site-fonte mantém o código). Botões originalmente desativados não disparam ações. Escolhas manuais de ação ou link de projeto prevalecem. O roteiro Chromium verifica o menu aberto e fechado e gera `07-menu-aberto.png`.
+
+### Submenus declarados
+A importação percorre popups associados por ARIA em até quatro níveis (80 itens no total por controle), evita ciclos e não repete opções internas no menu pai. O runtime oferece navegação por níveis, Voltar, seta esquerda e restauração de foco, mantendo os destinos não recuperáveis desativados. O teste Chromium abre um submenu, verifica o link e retorna ao acionador antes de fechar. A aparência original dos popups e seus eventos JS não são reproduzidos automaticamente.
+
+### Correção de submenu e comparação quantitativa
+Na execução 49229367491, os testes unitários e HTTP passaram, mas o Chromium não encontrou o link do submenu depois do clique. A correção trata o clique externo na fase de captura, antes de renderizar e remover o botão anterior; também evita rolagem involuntária ao restaurar foco. A regressão verifica mouse, teclado, retorno de foco e fechamento externo. O novo `comparar_capturas.py` calcula erro absoluto médio RGB, porcentagem de pixels diferentes e porcentagem com desvio superior a 20, em capturas de dimensões idênticas, sem redimensionar. O roteiro publica `comparacao-estilos.json`; as métricas não implicam aprovação visual nem medem equivalência funcional.

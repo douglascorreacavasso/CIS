@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 EXT_OK = {".html", ".htm", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".ico",
           ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".webm", ".mp3", ".txt", ".xml"}
@@ -18,14 +19,46 @@ LARG = 1440
 ALT_MAX = 4200
 
 MEDIR = r"""<script>(function(){ function go(){ try {
-  const S = 'a,button,[role=button],input,select,textarea,h1,h2,h3,h4,img,video,nav,form,label,p,li';
+  const S = 'a,button,[role=button],[role=link],input,select,textarea,h1,h2,h3,h4,img,video,nav,form,label,p,li';
   const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.width > 6 && r.height > 6; };
+  // Só lê o popup explicitamente associado ao botão; não executa cliques.
+  const menu = (e, vistos=new Set(), nivel=0, limite={n:80}) => {
+    if (nivel>3 || limite.n<=0) return [];
+    const popup = e.getAttribute('aria-haspopup');
+    if (!['true','menu'].includes(popup)) return [];
+    const ids = (e.getAttribute('aria-controls') || '').trim().split(/\s+/);
+    if (ids.length !== 1 || !ids[0]) return [];
+    const alvo = document.getElementById(ids[0]);
+    if (!alvo || alvo === e || alvo.contains(e) || vistos.has(alvo)) return [];
+    const caminho = new Set(vistos); caminho.add(alvo);
+    const seletor='a[href],button,[role=menuitem]';
+    const todos=Array.from(alvo.querySelectorAll(seletor));
+    // Evita repetir opções de um submenu aninhado no container pai.
+    const subAlvos=todos.filter(q=>['true','menu'].includes(q.getAttribute('aria-haspopup'))).map(q=>document.getElementById(q.getAttribute('aria-controls')||'')).filter(q=>q && q!==alvo && alvo.contains(q));
+    const diretos=todos.filter(q=>!subAlvos.some(a=>a.contains(q)) && !q.parentElement.closest(seletor));
+    const saida=[];
+    for(const q of diretos.slice(0,40)){
+      if(limite.n<=0)break;
+      limite.n--;
+      const item={texto:(q.getAttribute('aria-label') || q.textContent || '').trim().slice(0,120),
+        href:q.getAttribute('href') || '',desativado:q.matches(':disabled') || q.getAttribute('aria-disabled')==='true'};
+      const filhos=menu(q,caminho,nivel+1,limite);
+      if(filhos.length)item.filhos=filhos;
+      saida.push(item);
+    }
+    return saida;
+  };
   const L = []; document.querySelectorAll(S).forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect();
     if (e.closest('a,button') && e.closest('a,button') !== e && !/^(IMG)$/.test(e.tagName)) return;
-    const cs = getComputedStyle(e);
-    L.push({tag: e.tagName.toLowerCase(), x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, texto: (e.innerText || e.value || e.alt || e.placeholder || '').trim().slice(0, 120),
-      href: e.getAttribute('href') || '', tipo: e.getAttribute('type') || '', nome: e.getAttribute('name') || e.id || '', src: e.getAttribute('src') || '',
-      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius}); });
+    const cs = getComputedStyle(e), tag = e.tagName.toLowerCase(), role = e.getAttribute('role') || '';
+    // Não copiar valores digitados, selecionados ou pré-preenchidos para a análise.
+    const control = /^(input|textarea|select)$/.test(tag);
+    const tipo = e.getAttribute('type') || '';
+    const rotulo = e.getAttribute('aria-label') || e.placeholder || (e.labels ? Array.from(e.labels).map(l=>l.innerText).join(' ') : '') || '';
+    const texto = control ? (rotulo || (/^(submit|button|reset)$/i.test(tipo) ? e.getAttribute('value') : '') || '') : (e.innerText || e.getAttribute('aria-label') || e.alt || '');
+    L.push({tag, role, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, texto: texto.trim().slice(0, 120),
+      href: e.getAttribute('href') || '', tipo, nome: e.getAttribute('name') || e.id || '', src: e.getAttribute('src') || '',
+      cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, raio: cs.borderRadius, borda_largura: cs.borderWidth, borda_cor: cs.borderColor, borda_estilo: cs.borderStyle, sombra: cs.boxShadow, z: cs.zIndex, posicao: cs.position, cursor: cs.cursor, transicao: cs.transitionDuration, imagem_fundo: cs.backgroundImage, opacidade: cs.opacity, filtro_fundo: cs.backdropFilter, transformacao: cs.transform, animacao: cs.animationName, expandido: e.getAttribute('aria-expanded'), popup: e.getAttribute('aria-haspopup'), menu: menu(e), desativado: e.matches(':disabled') || e.getAttribute('aria-disabled')==='true'}); });
   const H = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
   const o = document.createElement('script'); o.type = 'application/json'; o.id = 'cis-medidas';
   o.textContent = JSON.stringify({H, W: innerWidth, titulo: document.title, itens: L}).replace(/</g, '\\u003c'); document.body.appendChild(o);
@@ -86,7 +119,7 @@ def _com_medidor(entrada):
 
 
 def _uri(p):
-    return "file:///" + os.path.abspath(p).replace("\\", "/").lstrip("/")
+    return Path(p).resolve().as_uri()
 
 
 def medir_e_fotografar(entrada, png):
@@ -112,15 +145,23 @@ def medir_e_fotografar(entrada, png):
                             "--virtual-time-budget=8000", "--screenshot=" + png, _uri(entrada)], capture_output=True, timeout=90)
             med["H_foto"] = H
             if m and os.path.exists(png) and med.get("itens") is not None:
-                return med, png
+                # Repetir medidas com o tamanho final da captura (vh, sticky e media queries).
+                r2 = subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + perfil, "--window-size=%d,%d" % (LARG, H)] + extra + [
+                                    "--virtual-time-budget=12000", "--dump-dom", _uri(cop)], capture_output=True, timeout=90)
+                m2 = re.search(r'<script type="application/json" id="cis-medidas">(.*?)</script>', r2.stdout.decode("utf-8", "replace"), re.S)
+                if m2:
+                    med = json.loads(m2.group(1))
+                    med["H_foto"] = H
+                    return med, png
           except Exception:
             pass                      # (12/11) navegador travou (Mac/Linux sem sandbox, perfil preso): tenta o Playwright
         js = os.path.join(perfil, "medir.js")
         with open(js, "w", encoding="utf-8") as fh:
             fh.write("""const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:900}});
 await p.goto(%s);await p.waitForFunction(()=>document.getElementById('cis-medidas'),null,{timeout:20000});const t=await p.evaluate(()=>{const e=document.getElementById('cis-medidas');return e?e.textContent:null});
-const m=t?JSON.parse(t):{H:900,itens:[]};const H=Math.min(%d,Math.max(600,m.H||900));m.H_foto=H;await p.setViewportSize({width:%d,height:H});await p.goto(%s);await p.waitForTimeout(500);
-await p.screenshot({path:%s});console.log(JSON.stringify(m));await b.close();})();""" % (LARG, json.dumps(_uri(cop)), ALT_MAX, LARG, json.dumps(_uri(entrada)), json.dumps(png)))
+let m=t?JSON.parse(t):{H:900,itens:[]};const H=Math.min(%d,Math.max(600,m.H||900));await p.setViewportSize({width:%d,height:H});await p.goto(%s);
+await p.waitForFunction(()=>document.getElementById('cis-medidas'),null,{timeout:20000});m=JSON.parse(await p.locator('#cis-medidas').textContent());m.H_foto=H;
+await p.screenshot({path:%s});console.log(JSON.stringify(m));await b.close();})();""" % (LARG, json.dumps(_uri(cop)), ALT_MAX, LARG, json.dumps(_uri(cop)), json.dumps(png)))
         env = os.environ.copy()
         local_modules = os.path.join(os.path.dirname(os.path.abspath(__file__)), "node_modules")
         env["NODE_PATH"] = os.pathsep.join(filter(None, [local_modules, env.get("NODE_PATH")]))
@@ -144,16 +185,24 @@ def elementos_medidos(med):
     out, n = [], 0
     for it in med.get("itens") or []:
         x, y, w, h = it["x"] / W, it["y"] / H, it["w"] / W, it["h"] / H
-        if y >= 1 or x >= 1 or w <= 0 or h <= 0:
+        x1, y1 = min(1.0, x + w), min(1.0, y + h)
+        x, y = max(0.0, x), max(0.0, y)
+        w, h = x1 - x, y1 - y
+        if w <= 0 or h <= 0:
             continue
-        w, h = min(w, 1 - x), min(h, 1 - y)
         tg = it.get("tag")
         base = dict(caixa=[round(x, 5), round(y, 5), round(w, 5), round(h, 5)], manual=True, editado=True, do_site=True,
-                    estilo_site={k: it.get(k) for k in ("cor", "fundo", "fonte", "tam", "raio")})
-        if tg in ("a", "button") or (tg == "input" and it.get("tipo") in ("submit", "button")):
+                    estilo_site={k: it.get(k) for k in ("cor", "fundo", "fonte", "tam", "raio", "borda_largura", "borda_cor", "borda_estilo", "sombra", "z", "posicao", "cursor", "transicao", "imagem_fundo", "opacidade", "filtro_fundo", "transformacao", "animacao", "expandido", "popup")})
+        if tg in ("a", "button") or it.get("role") in ("button", "link") or (tg == "input" and it.get("tipo") in ("submit", "button", "reset")):
             if not it.get("texto") and w * h < 1e-4:
                 continue
             e = dict(base, tipo="botao", texto=it.get("texto") or "", link=it.get("href") or "")
+            from menus_dom import itens
+            menu = itens(it.get("menu"))
+            if menu:
+                e["menu_site"] = menu
+            if it.get("desativado"):
+                e["desativado_site"] = True
         elif tg in ("input", "select", "textarea"):
             e = dict(base, tipo="campo", texto=it.get("texto") or it.get("nome") or "", campo_tipo=it.get("tipo") or tg)
         elif tg in ("h1", "h2", "h3", "h4"):

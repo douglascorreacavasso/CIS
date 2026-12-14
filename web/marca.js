@@ -6,7 +6,7 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const NOMES = {historico: 'Versão histórica', receita: 'Receita encadeada', carimbo: 'Carimbo (só a logo)', camada: 'Tirar a camada', frequencias: 'Frequências', particulas: 'Partículas', telea: 'Telea (OpenCV)', ns: 'Navier-Stokes',
+const NOMES = {residual: 'Quarta receita (resíduos)', qualidade: 'Terceira receita (qualidade)', acabamento: 'Segunda receita (acabamento)', historico: 'Versão histórica', receita: 'Receita encadeada', carimbo: 'Carimbo (só a logo)', camada: 'Tirar a camada', frequencias: 'Frequências', particulas: 'Partículas', telea: 'Telea (OpenCV)', ns: 'Navier-Stokes',
   clonagem: 'Clonagem', lama: 'LaMa (rede neural)', varias_fotos: 'Várias fotos', tons: 'Tons → cores', grupos: 'Grupos de pixels', consenso: 'Consenso de todos',
   'camada~borda_larga': 'Ajuste: borda larga', 'camada~borda_justa': 'Ajuste: borda justa', 'camada~mais_textura': 'Ajuste: mais textura',
   'camada~menos_textura': 'Ajuste: menos textura', 'camada~pega_mais': 'Ajuste: pega mais marca', 'camada~pega_menos': 'Ajuste: pega menos marca', 'camada~duas_camadas': 'Ajuste: 2 camadas (contorno)'};
@@ -103,6 +103,13 @@ A.innerHTML = `<div class="ma-top"><b>Remoção de marca d'água</b>
   <div class="bloco" data-b="cands" hidden><h3>3 · Resultados dos motores</h3><div class="dica">O seletor sugeriu um resultado. Compare antes de aprovar; clique em outro para trocar; 👍 ensina que ele foi o melhor, 👎 que ficou ruim.</div><div class="cands" style="margin-top:8px"></div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button data-a="outras" class="prim" title="ficou errado: a oficina monta combinações novas (outra ordem dos motores e outras variáveis) para esta foto; o que você aprovar vira receita">👎 Tá errado: outras combinações</button><button data-a="ajustar" title="nenhum ficou bom: roda a camada com outras variáveis (borda, textura, quanto pega) e o que você aprovar vira receita">👎 Tentar com ajustes</button>
     <button data-a="apr" title="fórmulas, receitas, regras e quanto o seletor já acerta as suas escolhas">📈 Aprendizado</button></div></div>
+  <div class="bloco"><h3>4 · Segunda receita (acabamento)</h3><div class="dica">Trabalha na imagem já restaurada. A primeira versão permanece intacta até você aceitar uma prévia. Use a caneta Defeito para indicar regiões específicas, ou teste o acabamento conservador na seleção anterior.</div>
+    <select data-a="acabamento_modo" style="width:100%;margin:6px 0"><option value="anterior">Seleção anterior · superfícies lisas</option><option value="marcado">Defeitos marcados · comparar variantes</option></select>
+    <button data-a="acabamento" style="width:100%">Gerar segunda receita</button><div data-b="acabamento" hidden></div></div>
+  <div class="bloco"><h3>5 · Terceira receita (qualidade)</h3><div class="dica">Depois do acabamento: corrige pixels isolados, conserva bordas e amplia com contenção de halos. A ampliação não recupera detalhe óptico perdido. Confira a prévia antes de aceitar.</div>
+    <select data-a="qualidade_fator" style="width:100%;margin:6px 0"><option value="2">2× resolução</option><option value="1">Sem ampliação</option><option value="4">4× resolução</option></select>
+    <button data-a="qualidade" style="width:100%">Gerar qualidade final</button><div data-b="qualidade" hidden></div></div>
+  <div class="bloco"><h3>6 · Quarta receita (resíduos)</h3><div class="dica">Após a qualidade final, tenta corrigir pequenos artefatos nas áreas já restauradas. Compare antes de aceitar.</div><select data-a="residual_modo" style="width:100%;margin:6px 0"><option value="validado">Validado (conservador)</option><option value="curvo">Validado · superfícies curvas (experimental)</option><option value="legado">Método anterior (comparação)</option></select><button data-a="residual" style="width:100%">Gerar acabamento residual</button><div data-b="residual" hidden></div></div>
   <div class="bloco"><h3>Histórico de resultados</h3><div class="dica">Cada resultado anterior é guardado localmente. Compare e recupere uma versão sem treinar os motores.</div><button data-a="historico" style="width:100%;margin-top:6px">Ver versões anteriores</button><div data-b="historico" hidden></div></div>
   <div class="bloco"><h3>Resolução</h3><label class="dica">Como aumentar <select data-a="srmodo" style="width:100%;margin:4px 0 8px"><option value="rede">Rede FSRCNN (mais fiel na média)</option><option value="bordas">4 em 1 pelas bordas (linhas retas, sem escada)</option><option value="bordas+rede">As duas juntas</option></select></label>
   <button data-a="aumentar" disabled style="width:100%">Melhorar resolução da foto limpa (2×)</button><div class="dica" style="margin-top:6px">Roda sem internet. "4 em 1": cada pixel vira 4 seguindo a direção da borda (o novo pixel é estimado ao longo da linha, não atravessando ela). Medido em fotos reais: rede 31,6 dB, bordas 30,8 dB, bicúbico 30,5 dB.</div></div>
@@ -262,6 +269,73 @@ async function aplicarResultado(f, url, cands, rel, reps){ f.limpa = url; f.cand
   if (f.imgLimpa && f.imgLimpa.naturalWidth === f.w) f.escala = 1;
   f.estado = (rel && rel.revisar && rel.revisar.length) ? 'rev' : 'ok'; S.ver = 'depois'; marcarVer(); painelRes(); desenharGal(); desenhar(); }
 
+async function acabamento(){ const f=F(); if(!f || !f.limpa)return aviso('Execute a primeira restauração.');
+  const box=$('[data-b=acabamento]',A); box.hidden=false; box.textContent='Gerando prévias…'; carga(true);
+  try{
+    const modo=$('[data-a=acabamento_modo]',A).value;
+    const j=await api('acabamento',{idx:f.idx,modo,marcas:f.defeito ? f.defeito.toDataURL('image/png') : '',proteger:f.prot.toDataURL('image/png')});
+    if(F()!==f){box.hidden=true;return;}
+    box.replaceChildren();
+    const nomes={plano:'Superfície lisa',lados:'Continuidade de linhas',lados_liso:'Interpolação direcional',entorno:'Preenchimento pelo entorno'};
+    const original=document.createElement('button'); original.textContent='Ver primeira etapa';original.onclick=()=>window.open(j.base,'_blank');box.append(original);
+    if(!Object.keys(j.candidatos).length){const p=document.createElement('p');p.textContent='Nenhuma prévia alterou a região. A primeira etapa foi preservada.';box.append(p);await qualidade();}
+    for(const [variante,v] of Object.entries(j.candidatos)){
+      const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0';
+      const img=document.createElement('img');img.src=v.img;img.alt=nomes[variante]||variante;img.style.cssText='width:96px;max-height:70px;object-fit:contain;cursor:zoom-in';img.onclick=()=>window.open(v.img,'_blank');
+      const bt=document.createElement('button');bt.textContent='Aceitar '+(nomes[variante]||variante);bt.onclick=async()=>{
+        if(F()!==f)return aviso('Selecione novamente a foto.');
+        carga(true);try{
+          const x=await api('aceitar_acabamento',{idx:f.idx,variante,base_sha:j.base_sha,sha:v.sha});
+          await aplicarResultado(f,x.resultado,{}, {escolhido:'acabamento',revisar:['Acabamento escolhido manualmente; confira a qualidade']},[]);
+          box.hidden=true;aviso('Segunda receita aplicada. Primeira etapa guardada no histórico.'); await qualidade();
+        }catch(e){aviso(e.message,true)}finally{carga(false)}
+      };row.append(img,bt);box.append(row);
+    }
+  }catch(e){box.textContent=e.message;aviso(e.message,true)}finally{carga(false)}
+}
+async function qualidade(){const f=F();if(!f || !f.limpa)return aviso('Execute a restauração primeiro.');
+  const box=$('[data-b=qualidade]',A);box.hidden=false;box.textContent='Gerando qualidade final…';carga(true);
+  try{
+    const fator=Number($('[data-a=qualidade_fator]',A).value);
+    const j=await api('qualidade',{idx:f.idx,fator,proteger:f.prot.toDataURL('image/png')});
+    if(F()!==f){box.hidden=true;return;}
+    box.replaceChildren();
+    const p=document.createElement('p');p.textContent=j.info.largura+' × '+j.info.altura+' · '+j.info.pixels_isolados_corrigidos+' pixels isolados corrigidos. Ampliação interpolada.';box.append(p);
+    for(const [nome,url] of [['Etapa anterior',j.base],['Prévia final',j.previa]]){
+      const b=document.createElement('button');b.textContent=nome;b.onclick=()=>window.open(url,'_blank');box.append(b);
+    }
+    const b=document.createElement('button');b.textContent='Aceitar qualidade final';b.onclick=async()=>{
+      if(F()!==f)return aviso('Selecione novamente a foto.');
+      carga(true);try{
+        const x=await api('aceitar_qualidade',{idx:f.idx,base_sha:j.base_sha,sha:j.sha});
+        await aplicarResultado(f,x.resultado,{}, {escolhido:'qualidade',revisar:['Confira a qualidade final em tamanho integral']},[]);
+        box.hidden=true;aviso('Terceira receita aplicada. Etapa anterior guardada no histórico.');await residual();
+      }catch(e){aviso(e.message,true)}finally{carga(false)}
+    };box.append(b);
+  }catch(e){box.textContent=e.message;aviso(e.message,true)}finally{carga(false)}
+}
+async function residual(){const f=F();if(!f || !f.limpa)return aviso('Execute as etapas anteriores.');
+  const box=$('[data-b=residual]',A);box.hidden=false;box.textContent='Gerando acabamento residual…';carga(true);
+  try{
+    const j=await api('residual',{idx:f.idx,modo:$('[data-a=residual_modo]',A).value,proteger:f.prot.toDataURL('image/png')});
+    if(F()!==f){box.hidden=true;return;}
+    box.replaceChildren();
+    const p=document.createElement('p');p.textContent=j.info.pixels_alterados+' pixels alterados; '+(j.info.pixels_recusados||0)+' rejeitados pela validação independente; '+(j.info.componentes_curvas||0)+' regiões com referência curva. Alteração não comprova melhora.';box.append(p);
+    for(const [nome,url] of [['Antes',j.base],['Depois',j.previa]]){
+      const b=document.createElement('button');b.textContent=nome;b.onclick=()=>window.open(url,'_blank');box.append(b);
+    }
+    if(j.info.pixels_alterados){
+      const b=document.createElement('button');b.textContent='Aceitar quarta receita';b.onclick=async()=>{
+        if(F()!==f)return aviso('Selecione novamente a foto.');
+        carga(true);try{
+          const x=await api('aceitar_residual',{idx:f.idx,base_sha:j.base_sha,sha:j.sha});
+          await aplicarResultado(f,x.resultado,{}, {escolhido:'residual',revisar:['Confira a qualidade final']},[]);
+          box.hidden=true;aviso('Quarta receita aplicada; terceira etapa guardada no histórico.');
+        }catch(e){aviso(e.message,true)}finally{carga(false)}
+      };box.append(b);
+    }
+  }catch(e){box.textContent=e.message;aviso(e.message,true)}finally{carga(false)}
+}
 async function historicoResultados(){ const f=F(); if(!f) return aviso('Selecione uma foto.');
   const box=$('[data-b=historico]',A); box.hidden=false; box.textContent='Carregando…'; carga(true);
   try { const j=await api('historico_resultados',{idx:f.idx});
@@ -383,6 +457,9 @@ A.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-t]
   if (b.dataset.t) { S.ferr = b.dataset.t; A.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); if (S.ver !== 'antes') { S.ver = 'antes'; marcarVer(); desenhar(); } return; }
   if (b.dataset.v) { S.ver = b.dataset.v; marcarVer(); return desenhar(); }
   const a = b.dataset.a;
+  if (a === 'acabamento') return acabamento();
+  if (a === 'qualidade') return qualidade();
+  if (a === 'residual') return residual();
   if (a === 'historico') return historicoResultados();
   if (a === 'ajustar') return ajustarVars(); if (a === 'outras') return outrasCombinacoes(); if (a === 'apr') return aprendizado();
   if (a === 'antigos') { e.preventDefault(); remover(true); return; }

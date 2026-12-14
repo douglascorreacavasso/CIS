@@ -651,6 +651,374 @@ class TestFluxoRealRestauracao(unittest.TestCase):
             self.assertEqual(state["sha256_original_png"],hashlib.sha256(original.read_bytes()).hexdigest())
             self.assertTrue(np.all(cv2.imread(str(original))==20+i*10))
 
+class TestSegundaReceita(unittest.TestCase):
+    setUp = TestFluxoRealRestauracao.setUp
+    b64 = staticmethod(TestFluxoRealRestauracao.b64)
+    chamar = TestFluxoRealRestauracao.chamar
+
+    def preparar(self):
+        y,x=np.mgrid[:80,:112]
+        ref=np.stack([40+x,50+y,30+x+y],axis=-1).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],np.uint8);m[29:43,46:60]=255
+        im=ref.copy();im[m>0]=225;im[5,5]=250
+        idx=self.chamar("enviar",imagem=self.b64(im))["idx"]
+        p=self.root/"qa";a=p/f"{idx:02d}_limpa.png"
+        base=im.copy();base[5,5]=ref[5,5]
+        self.api._gravar_png(a,base)
+        self.api._gravar_png(p/f"{idx:02d}_marca_total.png",m)
+        return idx,a,ref,base,m
+
+    def test_segunda_receita_preserva_primeira_e_recupera_gradiente(self):
+        idx,a,ref,base,m=self.preparar()
+        antes=a.read_bytes()
+        original=(a.parent/f"{idx:02d}.png").read_bytes()
+        with patch.object(self.api.CB,"tirar",side_effect=AssertionError("não deve repetir Carimbo")):
+            res=self.chamar("acabamento",idx=idx,modo="anterior")
+        self.assertFalse(res["aplicado"])
+        self.assertEqual(set(res["candidatos"]),{"plano"})
+        self.assertEqual(a.read_bytes(),antes)
+        cand=res["candidatos"]["plano"]
+        np.testing.assert_array_equal(cv2.imread(str(a.parent/f"{idx:02d}_acabamento_plano.png")),ref)
+        out=self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=res["base_sha"],sha=cand["sha"])
+        self.assertFalse(out["aprendizado"])
+        np.testing.assert_array_equal(cv2.imread(str(a)),ref)
+        self.assertEqual((a.parent/f"{idx:02d}.png").read_bytes(),original)
+        hist=Path(self.api._pasta_historico(a))/(res["base_sha"]+".png")
+        self.assertEqual(hist.read_bytes(),antes)
+
+    def test_previa_obsoleta_nao_substitui_edicao_posterior(self):
+        idx,a,ref,base,m=self.preparar()
+        res=self.chamar("acabamento",idx=idx,modo="anterior")
+        self.api._gravar_resultado(a,base+1)
+        antes=a.read_bytes()
+        with self.assertRaisesRegex(ValueError,"desatualizada"):
+            self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=res["base_sha"],sha=res["candidatos"]["plano"]["sha"])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_previa_marcada_preserva_protecao_e_entorno(self):
+        idx,a,ref,base,m=self.preparar()
+        prot=np.zeros_like(m);prot[35:38,50:53]=255
+        antes=a.read_bytes()
+        res=self.chamar("acabamento",idx=idx,modo="marcado",marcas=self.b64(m),proteger=self.b64(prot))
+        self.assertTrue(res["candidatos"])
+        allowed=(cv2.dilate(np.where(prot>0,0,m).astype(np.uint8),np.ones((3,3),np.uint8))>0)&(prot==0)
+        for var in res["candidatos"]:
+            out=cv2.imread(str(a.parent/f"{idx:02d}_acabamento_{var}.png"))
+            np.testing.assert_array_equal(out[~allowed],base[~allowed])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_exige_primeira_etapa(self):
+        idx,a,ref,base,m=self.preparar()
+        a.unlink()
+        with self.assertRaisesRegex(ValueError,"primeira restauração"):
+            self.chamar("acabamento",idx=idx,modo="anterior")
+
+
+class TestTerceiraReceita(unittest.TestCase):
+    setUp=TestSegundaReceita.setUp
+    b64=staticmethod(TestSegundaReceita.b64)
+    chamar=TestSegundaReceita.chamar
+    preparar=TestSegundaReceita.preparar
+    def test_qualidade_sequencial_e_historico(self):
+        idx,a,ref,base,m=self.preparar()
+        with self.assertRaisesRegex(ValueError,"segunda receita"):
+            self.chamar("qualidade",idx=idx)
+        segunda=self.chamar("acabamento",idx=idx,modo="anterior")
+        cand=segunda["candidatos"]["plano"]
+        self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=segunda["base_sha"],sha=cand["sha"])
+        antes=a.read_bytes()
+        with patch.object(self.api.CB,"tirar",side_effect=AssertionError("não deve repetir Carimbo")),patch.object(self.api.RT,"retocar",side_effect=AssertionError("não deve repetir acabamento")):
+            q=self.chamar("qualidade",idx=idx,fator=2)
+        self.assertEqual(a.read_bytes(),antes)
+        self.assertFalse(q["aplicado"])
+        self.assertEqual(q["info"]["segunda_etapa"],"avaliada")
+        self.assertEqual(q["info"]["largura"],ref.shape[1]*2)
+        self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        self.assertEqual(cv2.imread(str(a)).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
+        self.assertEqual((Path(self.api._pasta_historico(a))/(q["base_sha"]+".png")).read_bytes(),antes)
+        with self.assertRaisesRegex(ValueError,"já foi aplicada"):
+            self.chamar("qualidade",idx=idx,fator=2)
+
+    def test_qualidade_recusa_previa_obsoleta(self):
+        idx,a,ref,base,m=self.preparar()
+        q=self.chamar("qualidade",idx=idx,fator=1,pular_segunda=True)
+        self.api._gravar_resultado(a,base+1)
+        antes=a.read_bytes()
+        with self.assertRaisesRegex(ValueError,"desatualizada"):
+            self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        self.assertEqual(a.read_bytes(),antes)
+
+    def test_impulsos_isolados_sem_modificar_bordas_ou_protecao(self):
+        import qualidade_foto as qf
+        ref=np.full((40,60,3),90,np.uint8);ref[:,30:]=180
+        im=ref.copy();im[12,12]=245;im[20,12]=245
+        prot=np.zeros(im.shape[:2],np.uint8);prot[20,12]=255
+        out,info=qf.melhorar(im,1,prot)
+        esperado=im.copy();esperado[12,12]=90
+        np.testing.assert_array_equal(out,esperado)
+        self.assertEqual(info["pixels_isolados_corrigidos"],1)
+        self.assertEqual(im[12,12,0],245)
+
+    def test_qualidade_faixas_equivalem_limites_integrais(self):
+        import qualidade_foto as qf
+        rng=np.random.default_rng(2801)
+        for h,w in ((1,3),(33,39),(65,81)):
+            b=rng.integers(0,256,(h,w,3),dtype=np.uint8)
+            mn=cv2.erode(b,np.ones((3,3),np.uint8))
+            mx=cv2.dilate(b,np.ones((3,3),np.uint8))
+            for f in (2,4):
+                out=cv2.resize(b,(w*f,h*f),interpolation=cv2.INTER_LANCZOS4)
+                esperado=np.minimum(np.maximum(out,cv2.resize(mn,(w*f,h*f),interpolation=cv2.INTER_NEAREST)),cv2.resize(mx,(w*f,h*f),interpolation=cv2.INTER_NEAREST))
+                for linhas in (1,17,32):
+                    c=out.copy()
+                    qf._limitar_halos(c,mn,mx,f,linhas)
+                    np.testing.assert_array_equal(c,esperado)
+
+    def test_qualidade_protecao_ampliada_e_parametros_invalidos(self):
+        import qualidade_foto as qf
+        b=np.full((67,80,3),100,np.uint8)
+        b[32,34]=240
+        b[35,39]=220
+        p=np.zeros(b.shape[:2],np.uint8);p[32,34]=255
+        for f in (2,4):
+            out,info=qf.melhorar(b,f,p)
+            ref=cv2.resize(b,(80*f,67*f),interpolation=cv2.INTER_LANCZOS4)
+            m=cv2.resize(cv2.dilate(p,np.ones((9,9),np.uint8)),(80*f,67*f),interpolation=cv2.INTER_NEAREST)>0
+            np.testing.assert_array_equal(out[m],ref[m])
+            self.assertEqual(info["pixels_isolados_corrigidos"],1)
+        for f in (2.0,"2",np.bool_(True),None):
+            with self.assertRaises(ValueError):qf.melhorar(b,f)
+        for p in ([],np.full(b.shape[:2],np.nan),np.full(b.shape[:2],-1),np.full(b.shape[:2],"x")):
+            with self.assertRaises(ValueError):qf.melhorar(b,1,p)
+
+    def test_dimensoes_e_limites(self):
+        import qualidade_foto as qf
+        im=np.full((20,30,3),90,np.uint8)
+        for fator in (1,2,4):
+            out,info=qf.melhorar(im,fator)
+            self.assertEqual(out.shape,(20*fator,30*fator,3))
+            self.assertTrue(np.all(out==90))
+        for fator in (0,3,True):
+            with self.assertRaises(ValueError):qf.melhorar(im,fator)
+        with patch.object(qf,"MAX_PIXELS",100):
+            with self.assertRaises(ValueError):qf.melhorar(im,2)
+
+
+class TestQuartaReceita(unittest.TestCase):
+    setUp=TestSegundaReceita.setUp
+    b64=staticmethod(TestSegundaReceita.b64)
+    chamar=TestSegundaReceita.chamar
+    preparar=TestSegundaReceita.preparar
+
+    def test_residuo_sintetico_e_protecao(self):
+        import acabamento_residual as ar
+        ref=np.full((80,112,3),100,np.uint8)
+        ref[:,80:]=190
+        m=np.zeros(ref.shape[:2],bool);m[20:50,30]=True;m[20:50,45]=True
+        original=ref.copy();original[m]=150
+        primeira=ref.copy();primeira[m]=110
+        primeira[25:45,45]=90
+        prot=np.zeros(m.shape,np.uint8);prot[30:35,30]=255
+        out,info=ar.refinar(primeira,original,primeira,proteger=prot)
+        self.assertGreater(info["pixels_alterados"],0)
+        self.assertLess(np.abs(out[m].astype(float)-ref[m]).mean(),np.abs(primeira[m].astype(float)-ref[m]).mean())
+        np.testing.assert_array_equal(out[~m],primeira[~m])
+        np.testing.assert_array_equal(out[prot>0],primeira[prot>0])
+
+    def test_auditoria_preserva_gradiente_natural_e_aceita_correcao(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:80,:112]
+        ref=np.stack([40+x,50+y,30+x+y],axis=-1).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],bool);m[20:40,30:34]=True
+        prot=np.zeros_like(m)
+        # Alteração indevida num gradiente limpo deve ser revertida.
+        candidato=ref.copy();candidato[m]+=5
+        out,info=ar.validar_candidato(ref,candidato,m,prot)
+        np.testing.assert_array_equal(out,ref)
+        self.assertEqual(info["pixels_recusados"],int(m.sum()))
+        # Uma correção real no mesmo gradiente passa pelo auditor.
+        base=ref.copy();base[m]+=10
+        candidato=ref.copy()
+        prot[25:30,31]=True
+        out,info=ar.validar_candidato(base,candidato,m,prot)
+        esperado=ref.copy();esperado[prot]=base[prot]
+        np.testing.assert_array_equal(out,esperado)
+        self.assertGreater(info["componentes_validadas"],0)
+
+    def test_auditoria_recusa_textura_e_conserva_modo_legado(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:80,:112]
+        base=np.repeat(np.where((x+y)%12<6,200,45)[...,None],3,axis=2).astype(np.uint8)
+        m=np.zeros(base.shape[:2],bool);m[20:40,30:34]=True
+        candidato=base.copy();candidato[m]=120
+        out,info=ar.validar_candidato(base,candidato,m,np.zeros_like(m))
+        np.testing.assert_array_equal(out,base)
+        self.assertEqual(info["componentes_recusadas"],1)
+        flat=np.full_like(base,100)
+        original=flat.copy();original[m]=150
+        primeira=flat.copy();primeira[m]=110
+        antigo,_=ar.refinar(primeira,original,primeira,modo="legado")
+        novo,info=ar.refinar(primeira,original,primeira,modo="validado")
+        self.assertGreater(info["pixels_alterados"],0)
+        np.testing.assert_array_equal(novo,antigo)
+        with self.assertRaises(ValueError):ar.refinar(primeira,original,primeira,modo="invalido")
+
+    def test_auditoria_multiescala_recusa_artefato_oculto_pela_media(self):
+        import acabamento_residual as ar
+        m=np.zeros((64,80),bool);m[24:32,30:38]=True
+        for f in (2,4):
+            with self.subTest(fator=f):
+                mask=np.repeat(np.repeat(m,f,axis=0),f,axis=1)
+                base=np.full((64*f,80*f,3),100,np.uint8)
+                base[mask]=110
+                candidato=base.copy();candidato[mask]=100
+                prot=np.zeros(mask.shape,bool)
+                bom,info=ar.validar_candidato(base,candidato,m,prot)
+                self.assertTrue(np.all(bom[mask]==100))
+                # A média de cada bloco continua sendo 100, mas as amostras
+                # individuais oscilam artificialmente entre 90 e 110.
+                ruim=candidato.copy()
+                for yy in range(0,f):
+                    for xx in range(0,f):
+                        v=ruim[yy::f,xx::f];v[m]=90 if xx%2==0 else 110
+                np.testing.assert_array_equal(cv2.resize(ruim,(80,64),interpolation=cv2.INTER_AREA),cv2.resize(candidato,(80,64),interpolation=cv2.INTER_AREA))
+                out,info=ar.validar_candidato(base,ruim,m,prot)
+                np.testing.assert_array_equal(out,base)
+                self.assertGreater(info["pixels_recusados_escala"],0)
+
+    def test_auditoria_multiescala_protege_amostra_unica(self):
+        import acabamento_residual as ar
+        f=4;m=np.zeros((64,80),bool);m[24:32,30:38]=True
+        mask=np.repeat(np.repeat(m,f,axis=0),f,axis=1)
+        base=np.full((64*f,80*f,3),100,np.uint8);base[mask]=110
+        candidato=base.copy();candidato[mask]=100
+        prot=np.zeros(mask.shape,bool);prot[27*f+1,33*f+2]=True
+        out,info=ar.validar_candidato(base,candidato,m,prot)
+        np.testing.assert_array_equal(out[27*f:28*f,33*f:34*f],base[27*f:28*f,33*f:34*f])
+        np.testing.assert_array_equal(out[~mask],base[~mask])
+        self.assertTrue(np.all(out[25*f:26*f,31*f:32*f]==100))
+
+    def test_auditoria_curva_valida_correcao_sem_apagar_curvatura(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:64,:80]
+        a=80+0.12*(x-39.5)**2+0.08*(y-31.5)**2
+        ref=np.repeat(np.rint(np.minimum(a,250)).astype(np.uint8)[...,None],3,axis=2)
+        m=np.zeros(ref.shape[:2],bool);m[27:37,35:45]=True
+        prot=np.zeros_like(m);prot[30,39]=True
+        base=ref.copy();base[m]+=10
+        antigo,_=ar.validar_candidato(base,ref,m,prot)
+        np.testing.assert_array_equal(antigo,base)
+        novo,info=ar.validar_candidato(base,ref,m,prot,curvas=True)
+        esperado=ref.copy();esperado[prot]=base[prot]
+        np.testing.assert_array_equal(novo,esperado)
+        self.assertGreater(info["componentes_curvas"],0)
+        ruim=ref.copy();ruim[m]+=5
+        out,_=ar.validar_candidato(ref,ruim,m,prot,curvas=True)
+        np.testing.assert_array_equal(out,ref)
+
+    def test_auditoria_curva_recusa_textura_e_amostragem_insuficiente(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:64,:80]
+        ref=np.repeat(np.where((x+y)%9<4,190,70)[...,None],3,axis=2).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],bool);m[27:37,35:45]=True
+        ruim=ref.copy();ruim[m]=130
+        out,info=ar.validar_candidato(ref,ruim,m,np.zeros_like(m),curvas=True)
+        np.testing.assert_array_equal(out,ref)
+        self.assertEqual(info["componentes_curvas"],0)
+        self.assertIsNone(ar._referencia_curva(np.arange(20),np.arange(20),np.ones((20,3)),np.array([5]),np.array([5]),20.0))
+
+    def test_auditoria_conta_resultado_apos_filtros(self):
+        import acabamento_residual as ar
+        m=np.zeros((64,80),bool);m[24:32,30:38]=True
+        f=2;mask=np.repeat(np.repeat(m,f,axis=0),f,axis=1)
+        base=np.full((128,160,3),100,np.uint8);base[mask]=110
+        candidato=base.copy();candidato[mask]=100
+        prot=np.zeros(mask.shape,np.uint8)
+        out,info=ar.validar_candidato(base,candidato,m.astype(np.uint8)*255,prot)
+        self.assertEqual(info["componentes_validadas"],1)
+        self.assertEqual(info["componentes_recusadas"],0)
+        self.assertEqual(info["referencias_aceitas"],1)
+        # A média permanece correta, mas a oscilação deve reprovar
+        # toda a componente no filtro de resolução integral.
+        ruim=candidato.copy()
+        for xx in (0,1):
+            v=ruim[:,xx::2];v[np.repeat(m,2,axis=0)]=90 if xx==0 else 110
+        out,info=ar.validar_candidato(base,ruim,m,prot)
+        np.testing.assert_array_equal(out,base)
+        self.assertEqual(info["referencias_aceitas"],1)
+        self.assertEqual(info["componentes_validadas"],0)
+        self.assertEqual(info["componentes_recusadas"],1)
+        self.assertEqual(info["pixels_recusados"],int(np.any(ruim!=base,axis=2).sum()))
+
+    def test_auditoria_valida_formatos_e_mascaras(self):
+        import acabamento_residual as ar
+        b=np.full((40,60,3),100,np.uint8)
+        m=np.zeros((40,60),np.uint8);m[15:20,20:25]=255
+        b[m>0]=110
+        c=b.copy();c[m>0]=100
+        p=np.zeros_like(m);p[16,22]=255
+        out,info=ar.validar_candidato(b,c,m,p)
+        esperado=c.copy();esperado[p>0]=b[p>0]
+        np.testing.assert_array_equal(out,esperado)
+        for candidato,suporte,prot in (
+            (c.astype(float),m,p),(c[:20],m,p),(c,m[...,None],p),
+            (c,m[:20],p),(c,m,p[:20]),(c,m.astype(float)*np.nan,p),
+            (c,m,-p.astype(np.int16)),
+        ):
+            with self.subTest(forma=candidato.shape, suporte=suporte.shape, prot=prot.shape):
+                with self.assertRaises(ValueError):
+                    ar.validar_candidato(b,candidato,suporte,prot)
+
+    def test_aplicacao_em_faixas_equivale_calculo_integral(self):
+        import acabamento_residual as ar
+        rng=np.random.default_rng(2701)
+        for h,w in ((1,3),(65,81),(129,156),(256,320)):
+            b=rng.integers(0,256,(h,w,3),dtype=np.uint8)
+            corr=rng.uniform(-18,18,b.shape).astype(np.float32)
+            m=rng.random((h,w))>.8
+            esperado=np.where(m[...,None],np.rint(np.clip(b.astype(np.float32)-corr,0,255)).astype(np.uint8),b)
+            antes=b.copy()
+            for linhas in (1,17,64):
+                np.testing.assert_array_equal(ar._aplicar_em_faixas(b,corr,m,linhas),esperado)
+            np.testing.assert_array_equal(b,antes)
+
+    def test_refinar_recusa_protecao_malformada(self):
+        import acabamento_residual as ar
+        im=np.full((20,32,3),100,np.uint8)
+        for p in ([],np.zeros((20,32,1)),np.full((20,32),np.nan),np.full((20,32),-1),np.full((20,32),"x")):
+            with self.subTest(tipo=type(p).__name__):
+                with self.assertRaises(ValueError):
+                    ar.refinar(im,im,im,proteger=p,modo="validado")
+
+    def test_reducao_preserva_amostra_protegida_na_geracao(self):
+        import acabamento_residual as ar
+        ref=np.full((40,60,3),100,np.uint8)
+        primeira=ref.copy();primeira[10:30,25]=110
+        original=ref.copy();original[10:30,25]=150
+        base=cv2.resize(primeira,(240,160),interpolation=cv2.INTER_NEAREST)
+        prot=np.zeros(base.shape[:2],np.uint8);prot[15*4+1,25*4+2]=255
+        _,sem=ar.refinar(base,original,primeira,modo="validado")
+        out,com=ar.refinar(base,original,primeira,proteger=prot,modo="validado")
+        self.assertGreater(sem["pixels_elegiveis"],com["pixels_elegiveis"])
+        np.testing.assert_array_equal(out[15*4:16*4,25*4:26*4],base[15*4:16*4,25*4:26*4])
+
+    def test_quarta_etapa_historico_e_previa(self):
+        idx,a,ref,base,m=self.preparar()
+        with self.assertRaisesRegex(ValueError,"terceira receita"):
+            self.chamar("residual",idx=idx)
+        s=self.chamar("acabamento",idx=idx,modo="anterior")
+        self.chamar("aceitar_acabamento",idx=idx,variante="plano",base_sha=s["base_sha"],sha=s["candidatos"]["plano"]["sha"])
+        q=self.chamar("qualidade",idx=idx,fator=2)
+        self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        antes=a.read_bytes()
+        r=self.chamar("residual",idx=idx)
+        self.assertFalse(r["aplicado"])
+        self.assertEqual(a.read_bytes(),antes)
+        self.assertEqual(cv2.imread(str(a.parent/f"{idx:02d}_residual.png")).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
+        self.chamar("aceitar_residual",idx=idx,base_sha=r["base_sha"],sha=r["sha"])
+        self.assertEqual((Path(self.api._pasta_historico(a))/(r["base_sha"]+".png")).read_bytes(),antes)
+
+
 class TestLimitesCarimbo(unittest.TestCase):
     setUp = TestFluxoRealRestauracao.setUp
     b64 = staticmethod(TestFluxoRealRestauracao.b64)

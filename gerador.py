@@ -17,6 +17,7 @@ import vetorizador as VZ
 import esfera_v3 as E3
 import layout as LAYOUT
 from interface_modern import tipo_input
+from estilos_dom import estilo as estilo_dom
 
 MAX_ASSET = 2400
 
@@ -1772,7 +1773,10 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             # botão marcado/editado = o DESENHO e o TEXTO da imagem, intactos (luz, brilho e design do texto), em alta
             # resolução (recorte da original + 2× Lanczos). O botão continua um <button> de verdade, clicável. Refazer em
             # CSS só quando o usuário desmarcar "manter desenho" no painel do item.
-            manter_desenho = tipo in ("botao", "botao_icone") and el.get("manter_desenho", True)
+            # No modo recriado, controles do DOM podem usar CSS medido,
+            # mas a escolha explícita de manter desenho continua prioritária.
+            css_dom = estilo_dom(el, img_original.shape[1]) if modo == "recriado" else ""
+            manter_desenho = tipo in ("botao", "botao_icone") and el.get("manter_desenho", not bool(css_dom))
             if manter_desenho:
                 fo = img_original.shape[1] / float(W)
                 pad = max(2.0, 0.10 * b[3])
@@ -1841,6 +1845,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             if recriar and tipo == "botao_icone":
                 bb = b
                 st = estilo_medido(img, b, raio, None, None, W, fs)
+                if css_dom:
+                    st += ";" + css_dom
                 if (el.get("efeito_aprendido") or {}).get("receita_css"):      # (12/11) efeito aprendido (simulado e conferido no navegador)
                     st += ";" + el["efeito_aprendido"]["receita_css"]
                 ix0, iy0, ix1, iy1 = _recorte(img, b, -max(1.0, 0.1 * min(b[2], b[3])))
@@ -1861,6 +1867,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                     tq = el["texto_caixa"]
                     tcx = [tq[0] * W, tq[1] * H, tq[2] * W, tq[3] * H]
                 st = estilo_medido(img, b, raio, tcx, el.get("cor_texto"), W, fs)
+                if css_dom:
+                    st += ";" + css_dom
                 if (el.get("efeito_aprendido") or {}).get("receita_css"):      # (12/11) efeito aprendido (simulado e conferido no navegador)
                     st += ";" + el["efeito_aprendido"]["receita_css"]
                 classes_lib = ""
@@ -2000,7 +2008,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
         elif tipo == "cartao":
             raio = (el.get("raio_borda") or 0.01) * W
             if modo == "recriado":
-                st = "background:%s;border:1.5px solid %s;" % (rgb(el.get("cor_fundo") or [20, 20, 40], 0.85), rgb(cor, 0.8))
+                st = "background:%s;border:1.5px solid %s;" % (rgb(el.get("cor_fundo") or [20, 20, 40], 0.85), rgb(cor, 0.8)) + estilo_dom(el, img_original.shape[1])
             else:
                 st = ""
             # (01/12, item 6 do doug: "era apenas uma animação na imagem dela e não do contêiner") cartão que é FOTO:
@@ -2026,9 +2034,9 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             if modo != "recriado":
                 continue
             raio = (el.get("raio_borda") or 0.01) * W
-            nodos.append((Z[tipo], '<div class="el painel" %s style="%s;--ent:%ss;--c:%s;--bg:%s;border-radius:%.3fcqw"></div>' % (
+            nodos.append((Z[tipo], '<div class="el painel" %s style="%s;--ent:%ss;--c:%s;--bg:%s;border-radius:%.3fcqw;%s"></div>' % (
                 atr, estilo_pos(b), ent, rgb(cor, 0.75),
-                rgb(el.get("cor_fundo") or [15, 15, 30], 0.35 if el["caixa"][2] * el["caixa"][3] > 0.2 else 0.88), raio / W * 100)))
+                rgb(el.get("cor_fundo") or [15, 15, 30], 0.35 if el["caixa"][2] * el["caixa"][3] > 0.2 else 0.88), raio / W * 100, estilo_dom(el, img_original.shape[1]))))
 
         elif tipo == "texto":
             st = "%s;font-size:%.3fcqw" % (estilo_pos(b), fs)
@@ -2491,6 +2499,14 @@ CIS_JOGO.barra = function(id){ const el = document.getElementById(id); if (!el) 
     _lk = {e_["id"]: "../%s/index.html" % e_["link_pagina"] for e_ in analise["elementos"] if e_.get("link_pagina") and not e_.get("ignorar")}
     if _lk:
         pagina = pagina.replace("<script>", "<script>window.CIS_LINKS = %s;</script>\n<script>" % json.dumps(_lk), 1)
+    # Menus importados só quando há associação declarada. Não inventa destinos.
+    from menus_dom import configuracao as menus_config
+    menus = menus_config(analise["elementos"])
+    desativados = [str(e["id"]) for e in analise["elementos"] if e.get("id") and e.get("do_site")
+                   and e.get("desativado_site") and not e.get("ignorar")]
+    if menus or desativados:
+        from menus_runtime import html_runtime
+        pagina = pagina.replace("</body>", html_runtime(menus, desativados) + "</body>", 1)
     # (12/11, Douglas) o que roda num navegador e não em outro: conserta o que dá, avisa o resto, aponta o que é dinâmico
     try:
         import compat_site as CS
@@ -2557,7 +2573,7 @@ window.cisAcao = function(el, a, ev){
   return false; };
 addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.getElementById('cis-lightbox'); if (L) L.classList.remove('ver'); } });
 </script>
-""" % json.dumps(_ac, ensure_ascii=False)
+""" % json.dumps(_ac, ensure_ascii=False).replace("<", "\\u003c")
             pagina = pagina.replace("</body>", js_ac + "</body>", 1) if "</body>" in pagina else pagina + js_ac
     except Exception:
         import traceback; traceback.print_exc()
@@ -2570,6 +2586,13 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.
             e.pop("precisao_recorte", None)    # veio do aprendizado: não fica gravado no elemento
         for k in [k for k in e if k.startswith("_") and k not in ("_aro_ok", "_rb_aro")]:
             del e[k]
+    # Metadados de diagnóstico; não alteram o HTML nem os efeitos manuais.
+    import hierarquia_ui as HUI
+    analise["hierarquia_ui"] = HUI.estrutura(analise["elementos"])
+    # Pistas de relevo são consultivas, sem converter sombra em distância física.
+    import profundidade_ui as PUI
+    analise["hierarquia_ui"]["relevo"] = PUI.pistas(img_original, analise["elementos"])
+    analise["hierarquia_ui"]["camadas"] = PUI.camadas(analise["elementos"])
     with open(os.path.join(pasta, "analise.json"), "w", encoding="utf-8") as fh:
         json.dump(dict(analise=analise, opcoes=op), fh, ensure_ascii=False, indent=1)
     return dict(pasta=pasta, index=os.path.join(pasta, "index.html"), contagem=cont, pincel_segunda_passada=_pincel2,
@@ -2658,6 +2681,7 @@ body{display:grid;place-items:center;min-height:100vh;overflow-x:hidden}
 .el .mov{position:relative;width:100%%;height:100%%}
 .el img{display:block;width:100%%;height:100%%;pointer-events:none;user-select:none}
 [data-clicavel]{cursor:pointer;outline:none}
+[data-clicavel]:focus-visible,.palco button:focus-visible,.palco input:focus-visible{outline:2px solid #fff!important;outline-offset:3px;box-shadow:0 0 0 5px #17243b!important}
 .palco .el.esfera.sem-reacao{pointer-events:none;outline:none}
 /* esferas */
 .esfera .mov{transition:transform .35s cubic-bezier(.2,.8,.2,1), filter .35s}
@@ -2813,8 +2837,9 @@ const ACOES = {
   // ?parado=1 congela as animações (usado para comparar com a imagem original)
   if (/[?&]parado=1/.test(location.search)) { document.body.className = 'anim-nenhuma'; }
   const CORES = %s;
-  const MOTOR = /[?&]parado=1/.test(location.search) ? 'nenhuma' : %s;
-  const ENTRADA3D = /[?&]parado=1/.test(location.search) ? false : %s;
+  const reduzirMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOTOR = /[?&]parado=1/.test(location.search) || reduzirMovimento ? 'nenhuma' : %s;
+  const ENTRADA3D = /[?&]parado=1/.test(location.search) || reduzirMovimento ? false : %s;
   const palco = document.querySelector('.palco');
   // camadas viram z-index (2 × nível); o pedaço de nuvem que fica NA FRENTE do planeta sobe junto (2 × nível + 1)
   const zCamadas = () => { if (palco.dataset.zcam) return; palco.dataset.zcam = '1';
@@ -2830,6 +2855,7 @@ const ACOES = {
     clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), 1800); };
   window.avisoSite = aviso;
   function onda(el, ev){
+    if (reduzirMovimento) return;
     const mov = el.querySelector('.mov') || el; const r = mov.getBoundingClientRect();
     const s = document.createElement('span'); s.className = 'onda';
     const d = Math.max(r.width, r.height) * 1.6; s.style.width = s.style.height = d + 'px';
@@ -2842,6 +2868,8 @@ const ACOES = {
       .sort((p, q) => q[0] - p[0]); L.forEach(([ar, e], i) => { if (!e.style.zIndex) e.style.zIndex = String(20 + i); }); })();
   document.querySelectorAll('[data-clicavel]').forEach(el => {
     const agir = (ev) => {
+      if (el.dataset.cisDisabled === '1') return;
+      if (window.cisMenuAbrir && window.cisMenuAbrir(el)) return;
       onda(el, ev);
       if (window.CIS_ACAO && CIS_ACAO[el.id] && window.cisAcao && window.cisAcao(el, CIS_ACAO[el.id], ev)) return;   // (17/11) ampliar foto, abrir post, voltar ao topo
       if (window.CIS_LINKS && CIS_LINKS[el.id]) { setTimeout(() => { location.href = CIS_LINKS[el.id]; }, 180); return; }   // botão ligado a outra página do projeto
@@ -2850,8 +2878,16 @@ const ACOES = {
       const f = ACOES[nome] || ACOES[el.id];
       if (f) f(el, ev); else aviso((el.dataset.tipo === 'esfera' ? 'Esfera: ' : 'Clicou: ') + nome);
     };
-    el.addEventListener('click', agir);
-    el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); agir(ev); } });
+    el.addEventListener('click', ev => {
+      if (ev.target.closest('[data-clicavel]') !== el) return;
+      agir(ev);
+    });
+    // Botões/links nativos já disparam click pelo teclado. Só sintetizar
+    // nos controles personalizados, sem capturar digitação de campos.
+    el.addEventListener('keydown', ev => {
+      if (ev.target !== el || el.matches('button,a[href],input,select,textarea')) return;
+      if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { ev.preventDefault(); el.click(); }
+    });
   });
   // texto do botão sempre cabe dentro do botão
   const caberTexto = () => document.querySelectorAll('.texto.real').forEach(t => { t.style.fontSize = '';
@@ -2865,7 +2901,7 @@ const ACOES = {
   document.querySelectorAll('.campo-sobre').forEach(i => i.addEventListener('input', () => i.classList.toggle('cheio', !!i.value)));
   // esfera principal acompanha o mouse (inclinação 3D)
   const principais = document.querySelectorAll('.esfera.principal .mov');
-  if (principais.length) palco.addEventListener('pointermove', ev => {
+  if (principais.length && !reduzirMovimento) palco.addEventListener('pointermove', ev => {
     const r = palco.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
     principais.forEach(m => m.style.transform = `perspective(700px) rotateY(${x*22}deg) rotateX(${-y*22}deg)`);
   });

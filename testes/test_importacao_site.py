@@ -27,3 +27,26 @@ class ImportacaoSite(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
                 imp.salvar_arquivos([{"caminho": "index.html", "dados": "YQ=="}] * 2, tmp)
+
+
+    def test_medidas_recortadas_e_role(self):
+        med = {"W": 100, "H_foto": 100, "itens": [
+            {"tag":"div", "role":"button", "texto":"Abrir", "x":-10, "y":10, "w":30, "h":20, "sombra":"0 2px 4px black"},
+            {"tag":"input", "tipo":"password", "texto":"Chave", "x":80, "y":90, "w":40, "h":30},
+            {"tag":"button", "x":-40, "y":0, "w":20, "h":10}
+        ]}
+        a, b = imp.elementos_medidos(med)
+        self.assertEqual("botao", a["tipo"])
+        self.assertEqual([0.0, .1, .2, .2], a["caixa"])
+        self.assertEqual("0 2px 4px black", a["estilo_site"]["sombra"])
+        self.assertEqual([.8, .9, .2, .1], b["caixa"])
+        from interface_modern import tipo_input
+        self.assertEqual("password", tipo_input(b))
+
+    def test_uri_escapa_espacos_e_caracteres(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = Path(tmp) / "página #1.html"
+            uri = imp._uri(str(caminho))
+            self.assertIn("%20", uri)
+            self.assertIn("%23", uri)
+            self.assertNotIn("#", uri)

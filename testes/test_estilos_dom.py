@@ -1,0 +1,24 @@
+import unittest
+from estilos_dom import seguro, estilo
+
+
+class EstilosDOM(unittest.TestCase):
+    def test_gradiente_vidro_e_borda(self):
+        e={"do_site":True,"estilo_site":{"fundo":"rgba(12, 20, 40, 0.5)",
+            "imagem_fundo":"linear-gradient(120deg, rgb(10, 20, 40), rgb(80, 90, 100))",
+            "cor":"rgb(255, 255, 255)","raio":"12px","borda_largura":"2px",
+            "borda_cor":"rgb(100, 120, 140)","borda_estilo":"solid","sombra":"rgba(0, 0, 0, 0.4) 0px 4px 10px",
+            "filtro_fundo":"blur(8px)","opacidade":"0.8"}}
+        css=estilo(e,1000)
+        for x in ("background-image:linear-gradient(","backdrop-filter:blur(0.8000cqw)",
+                  "border-radius:1.2000cqw","opacity:0.8000","box-shadow:","border-style:solid"):
+            self.assertIn(x,css)
+        self.assertEqual("",estilo(dict(e,do_site=False),1000))
+        self.assertEqual("",estilo(dict(e,estilo_dom_desativado=True),1000))
+
+    def test_rejeita_valores_externos_e_injecao(self):
+        for v in ('url(https://example.com/a.png)','rgb(0,0,0);position:fixed',
+                  'expression(alert(1))','rgb(0,0,0)" onmouseover="x','var(--x)','/*x*/red'):
+            self.assertIsNone(seguro(v))
+        self.assertNotIn("background-image",estilo({"do_site":True,
+            "estilo_site":{"imagem_fundo":"url(https://example.com)" }},1000))
