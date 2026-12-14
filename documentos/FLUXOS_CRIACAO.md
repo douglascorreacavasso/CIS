@@ -44,3 +44,6 @@ Execute `python -m pip install playwright`, `python -m playwright install chromi
 
 ### Interfaces modernas sem neon
 Botões de ação com preenchimento uniforme, contraste local e texto central de OCR confiável preservam a caixa mesmo sem brilho ou borda. A evidência não confirma que a ação existia no original; configure o destino no editor. Campos com rótulos reconhecidos passam a usar tipos HTML nativos (e-mail, senha, telefone, busca e URL). Os demais continuam texto. Nenhum envio de formulário ou backend é inferido. Testes: `python -m unittest discover -s testes -p test_interface_modern.py -v`.
+
+### Medição de sites importados
+A medição agora considera o viewport final da captura, recorta caixas parcialmente fora da tela e reconhece controles ARIA (`role=button/link`). Registra sombra, posição, cursor, z-index e duração de transição como evidência do DOM, não como prova do efeito em hover. Tipos nativos conhecidos dos inputs são preservados; a análise não copia valores preenchidos dos campos (o arquivo original continua intacto). A reconstrução ainda não replica o backend nem todos os controles especiais.
