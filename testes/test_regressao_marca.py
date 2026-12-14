@@ -895,6 +895,48 @@ class TestQuartaReceita(unittest.TestCase):
         self.assertEqual(info["componentes_curvas"],0)
         self.assertIsNone(ar._referencia_curva(np.arange(20),np.arange(20),np.ones((20,3)),np.array([5]),np.array([5]),20.0))
 
+    def test_auditoria_conta_resultado_apos_filtros(self):
+        import acabamento_residual as ar
+        m=np.zeros((64,80),bool);m[24:32,30:38]=True
+        f=2;mask=np.repeat(np.repeat(m,f,axis=0),f,axis=1)
+        base=np.full((128,160,3),100,np.uint8);base[mask]=110
+        candidato=base.copy();candidato[mask]=100
+        prot=np.zeros(mask.shape,np.uint8)
+        out,info=ar.validar_candidato(base,candidato,m.astype(np.uint8)*255,prot)
+        self.assertEqual(info["componentes_validadas"],1)
+        self.assertEqual(info["componentes_recusadas"],0)
+        self.assertEqual(info["referencias_aceitas"],1)
+        # A média permanece correta, mas a oscilação deve reprovar
+        # toda a componente no filtro de resolução integral.
+        ruim=candidato.copy()
+        for xx in (0,1):
+            v=ruim[:,xx::2];v[np.repeat(m,2,axis=0)]=90 if xx==0 else 110
+        out,info=ar.validar_candidato(base,ruim,m,prot)
+        np.testing.assert_array_equal(out,base)
+        self.assertEqual(info["referencias_aceitas"],1)
+        self.assertEqual(info["componentes_validadas"],0)
+        self.assertEqual(info["componentes_recusadas"],1)
+        self.assertEqual(info["pixels_recusados"],int(np.any(ruim!=base,axis=2).sum()))
+
+    def test_auditoria_valida_formatos_e_mascaras(self):
+        import acabamento_residual as ar
+        b=np.full((40,60,3),100,np.uint8)
+        m=np.zeros((40,60),np.uint8);m[15:20,20:25]=255
+        b[m>0]=110
+        c=b.copy();c[m>0]=100
+        p=np.zeros_like(m);p[16,22]=255
+        out,info=ar.validar_candidato(b,c,m,p)
+        esperado=c.copy();esperado[p>0]=b[p>0]
+        np.testing.assert_array_equal(out,esperado)
+        for candidato,suporte,prot in (
+            (c.astype(float),m,p),(c[:20],m,p),(c,m[...,None],p),
+            (c,m[:20],p),(c,m,p[:20]),(c,m.astype(float)*np.nan,p),
+            (c,m,-p.astype(np.int16)),
+        ):
+            with self.subTest(forma=candidato.shape, suporte=suporte.shape, prot=prot.shape):
+                with self.assertRaises(ValueError):
+                    ar.validar_candidato(b,candidato,suporte,prot)
+
     def test_quarta_etapa_historico_e_previa(self):
         idx,a,ref,base,m=self.preparar()
         with self.assertRaisesRegex(ValueError,"terceira receita"):
