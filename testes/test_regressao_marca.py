@@ -866,6 +866,35 @@ class TestQuartaReceita(unittest.TestCase):
         np.testing.assert_array_equal(out[~mask],base[~mask])
         self.assertTrue(np.all(out[25*f:26*f,31*f:32*f]==100))
 
+    def test_auditoria_curva_valida_correcao_sem_apagar_curvatura(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:64,:80]
+        a=80+0.12*(x-39.5)**2+0.08*(y-31.5)**2
+        ref=np.repeat(np.rint(np.minimum(a,250)).astype(np.uint8)[...,None],3,axis=2)
+        m=np.zeros(ref.shape[:2],bool);m[27:37,35:45]=True
+        prot=np.zeros_like(m);prot[30,39]=True
+        base=ref.copy();base[m]+=10
+        antigo,_=ar.validar_candidato(base,ref,m,prot)
+        np.testing.assert_array_equal(antigo,base)
+        novo,info=ar.validar_candidato(base,ref,m,prot,curvas=True)
+        esperado=ref.copy();esperado[prot]=base[prot]
+        np.testing.assert_array_equal(novo,esperado)
+        self.assertGreater(info["componentes_curvas"],0)
+        ruim=ref.copy();ruim[m]+=5
+        out,_=ar.validar_candidato(ref,ruim,m,prot,curvas=True)
+        np.testing.assert_array_equal(out,ref)
+
+    def test_auditoria_curva_recusa_textura_e_amostragem_insuficiente(self):
+        import acabamento_residual as ar
+        y,x=np.mgrid[:64,:80]
+        ref=np.repeat(np.where((x+y)%9<4,190,70)[...,None],3,axis=2).astype(np.uint8)
+        m=np.zeros(ref.shape[:2],bool);m[27:37,35:45]=True
+        ruim=ref.copy();ruim[m]=130
+        out,info=ar.validar_candidato(ref,ruim,m,np.zeros_like(m),curvas=True)
+        np.testing.assert_array_equal(out,ref)
+        self.assertEqual(info["componentes_curvas"],0)
+        self.assertIsNone(ar._referencia_curva(np.arange(20),np.arange(20),np.ones((20,3)),np.array([5]),np.array([5]),20.0))
+
     def test_quarta_etapa_historico_e_previa(self):
         idx,a,ref,base,m=self.preparar()
         with self.assertRaisesRegex(ValueError,"terceira receita"):
