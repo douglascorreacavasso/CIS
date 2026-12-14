@@ -17,6 +17,7 @@ import vetorizador as VZ
 import esfera_v3 as E3
 import layout as LAYOUT
 from interface_modern import tipo_input
+from estilos_dom import estilo as estilo_dom
 
 MAX_ASSET = 2400
 
@@ -1772,7 +1773,10 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             # botão marcado/editado = o DESENHO e o TEXTO da imagem, intactos (luz, brilho e design do texto), em alta
             # resolução (recorte da original + 2× Lanczos). O botão continua um <button> de verdade, clicável. Refazer em
             # CSS só quando o usuário desmarcar "manter desenho" no painel do item.
-            manter_desenho = tipo in ("botao", "botao_icone") and el.get("manter_desenho", True)
+            # No modo recriado, controles do DOM podem usar CSS medido,
+            # mas a escolha explícita de manter desenho continua prioritária.
+            css_dom = estilo_dom(el, W) if modo == "recriado" else ""
+            manter_desenho = tipo in ("botao", "botao_icone") and el.get("manter_desenho", not bool(css_dom))
             if manter_desenho:
                 fo = img_original.shape[1] / float(W)
                 pad = max(2.0, 0.10 * b[3])
@@ -1841,6 +1845,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             if recriar and tipo == "botao_icone":
                 bb = b
                 st = estilo_medido(img, b, raio, None, None, W, fs)
+                if css_dom:
+                    st += ";" + css_dom
                 if (el.get("efeito_aprendido") or {}).get("receita_css"):      # (12/11) efeito aprendido (simulado e conferido no navegador)
                     st += ";" + el["efeito_aprendido"]["receita_css"]
                 ix0, iy0, ix1, iy1 = _recorte(img, b, -max(1.0, 0.1 * min(b[2], b[3])))
@@ -1861,6 +1867,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                     tq = el["texto_caixa"]
                     tcx = [tq[0] * W, tq[1] * H, tq[2] * W, tq[3] * H]
                 st = estilo_medido(img, b, raio, tcx, el.get("cor_texto"), W, fs)
+                if css_dom:
+                    st += ";" + css_dom
                 if (el.get("efeito_aprendido") or {}).get("receita_css"):      # (12/11) efeito aprendido (simulado e conferido no navegador)
                     st += ";" + el["efeito_aprendido"]["receita_css"]
                 classes_lib = ""
@@ -2000,7 +2008,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
         elif tipo == "cartao":
             raio = (el.get("raio_borda") or 0.01) * W
             if modo == "recriado":
-                st = "background:%s;border:1.5px solid %s;" % (rgb(el.get("cor_fundo") or [20, 20, 40], 0.85), rgb(cor, 0.8))
+                st = "background:%s;border:1.5px solid %s;" % (rgb(el.get("cor_fundo") or [20, 20, 40], 0.85), rgb(cor, 0.8)) + estilo_dom(el, W)
             else:
                 st = ""
             # (01/12, item 6 do doug: "era apenas uma animação na imagem dela e não do contêiner") cartão que é FOTO:
@@ -2026,9 +2034,9 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             if modo != "recriado":
                 continue
             raio = (el.get("raio_borda") or 0.01) * W
-            nodos.append((Z[tipo], '<div class="el painel" %s style="%s;--ent:%ss;--c:%s;--bg:%s;border-radius:%.3fcqw"></div>' % (
+            nodos.append((Z[tipo], '<div class="el painel" %s style="%s;--ent:%ss;--c:%s;--bg:%s;border-radius:%.3fcqw;%s"></div>' % (
                 atr, estilo_pos(b), ent, rgb(cor, 0.75),
-                rgb(el.get("cor_fundo") or [15, 15, 30], 0.35 if el["caixa"][2] * el["caixa"][3] > 0.2 else 0.88), raio / W * 100)))
+                rgb(el.get("cor_fundo") or [15, 15, 30], 0.35 if el["caixa"][2] * el["caixa"][3] > 0.2 else 0.88), raio / W * 100, estilo_dom(el, W))))
 
         elif tipo == "texto":
             st = "%s;font-size:%.3fcqw" % (estilo_pos(b), fs)

@@ -59,3 +59,6 @@ A estrutura também propõe grupos sem painel explícito quando existem dois ou 
 
 ### Camadas, estilos e interação acessível
 A estrutura lista sobreposições parciais de caixas (não estabelece a ordem das camadas), degradês, transparência, desfoque de fundo, animações e popups declarados no DOM. Esses estilos são dados de diagnóstico, não efeitos reconstruídos automaticamente. Nos sites gerados, botões nativos usam a ativação de teclado do navegador; controles personalizados sintetizam um único clique, sem interceptar a digitação dos campos. Foco visível e preferência de movimento reduzido são respeitados nos controles e no motor principal. O roteiro Chromium inclui captura móvel e teste de Enter/Espaço quando há botão nativo na amostra.
+
+### Reconstrução de estilos medidos
+No modo **Recriado**, botões, campos, cartões e painéis importados do DOM podem usar propriedades CSS computadas: cor, degradê, borda, raio, sombra, opacidade e desfoque de fundo. O motor converte medidas em px para cqw e aceita somente valores visuais restritos, sem URLs ou CSS arbitrário. Modos Fiel/Misto e a escolha explícita de manter desenho permanecem intactos. Efeitos manuais/aprendidos têm prioridade. Isso não recupera eventos, menus ou animações originais; fundos com transparência podem diferir quando o fundo reconstruído não coincide.
