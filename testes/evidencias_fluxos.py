@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from comparar_capturas import salvar, geometria, avaliar_candidato
 from calibrar_geometria import ensaiar
 from calibrar_cores import ensaiar as ensaiar_cores, medir as medir_cores
+from calibrar_conjunto import ensaiar as ensaiar_conjunto
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -173,6 +174,10 @@ def main():
             rel_cores=ensaiar_cores(audit,seletor,cores_original,out / "05-estilos-original.png",out / "cores-real")
             (out / "cores-real.json").write_text(json.dumps(rel_cores,indent=2),encoding="utf-8")
             assert not rel_cores["aplicado"]
+            rel_conjunto=ensaiar_conjunto(audit,[{"seletor":seletor,"caixa_original":caixa_original,
+                "css_original":cores_original}],out / "05-estilos-original.png",out / "conjunto-real")
+            (out / "conjunto-real.json").write_text(json.dumps(rel_conjunto,indent=2),encoding="utf-8")
+            assert not rel_conjunto["aplicado"]
             # Controle positivo: reproduz um deslocamento conhecido de 12 px
             # em uma página de teste e exige recuperação real no Chromium.
             pagina_teste = browser.new_page(viewport={"width":400,"height":240})
@@ -202,6 +207,24 @@ def main():
             assert rcor["tentativas"][0]["geometria_preservada"],rcor
             assert controle_alvo.get_attribute("style")==estilo_cor_antes
             (out / "cores-controle.json").write_text(json.dumps(rcor,indent=2),encoding="utf-8")
+            # Dois controles independentes com erros diferentes.
+            pagina_teste.set_content("""<body class="cis-auditoria" style="margin:0;background:white">
+            <div class="el" style="position:absolute;left:40px;top:50px;width:100px;height:40px"><button id="a" style="width:100%;height:100%;border:0;background:#176b87;color:white">A</button></div>
+            <div class="el" style="position:absolute;left:220px;top:140px;width:100px;height:40px"><button id="b" style="width:100%;height:100%;border:0;background:#26783a;color:white">B</button></div>
+            </body>""")
+            alvos=[pagina_teste.locator("#a"),pagina_teste.locator("#b")]
+            controles=[{"seletor":"#"+nome,"caixa_original":a.bounding_box(),"css_original":medir_cores(a)}
+                       for nome,a in zip(("a","b"),alvos)]
+            ref=out / "conjunto-referencia.png"
+            pagina_teste.screenshot(path=str(ref),animations="disabled")
+            alvos[0].evaluate("e=>e.parentElement.style.left='52px'")
+            alvos[1].evaluate("e=>e.style.backgroundColor='rgb(200,50,40)'")
+            estilos=[a.evaluate("e=>[e.getAttribute('style'),e.parentElement.getAttribute('style')]") for a in alvos]
+            rc=ensaiar_conjunto(pagina_teste,controles,ref,out / "conjunto-controle")
+            assert rc["melhor"]=="todos-combinados",rc
+            assert not rc["aplicado"]
+            assert estilos==[a.evaluate("e=>[e.getAttribute('style'),e.parentElement.getAttribute('style')]") for a in alvos]
+            (out / "conjunto-controle.json").write_text(json.dumps(rc,indent=2),encoding="utf-8")
             pagina_teste.close()
             audit.close()
             btn.click()
