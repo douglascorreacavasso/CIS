@@ -67,3 +67,6 @@ O roteiro de evidências também importa uma página com botão de degradê, opa
 
 ### Menus funcionais declarados
 Controles importados com `aria-haspopup=menu/true` e `aria-controls` apontando para um popup têm seus rótulos e links coletados sem executar cliques. A reconstrução abre um menu local com navegação por teclado, Escape e clique externo; somente destinos HTTP/HTTPS explícitos são habilitados. Links relativos, âncoras e ações JS não recuperadas ficam desativados (o site-fonte mantém o código). Botões originalmente desativados não disparam ações. Escolhas manuais de ação ou link de projeto prevalecem. O roteiro Chromium verifica o menu aberto e fechado e gera `07-menu-aberto.png`.
+
+### Submenus declarados
+A importação percorre popups associados por ARIA em até quatro níveis (80 itens no total por controle), evita ciclos e não repete opções internas no menu pai. O runtime oferece navegação por níveis, Voltar, seta esquerda e restauração de foco, mantendo os destinos não recuperáveis desativados. O teste Chromium abre um submenu, verifica o link e retorna ao acionador antes de fechar. A aparência original dos popups e seus eventos JS não são reproduzidos automaticamente.

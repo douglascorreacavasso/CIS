@@ -20,3 +20,17 @@ class MenusDOM(unittest.TestCase):
         self.assertEqual({},configuracao([dict(e,acao="topo")]))
         self.assertEqual({},configuracao([dict(e,desativado_site=True)]))
         self.assertNotIn("</script><img",html_runtime({"x":[dict(texto="</script><img>")]},[]))
+
+
+    def test_submenus_limitados_e_destinos(self):
+        m=itens([{"texto":"Produtos","filhos":[{"texto":"Detalhe","href":"https://example.com/p"},{"texto":"Inválido","href":"javascript:alert(1)"}]}])
+        self.assertEqual("https://example.com/p",m[0]["filhos"][0]["href"])
+        self.assertIsNone(m[0]["filhos"][1]["href"])
+        q={"texto":"Raiz"}
+        q["filhos"]=[q]
+        x=itens([q])
+        for _ in range(3):
+            x=x[0]["filhos"]
+        self.assertNotIn("filhos",x[0])
+        muitos=itens([{"texto":str(i),"filhos":[{"texto":str(j)} for j in range(40)]} for i in range(40)])
+        self.assertLessEqual(sum(1+len(q.get("filhos",[])) for q in muitos),80)

@@ -17,18 +17,27 @@ def destino(v):
     return None
 
 
-def itens(raw):
-    if not isinstance(raw,list):
+def itens(raw, profundidade=0, orcamento=None):
+    if not isinstance(raw,list) or profundidade>3:
         return []
+    if orcamento is None:
+        orcamento=[80]
     out=[]
     for q in raw[:40]:
+        if orcamento[0]<=0:
+            break
         if not isinstance(q,dict):
             continue
         texto=str(q.get("texto") or "").strip()[:120]
         if not texto:
             continue
-        out.append({"texto":texto,"href":destino(q.get("href")),
-                    "desativado":bool(q.get("desativado"))})
+        orcamento[0]-=1
+        item={"texto":texto,"href":destino(q.get("href")),
+              "desativado":bool(q.get("desativado"))}
+        sub=itens(q.get("filhos"),profundidade+1,orcamento)
+        if sub:
+            item["filhos"]=sub
+        out.append(item)
     return out
 
 

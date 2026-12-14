@@ -22,18 +22,31 @@ MEDIR = r"""<script>(function(){ function go(){ try {
   const S = 'a,button,[role=button],[role=link],input,select,textarea,h1,h2,h3,h4,img,video,nav,form,label,p,li';
   const vis = e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.width > 6 && r.height > 6; };
   // Só lê o popup explicitamente associado ao botão; não executa cliques.
-  const menu = e => {
+  const menu = (e, vistos=new Set(), nivel=0, limite={n:80}) => {
+    if (nivel>3 || limite.n<=0) return [];
     const popup = e.getAttribute('aria-haspopup');
     if (!['true','menu'].includes(popup)) return [];
     const ids = (e.getAttribute('aria-controls') || '').trim().split(/\s+/);
     if (ids.length !== 1 || !ids[0]) return [];
     const alvo = document.getElementById(ids[0]);
-    if (!alvo || alvo === e || alvo.contains(e)) return [];
-    return Array.from(alvo.querySelectorAll('a[href],button,[role=menuitem]')).slice(0,40).map(q => ({
-      texto:(q.getAttribute('aria-label') || q.textContent || '').trim().slice(0,120),
-      href:q.getAttribute('href') || '',
-      desativado:q.matches(':disabled') || q.getAttribute('aria-disabled')==='true'
-    }));
+    if (!alvo || alvo === e || alvo.contains(e) || vistos.has(alvo)) return [];
+    const caminho = new Set(vistos); caminho.add(alvo);
+    const seletor='a[href],button,[role=menuitem]';
+    const todos=Array.from(alvo.querySelectorAll(seletor));
+    // Evita repetir opções de um submenu aninhado no container pai.
+    const subAlvos=todos.filter(q=>['true','menu'].includes(q.getAttribute('aria-haspopup'))).map(q=>document.getElementById(q.getAttribute('aria-controls')||'')).filter(q=>q && q!==alvo && alvo.contains(q));
+    const diretos=todos.filter(q=>!subAlvos.some(a=>a.contains(q)) && !q.parentElement.closest(seletor));
+    const saida=[];
+    for(const q of diretos.slice(0,40)){
+      if(limite.n<=0)break;
+      limite.n--;
+      const item={texto:(q.getAttribute('aria-label') || q.textContent || '').trim().slice(0,120),
+        href:q.getAttribute('href') || '',desativado:q.matches(':disabled') || q.getAttribute('aria-disabled')==='true'};
+      const filhos=menu(q,caminho,nivel+1,limite);
+      if(filhos.length)item.filhos=filhos;
+      saida.push(item);
+    }
+    return saida;
   };
   const L = []; document.querySelectorAll(S).forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect();
     if (e.closest('a,button') && e.closest('a,button') !== e && !/^(IMG)$/.test(e.tagName)) return;
