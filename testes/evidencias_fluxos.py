@@ -13,6 +13,7 @@ from calibrar_geometria import ensaiar
 from calibrar_cores import ensaiar as ensaiar_cores, medir as medir_cores
 from calibrar_conjunto import ensaiar as ensaiar_conjunto
 from correspondencia_ui import coletar, parear
+from correspondencia_visual import parear_imagem
 
 from playwright.sync_api import sync_playwright
 from test_fluxos_site import FluxosSite
@@ -70,6 +71,21 @@ def main():
                 assert preview.evaluate("window.__cisTeclas") == 2
             preview.screenshot(path=str(out / "01b-site-celular.png"))
             preview.close()
+            # Fluxo de imagem: referência sem DOM, caixas da análise existente.
+            auditoria_img=browser.new_page(viewport={"width":640,"height":480},reduced_motion="reduce")
+            auditoria_img.goto(FluxosSite.base+url+("&" if "?" in url else "?")+"cis_auditoria=1",wait_until="domcontentloaded")
+            auditoria_img.locator("body.cis-auditoria .palco").wait_for(state="visible")
+            auditoria_img.evaluate("document.fonts.ready")
+            captura_img=out / "12-imagem-reconstruida-alinhada.png"
+            auditoria_img.screenshot(path=str(captura_img),animations="disabled")
+            elementos=page.evaluate("window.atual.analise.elementos")
+            rimg=parear_imagem(fixture,captura_img,elementos,coletar(auditoria_img,reconstruido=True))
+            (out / "correspondencias-imagem.json").write_text(json.dumps(rimg,ensure_ascii=False,indent=2),encoding="utf-8")
+            assert rimg["estado"]=="analisado",rimg
+            if rimg["controles"]:
+                ensaio_img=ensaiar_conjunto(auditoria_img,rimg["controles"],fixture,out / "imagem-calibracao")
+                (out / "imagem-calibracao.json").write_text(json.dumps(ensaio_img,indent=2),encoding="utf-8")
+            auditoria_img.close()
             page.evaluate("document.querySelector('#barra-proj button').click()")
             page.locator('#central button[data-c="site"]').click()
             with page.expect_file_chooser(timeout=15000) as fc:
