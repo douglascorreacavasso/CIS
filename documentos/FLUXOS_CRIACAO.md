@@ -70,3 +70,6 @@ Controles importados com `aria-haspopup=menu/true` e `aria-controls` apontando p
 
 ### Submenus declarados
 A importação percorre popups associados por ARIA em até quatro níveis (80 itens no total por controle), evita ciclos e não repete opções internas no menu pai. O runtime oferece navegação por níveis, Voltar, seta esquerda e restauração de foco, mantendo os destinos não recuperáveis desativados. O teste Chromium abre um submenu, verifica o link e retorna ao acionador antes de fechar. A aparência original dos popups e seus eventos JS não são reproduzidos automaticamente.
+
+### Correção de submenu e comparação quantitativa
+Na execução 49229367491, os testes unitários e HTTP passaram, mas o Chromium não encontrou o link do submenu depois do clique. A correção trata o clique externo na fase de captura, antes de renderizar e remover o botão anterior; também evita rolagem involuntária ao restaurar foco. A regressão verifica mouse, teclado, retorno de foco e fechamento externo. O novo `comparar_capturas.py` calcula erro absoluto médio RGB, porcentagem de pixels diferentes e porcentagem com desvio superior a 20, em capturas de dimensões idênticas, sem redimensionar. O roteiro publica `comparacao-estilos.json`; as métricas não implicam aprovação visual nem medem equivalência funcional.

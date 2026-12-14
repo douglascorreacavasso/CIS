@@ -17,7 +17,7 @@ const cfg=JSON.parse(document.getElementById('cis-menu-dados').textContent);
 const popup=document.createElement('div');popup.id='cis-menu-popup';popup.hidden=true;popup.setAttribute('role','group');popup.setAttribute('aria-label','Opções de navegação');document.body.append(popup);
 let ativo=null, gatilho=null, trilha=[];
 const controle=e=>e.matches('button,a,[role=button]')?e:(e.querySelector('button,a,[role=button]')||e);
-function fechar(voltar){if(!ativo)return;gatilho.setAttribute('aria-expanded','false');popup.hidden=true;const anterior=gatilho;ativo=null;gatilho=null;trilha=[];if(voltar)anterior.focus();}
+function fechar(voltar){if(!ativo)return;gatilho.setAttribute('aria-expanded','false');popup.hidden=true;const anterior=gatilho;ativo=null;gatilho=null;trilha=[];if(voltar)anterior.focus({preventScroll:true});}
 for(const id of cfg.desativados){const e=document.getElementById(id);if(!e)continue;e.dataset.cisDisabled='1';const c=controle(e);c.setAttribute('aria-disabled','true');if(c.matches('button,input'))c.disabled=true;else c.tabIndex=-1;}
 for(const id of Object.keys(cfg.menus)){const e=document.getElementById(id);if(!e)continue;const c=controle(e);c.setAttribute('aria-expanded','false');c.setAttribute('aria-controls',popup.id);}
 window.cisMenuAbrir=function(el){
@@ -41,11 +41,14 @@ function render(foco){
  }
  popup.hidden=false;const r=gatilho.getBoundingClientRect();popup.style.left=Math.max(8,Math.min(r.left,innerWidth-popup.offsetWidth-8))+'px';
  popup.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-popup.offsetHeight-8))+'px';
- const L=focaveis();if(L.length)(L[foco]||L[0]).focus();
+ const L=focaveis();if(L.length)(L[foco]||L[0]).focus({preventScroll:true});
 }
-document.addEventListener('click',e=>{if(ativo&&!ativo.contains(e.target)&&!popup.contains(e.target))fechar(false);});
+// Captura antes de render() substituir o botão do submenu. Na fase de
+// bubbling, o botão antigo já saiu do DOM e contains() dava falso.
+document.addEventListener('click',e=>{if(ativo&&!e.composedPath().includes(ativo)&&!e.composedPath().includes(popup))fechar(false);},true);
+document.addEventListener('focusin',e=>{if(ativo&&!ativo.contains(e.target)&&!popup.contains(e.target))fechar(false);});
 document.addEventListener('keydown',e=>{if(!ativo)return;if(e.key==='Escape'){e.preventDefault();fechar(true);}
  else if(popup.contains(e.target)&&e.key==='ArrowLeft'&&trilha.length>1){e.preventDefault();voltar();}
- else if(popup.contains(e.target)&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){const L=focaveis();if(!L.length)return;e.preventDefault();let i=L.indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;L[i].focus();}});
+ else if(popup.contains(e.target)&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){const L=focaveis();if(!L.length)return;e.preventDefault();let i=L.indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;L[i].focus({preventScroll:true});L[i].scrollIntoView({block:'nearest',inline:'nearest'});}});
 window.addEventListener('resize',()=>fechar(false));window.addEventListener('scroll',()=>fechar(false),{passive:true});
 })();</script>"""

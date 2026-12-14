@@ -111,6 +111,9 @@ def main():
             assert "blur(" in css["vidro"], css
             assert css["raio"] != "0px", css
             reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
+            from comparar_capturas import salvar
+            salvar(out / "05-estilos-original.png", out / "06-estilos-reconstruido.png",
+                   out / "comparacao-estilos.json")
             btn.click()
             popup = reconstruido.locator("#cis-menu-popup")
             popup.wait_for(state="visible")
@@ -119,6 +122,7 @@ def main():
             assert btn.get_attribute("aria-expanded") == "true"
             reconstruido.screenshot(path=str(out / "07-menu-aberto.png"))
             popup.get_by_role("button",name="Produtos, submenu").click()
+            assert popup.is_visible(), "Submenu foi fechado durante o clique"
             assert popup.get_by_role("link",name="Catálogo").get_attribute("href") == "https://example.com/produtos"
             reconstruido.screenshot(path=str(out / "08-submenu.png"))
             reconstruido.keyboard.press("ArrowLeft")
@@ -126,6 +130,14 @@ def main():
             reconstruido.keyboard.press("Escape")
             assert popup.is_hidden()
             assert btn.get_attribute("aria-expanded") == "false"
+            assert btn.evaluate("(e) => e === document.activeElement")
+            # Também verifica ativação por teclado e fechamento externo.
+            btn.press("Enter")
+            assert popup.is_visible()
+            popup.get_by_role("button",name="Produtos, submenu").press("Enter")
+            assert popup.get_by_role("link",name="Catálogo").is_visible()
+            reconstruido.mouse.click(4,4)
+            assert popup.is_hidden()
             reconstruido.close()
             browser.close()
     finally:

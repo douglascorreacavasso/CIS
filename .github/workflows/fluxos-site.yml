@@ -43,6 +43,7 @@ jobs:
       - run: python -m unittest discover -s testes -p test_profundidade_ui.py -v
       - run: python -m unittest discover -s testes -p test_estilos_dom.py -v
       - run: python -m unittest discover -s testes -p test_menus_dom.py -v
+      - run: python -m unittest discover -s testes -p test_comparar_capturas.py -v
       - run: python -m unittest discover -s testes -p test_layout_responsivo.py -v
       - run: python -m unittest discover -s testes -p test_fluxos_site.py -v
       - run: python testes/evidencias_fluxos.py
