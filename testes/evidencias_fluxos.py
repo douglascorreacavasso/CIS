@@ -83,6 +83,35 @@ def main():
             page.locator('#vazio-modo [data-x="criar"]').click()
             page.wait_for_function("window.atual && window.atual.analise.pagina_em_branco && !window.atual.rascunho", timeout=300000)
             page.screenshot(path=str(out / "04-do-zero.png"))
+            # Exercita o motor novo em uma página real, não só em strings CSS.
+            from test_fluxos_site import data_uri
+            html = """<!doctype html><html><head><style>
+            body{margin:0;background:#203046;color:white;font:20px sans-serif}
+            button{position:absolute;left:120px;top:120px;width:260px;height:64px;
+              color:white;background:linear-gradient(120deg,#204a80,#9864bc);
+              opacity:.85;border:2px solid #8ea9cc;border-radius:12px;
+              box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
+            </style></head><body><button>Salvar alterações</button></body></html>"""
+            j = FluxosSite.post("/api/importar_site", {"nome":"estilos_dom_fixture",
+                "arquivos":[{"caminho":"index.html","dados":data_uri(html.encode(),"text/html")}],
+                "opcoes":{"modo":"recriado","animacao":"nenhuma","entrada3d":False,"variantes":False}})
+            medido = next(e for e in j["analise"]["elementos"] if e.get("do_site") and e.get("tipo")=="botao")
+            assert "linear-gradient" in medido["estilo_site"]["imagem_fundo"]
+            original = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
+            original.goto(FluxosSite.base + "/saidas/" + j["id"] + "/site_original/index.html")
+            original.screenshot(path=str(out / "05-estilos-original.png"))
+            original.close()
+            reconstruido = browser.new_page(viewport={"width":1440,"height":600},reduced_motion="reduce")
+            reconstruido.goto(FluxosSite.base + j["url"],wait_until="domcontentloaded")
+            btn = reconstruido.locator('[id="'+medido["id"]+'"] button')
+            btn.wait_for(state="visible")
+            css = btn.evaluate("(e) => { const s=getComputedStyle(e); return {fundo:s.backgroundImage,opacidade:s.opacity,vidro:s.backdropFilter,raio:s.borderRadius}; }")
+            assert "linear-gradient" in css["fundo"], css
+            assert abs(float(css["opacidade"])-.85)<.01, css
+            assert "blur(" in css["vidro"], css
+            assert css["raio"] != "0px", css
+            reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
+            reconstruido.close()
             browser.close()
     finally:
         FluxosSite.doClassCleanups()

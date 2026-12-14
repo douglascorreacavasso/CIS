@@ -1775,7 +1775,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             # CSS só quando o usuário desmarcar "manter desenho" no painel do item.
             # No modo recriado, controles do DOM podem usar CSS medido,
             # mas a escolha explícita de manter desenho continua prioritária.
-            css_dom = estilo_dom(el, W) if modo == "recriado" else ""
+            css_dom = estilo_dom(el, img_original.shape[1]) if modo == "recriado" else ""
             manter_desenho = tipo in ("botao", "botao_icone") and el.get("manter_desenho", not bool(css_dom))
             if manter_desenho:
                 fo = img_original.shape[1] / float(W)
@@ -2008,7 +2008,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
         elif tipo == "cartao":
             raio = (el.get("raio_borda") or 0.01) * W
             if modo == "recriado":
-                st = "background:%s;border:1.5px solid %s;" % (rgb(el.get("cor_fundo") or [20, 20, 40], 0.85), rgb(cor, 0.8)) + estilo_dom(el, W)
+                st = "background:%s;border:1.5px solid %s;" % (rgb(el.get("cor_fundo") or [20, 20, 40], 0.85), rgb(cor, 0.8)) + estilo_dom(el, img_original.shape[1])
             else:
                 st = ""
             # (01/12, item 6 do doug: "era apenas uma animação na imagem dela e não do contêiner") cartão que é FOTO:
@@ -2036,7 +2036,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             raio = (el.get("raio_borda") or 0.01) * W
             nodos.append((Z[tipo], '<div class="el painel" %s style="%s;--ent:%ss;--c:%s;--bg:%s;border-radius:%.3fcqw;%s"></div>' % (
                 atr, estilo_pos(b), ent, rgb(cor, 0.75),
-                rgb(el.get("cor_fundo") or [15, 15, 30], 0.35 if el["caixa"][2] * el["caixa"][3] > 0.2 else 0.88), raio / W * 100, estilo_dom(el, W))))
+                rgb(el.get("cor_fundo") or [15, 15, 30], 0.35 if el["caixa"][2] * el["caixa"][3] > 0.2 else 0.88), raio / W * 100, estilo_dom(el, img_original.shape[1]))))
 
         elif tipo == "texto":
             st = "%s;font-size:%.3fcqw" % (estilo_pos(b), fs)

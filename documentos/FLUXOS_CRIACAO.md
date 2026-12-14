@@ -62,3 +62,5 @@ A estrutura lista sobreposições parciais de caixas (não estabelece a ordem da
 
 ### Reconstrução de estilos medidos
 No modo **Recriado**, botões, campos, cartões e painéis importados do DOM podem usar propriedades CSS computadas: cor, degradê, borda, raio, sombra, opacidade e desfoque de fundo. O motor converte medidas em px para cqw e aceita somente valores visuais restritos, sem URLs ou CSS arbitrário. Modos Fiel/Misto e a escolha explícita de manter desenho permanecem intactos. Efeitos manuais/aprendidos têm prioridade. Isso não recupera eventos, menus ou animações originais; fundos com transparência podem diferir quando o fundo reconstruído não coincide.
+
+O roteiro de evidências também importa uma página com botão de degradê, opacidade, borda e vidro, verifica propriedades computadas na reconstrução e salva `05-estilos-original.png` e `06-estilos-reconstruido.png`. A escala das medidas usa a largura original da captura, inclusive quando a imagem foi reduzida para análise.
