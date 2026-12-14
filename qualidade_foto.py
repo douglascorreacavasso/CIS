@@ -12,11 +12,13 @@ MAX_PIXELS = 36_000_000
 MAX_LADO = 12000
 
 
-def melhorar(img, fator=2, proteger=None):
+def melhorar(img, fator=2, proteger=None, modo="classico"):
     if not isinstance(img, np.ndarray) or img.dtype != np.uint8 or img.ndim != 3 or img.shape[2] != 3 or not img.size:
         raise ValueError("imagem inválida")
     if isinstance(fator, (bool, np.bool_)) or not isinstance(fator, (int, np.integer)) or fator not in (1, 2, 4):
         raise ValueError("fator deve ser 1, 2 ou 4")
+    if modo not in ("classico", "contornos"):
+        raise ValueError("modo de qualidade inválido")
     fator = int(fator)
     h, w = img.shape[:2]
     if max(h, w)*fator > MAX_LADO or h*w*fator*fator > MAX_PIXELS:
@@ -41,6 +43,7 @@ def melhorar(img, fator=2, proteger=None):
     isolado[[0,-1],:] = False; isolado[:,[0,-1]] = False
     base = img.copy()
     base[isolado] = med[isolado]
+    pixels_limitados = 0
     # Lanczos com contenção de overshoot nas vizinhanças: evita novos halos.
     if fator == 1:
         out = base
@@ -53,6 +56,8 @@ def melhorar(img, fator=2, proteger=None):
         # O vizinho mais próximo, em escala inteira, repete cada amostra
         # fator vezes. Limitar por faixas evita dois buffers RGB ampliados.
         _limitar_halos(out, mn, mx, fator)
+        if modo == "contornos":
+            pixels_limitados = _limitar_contornos(out, base, fator)
         if prot.any():
             # Proteção refere-se às correções em resolução original; na saída
             # ampliada as áreas protegidas usam somente interpolação da entrada.
@@ -66,6 +71,7 @@ def melhorar(img, fator=2, proteger=None):
     return out, dict(fator=fator, largura=w*fator, altura=h*fator,
                      pixels_isolados_corrigidos=int(isolado.sum()),
                      metodo="Lanczos com contenção de halos" if fator>1 else "correção de impulsos isolados",
+                     modo=modo, pixels_limitados_contornos=pixels_limitados,
                      detalhe_optico_recuperado=False)
 
 
@@ -79,3 +85,39 @@ def _limitar_halos(out, mn, mx, fator, linhas=32):
         bloco=out[y*fator:y1*fator].reshape(y1-y,fator,w,fator,3)
         np.maximum(bloco,mn[y:y1,None,:,None,:],out=bloco)
         np.minimum(bloco,mx[y:y1,None,:,None,:],out=bloco)
+
+
+def _limitar_contornos(out, base, fator, linhas=64):
+    """Limita o Lanczos ao intervalo das quatro amostras adjacentes.
+
+    A coordenada de cada amostra segue a convenção de centro de pixel
+    do resize do OpenCV. Nas regiões constantes o intervalo é zero;
+    numa transição real a interpolação permanece livre dentro do intervalo.
+    A função não promete reconstrução do sinal óptico original.
+    """
+    h,w=base.shape[:2]
+    H,W=out.shape[:2]
+    if (H,W)!=(h*fator,w*fator):
+        raise ValueError("escala de contornos incompatível")
+    x=(np.arange(W,dtype=np.float64)+0.5)/fator-0.5
+    xi=np.floor(x).astype(np.intp)
+    x0=np.clip(xi,0,w-1)
+    x1=np.clip(xi+1,0,w-1)
+    alterados=0
+    for y in range(0,H,linhas):
+        y1=min(H,y+linhas)
+        yy=(np.arange(y,y1,dtype=np.float64)+0.5)/fator-0.5
+        yi=np.floor(yy).astype(np.intp)
+        ya=np.clip(yi,0,h-1)
+        yb=np.clip(yi+1,0,h-1)
+        a=base[ya[:,None],x0[None,:]]
+        b=base[ya[:,None],x1[None,:]]
+        c=base[yb[:,None],x0[None,:]]
+        d=base[yb[:,None],x1[None,:]]
+        lo=np.minimum(np.minimum(a,b),np.minimum(c,d))
+        hi=np.maximum(np.maximum(a,b),np.maximum(c,d))
+        faixa=out[y:y1]
+        alterados+=int(np.any((faixa<lo)|(faixa>hi),axis=2).sum())
+        np.maximum(faixa,lo,out=faixa)
+        np.minimum(faixa,hi,out=faixa)
+    return alterados
