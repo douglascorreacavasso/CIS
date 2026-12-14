@@ -854,7 +854,7 @@ def tratar(rota, d):
             raise ValueError("resultado anterior ilegível")
         fator = d.get("fator", 2)
         prot = _mascara(d, "proteger", base.shape[:2])
-        out, info = QF.melhorar(base, fator=fator, proteger=prot)
+        out, info = QF.melhorar(base, fator=fator, proteger=prot, modo=d.get("modo", "classico"))
         info["segunda_etapa"] = "avaliada" if segunda else "ignorada explicitamente"
         sha = _gravar_png(src, out)
         primeira_sha = e.get("acabamento_base_sha") if e.get("acabamento_sha") == base_sha else base_sha
