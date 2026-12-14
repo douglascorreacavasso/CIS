@@ -897,7 +897,7 @@ def tratar(rota, d):
         if base is None or primeira is None:
             raise ValueError("referência anterior ilegível")
         prot = _mascara(d, "proteger", base.shape[:2])
-        out, info = AR.refinar(base, original, primeira, proteger=prot)
+        out, info = AR.refinar(base, original, primeira, proteger=prot, modo=d.get("modo", "validado"))
         sha = _gravar_png(src, out)
         e["residual_previa"] = dict(base_sha=base_sha, sha=sha, info=info)
         _gravar_estado(p, idx, e)
