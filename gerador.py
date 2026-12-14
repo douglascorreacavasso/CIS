@@ -2770,7 +2770,7 @@ body:not(.anim-nenhuma) .el[data-mov="girar3d"] .camadas{animation:luz-gira 10s 
   box-shadow:0 0 1.1cqw var(--c), inset 0 0 1.1cqw rgb(255 255 255 / .08);transition:transform .25s, box-shadow .25s, filter .25s}
 .palco .botao-css:hover,.palco .botao-css:focus-visible{box-shadow:0 0 2.2cqw var(--c), inset 0 0 1.4cqw var(--c);filter:brightness(1.12);transform:translateY(-4%%)}
 .palco .botao-css:active{transform:scale(.97)}
-.palco .botao-css .rotulo{flex:none;white-space:nowrap}
+.palco .botao-css .rotulo{flex:var(--cis-flex-rotulo,none);white-space:var(--cis-quebra,nowrap);min-width:0}
 .palco .botao-css .icone-btn{display:block;flex:none;pointer-events:none}
 .seta-fim{display:inline-block;transition:transform .3s;font-size:1.25em;font-weight:400}
 .palco .botao-css.tem-seta{justify-content:space-between;padding:0 1.1em}
@@ -2893,9 +2893,9 @@ const ACOES = {
   const caberTexto = () => document.querySelectorAll('.texto.real').forEach(t => { t.style.fontSize = '';
     let f = parseFloat(getComputedStyle(t).fontSize), n = 0; while (t.scrollWidth > t.clientWidth * 1.04 + 1 && n++ < 30) { f *= .94; t.style.fontSize = f + 'px'; } });
   addEventListener('load', caberTexto); addEventListener('resize', caberTexto);
-  const caber = () => document.querySelectorAll('.botao-css').forEach(b => { b.style.removeProperty('--enc'); const r = b.querySelector('.rotulo');
+  const caber = () => document.querySelectorAll('.botao-css').forEach(b => { b.style.removeProperty('--enc'); if (b.style.getPropertyValue('--cis-tipografia-medida') === '1') return; const r = b.querySelector('.rotulo');
     let f = parseFloat(getComputedStyle(b).fontSize), n = 0; while (r && b.scrollWidth > b.clientWidth + 1 && n++ < 30) { f *= .94; b.style.fontSize = f + 'px'; } });
-  addEventListener('load', caber); addEventListener('resize', () => { document.querySelectorAll('.botao-css').forEach(b => b.style.fontSize = ''); caber(); });
+  addEventListener('load', caber); addEventListener('resize', () => { document.querySelectorAll('.botao-css').forEach(b => { if (b.style.getPropertyValue('--cis-tipografia-medida') !== '1') b.style.fontSize = ''; }); caber(); });
   // se o navegador não rodar a animação de entrada, mostra tudo mesmo assim
   setTimeout(() => document.querySelectorAll('.el').forEach(e => e.getAnimations && e.getAnimations().forEach(a => { if (a.animationName === 'entrar3d') a.finish(); })), 4000);
   document.querySelectorAll('.campo-sobre').forEach(i => i.addEventListener('input', () => i.classList.toggle('cheio', !!i.value)));

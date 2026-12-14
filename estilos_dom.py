@@ -64,10 +64,37 @@ def estilo(el, W):
             tam=float(st.get("tam"))
             if math.isfinite(tam) and 4<=tam<=240:
                 valor="%.4fcqw"%(tam*100/W)
-                out.extend(["font-size:"+valor,"--fs:"+valor])
+                out.extend(["font-size:"+valor,"--fs:"+valor,"--cis-tipografia-medida:1"])
         except (ValueError,TypeError):
             pass
         out.append("--cis-margem-rotulo:0")
+        # Padding computado tem 1–4 valores em px. Preserva os quatro lados,
+        # inclusive zero, sem copiar calc(), variáveis ou CSS arbitrário.
+        pad=st.get("padding")
+        if isinstance(pad,str):
+            valores=pad.split()
+            if 1<=len(valores)<=4 and all(re.fullmatch(r"\d+(?:\.\d+)?px",v) and float(v[:-2])<=500 for v in valores):
+                out.append("padding:"+escala(pad))
+        if el.get("tipo") in ("botao","botao_icone"):
+            gap=st.get("espaco_flex")
+            if isinstance(gap,str) and re.fullmatch(r"\d+(?:\.\d+)?px",gap) and float(gap[:-2])<=300:
+                out.append("gap:"+escala(gap))
+            display=st.get("display")
+            just=st.get("alinhamento_flex")
+            vert=st.get("alinhamento_vertical")
+            if display in ("flex","inline-flex"):
+                if just in ("flex-start","flex-end","start","end","center","space-between","space-around","space-evenly"):
+                    out.append("justify-content:"+just)
+                if vert in ("flex-start","flex-end","start","end","center","baseline","stretch"):
+                    out.append("align-items:"+vert)
+            else:
+                alinh=st.get("alinhamento")
+                if alinh in ("left","start","right","end","center"):
+                    out.append("justify-content:"+{"left":"flex-start","start":"flex-start","right":"flex-end","end":"flex-end","center":"center"}[alinh])
+            quebra=st.get("quebra_texto")
+            if quebra in ("normal","nowrap","pre-wrap","pre-line","break-spaces"):
+                out.extend(["white-space:"+quebra,"--cis-quebra:"+quebra,
+                            "--cis-flex-rotulo:"+("0 1 auto" if quebra!="nowrap" else "none")])
         peso=str(st.get("peso_fonte") or "")
         if re.fullmatch(r"[1-9][0-9]{0,2}|1000",peso):
             out.extend(["font-weight:"+peso,"--cis-peso:"+peso])

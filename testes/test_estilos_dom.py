@@ -35,3 +35,18 @@ class EstilosDOM(unittest.TestCase):
         self.assertEqual("",estilo(dict(e,efeito_aprendido={"receita_css":"x"}),1440))
         e["estilo_site"]["fonte"]="Arial;position:fixed"
         self.assertNotIn("font-family",estilo(e,1440))
+
+
+    def test_espacamento_interno_e_alinhamento(self):
+        e={"tipo":"botao","do_site":True,"estilo_site":{"padding":"4px 20px 8px 12px",
+            "display":"flex","espaco_flex":"6px","alinhamento_flex":"flex-start",
+            "alinhamento_vertical":"center","quebra_texto":"normal","tam":16}}
+        css=estilo(e,1000)
+        for q in ("padding:0.4000cqw 2.0000cqw 0.8000cqw 1.2000cqw",
+                  "gap:0.6000cqw","justify-content:flex-start","align-items:center",
+                  "--cis-quebra:normal","--cis-flex-rotulo:0 1 auto","--cis-tipografia-medida:1"):
+            self.assertIn(q,css)
+        e["estilo_site"]["padding"]="1px;position:fixed"
+        self.assertNotIn("padding:",estilo(e,1000))
+        e["estilo_site"].update(display="inline-block",alinhamento="right")
+        self.assertIn("justify-content:flex-end",estilo(e,1000))

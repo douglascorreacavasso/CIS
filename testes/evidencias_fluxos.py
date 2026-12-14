@@ -94,7 +94,7 @@ def main():
             html = """<!doctype html><html><head><style>
             body{margin:0;background:#203046;color:white;font:20px sans-serif}
             button{position:absolute;left:120px;top:120px;width:260px;height:64px;
-              color:white;font:400 18px/24px Arial,sans-serif;letter-spacing:1px;background:linear-gradient(120deg,#204a80,#9864bc);
+              color:white;font:400 18px/24px Arial,sans-serif;letter-spacing:1px;padding:4px 20px 8px 12px;text-align:left;white-space:normal;background:linear-gradient(120deg,#204a80,#9864bc);
               opacity:.85;border:2px solid #8ea9cc;border-radius:12px;
               box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
             </style></head><body><button aria-haspopup="menu" aria-controls="opcoes">Salvar alterações</button><div id="opcoes" hidden><a href="https://example.com/">Ajuda</a><button>Opção local</button><button aria-haspopup="menu" aria-controls="sub">Produtos</button><div id="sub" hidden><a href="https://example.com/produtos">Catálogo</a></div></div></body></html>"""
@@ -124,6 +124,13 @@ def main():
             assert tipografia["peso"] == tipografia_original["peso"] == "400", tipografia
             assert "arial" in tipografia["fonte"].lower(), tipografia
             assert abs(float(tipografia["tam"].removesuffix("px"))-18*tipografia["largura"]/1440)<.5, tipografia
+            layout_controle = btn.evaluate("(e)=>{const s=getComputedStyle(e);return {padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft].map(parseFloat),alinhamento:s.justifyContent,quebra:getComputedStyle(e.querySelector('.rotulo')).whiteSpace,largura:e.closest('.palco').clientWidth}}")
+            assert layout_controle["alinhamento"] == "flex-start", layout_controle
+            assert layout_controle["quebra"] == "normal", layout_controle
+            assert all(abs(a-b*layout_controle["largura"]/1440)<.3 for a,b in zip(layout_controle["padding"],[4,20,8,12])), layout_controle
+            reconstruido.evaluate("window.dispatchEvent(new Event('resize'))")
+            assert btn.evaluate("(e)=>e.style.getPropertyValue('font-size')") != ""
+            (out / "espacamento-botao.json").write_text(json.dumps(layout_controle,indent=2),encoding="utf-8")
             (out / "tipografia-botao.json").write_text(json.dumps({"original":tipografia_original,"reconstruido":tipografia},indent=2),encoding="utf-8")
             reconstruido.screenshot(path=str(out / "06-estilos-reconstruido.png"))
             salvar(out / "05-estilos-original.png", out / "06-estilos-reconstruido.png",
