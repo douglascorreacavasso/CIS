@@ -66,8 +66,26 @@ def validar_candidato(base, candidato, suporte, prot, curvas=False):
     Não usa a nota do próprio motor como evidência de melhora. A referência
     ajustada é uma estimativa, não uma fotografia limpa.
     """
+    for im in (base,candidato):
+        if not isinstance(im,np.ndarray) or im.ndim!=3 or im.shape[2]!=3 or im.dtype!=np.uint8 or not im.size:
+            raise ValueError("imagem de auditoria inválida")
+    if base.shape!=candidato.shape:
+        raise ValueError("candidato incompatível com a base")
     H,W=base.shape[:2]
+    if not isinstance(suporte,np.ndarray) or suporte.ndim!=2 or not suporte.size:
+        raise ValueError("suporte de auditoria inválido")
     h,w=suporte.shape
+    if H*w!=W*h:
+        raise ValueError("escala de auditoria incompatível")
+    if not isinstance(prot,np.ndarray) or prot.shape!=(H,W):
+        raise ValueError("proteção de auditoria incompatível")
+    for m in (suporte,prot):
+        if m.dtype.kind not in "buif" or not np.isfinite(m).all() or (m<0).any():
+            raise ValueError("máscara de auditoria inválida")
+    # Aceitar máscaras booleanas ou de intensidade sem realizar operações
+    # bit a bit sobre valores inteiros (por exemplo 255).
+    suporte=suporte>0
+    prot=prot>0
     # Medir na resolução nativa, não confundir interpolação com detalhe real.
     b=cv2.resize(base,(w,h),interpolation=cv2.INTER_AREA) if (H,W)!=(h,w) else base
     c=cv2.resize(candidato,(w,h),interpolation=cv2.INTER_AREA) if (H,W)!=(h,w) else candidato
@@ -78,21 +96,20 @@ def validar_candidato(base, candidato, suporte, prot, curvas=False):
     bloqueio=cv2.dilate((suporte|pn).astype(np.uint8),np.ones((3,3),np.uint8))>0
     n,lab,stats,_=cv2.connectedComponentsWithStats(alterado.astype(np.uint8),connectivity=8)
     manter=np.zeros((h,w),bool)
-    aceitas=recusadas=curvas_usadas=0
+    curvas_usadas=0
+    referencias_aceitas=0
     for k in range(1,n):
         x,y,ww,hh,_=map(int,stats[k])
         r=8
         x0,x1=max(0,x-r),min(w,x+ww+r)
         y0,y1=max(0,y-r),min(h,y+hh+r)
         if (x1-x0)*(y1-y0)>250000:
-            recusadas+=1
             continue
         comp=lab[y0:y1,x0:x1]==k
         ref=~bloqueio[y0:y1,x0:x1]
         yy,xx=np.nonzero(ref)
         ty,tx=np.nonzero(comp)
         if len(xx)<32 or xx.min()>=tx.min() or xx.max()<=tx.max() or yy.min()>=ty.min() or yy.max()<=ty.max():
-            recusadas+=1
             continue
         escala=float(max(x1-x0,y1-y0))
         def matriz(xx,yy):
@@ -110,19 +127,16 @@ def validar_candidato(base, candidato, suporte, prot, curvas=False):
             # reservados e exigir concordância entre dois ajustes independentes.
             pred=_referencia_curva(xx,yy,Y,tx,ty,escala)
             if pred is None:
-                recusadas+=1
                 continue
             curvas_usadas+=1
         else:
-            recusadas+=1
             continue
         antes=np.abs(b[y0:y1,x0:x1][comp].astype(float)-pred)
         depois=np.abs(c[y0:y1,x0:x1][comp].astype(float)-pred)
         # Rejeitar se qualquer canal piora acima da tolerância de quantização.
         valido=(depois.mean(1)+0.5<antes.mean(1)) & np.all(depois<=antes+0.5,axis=1)
         manter[y0:y1,x0:x1][comp]=valido
-        if valido.any(): aceitas+=1
-        else: recusadas+=1
+        if valido.any(): referencias_aceitas+=1
     mask=cv2.resize(manter.astype(np.uint8),(W,H),interpolation=cv2.INTER_NEAREST)>0
     # A média na resolução nativa pode ocultar um novo artefato na saída
     # ampliada. Valide também a coerência da alteração dentro de cada
@@ -151,9 +165,22 @@ def validar_candidato(base, candidato, suporte, prot, curvas=False):
         recusados_escala=int((antes_escala & ~mask & np.any(candidato!=base,axis=2)).sum())
     mask &= ~prot
     efetivos=np.any(candidato!=base,axis=2)
-    out=np.where(mask[...,None],candidato,base)
-    return out,dict(componentes_validadas=aceitas,componentes_recusadas=recusadas,
-                    pixels_recusados=int((efetivos&~mask).sum()),pixels_recusados_escala=recusados_escala,componentes_curvas=curvas_usadas,referencia="plano ou curva local independente" if curvas else "plano local independente")
+    aplicados=mask & efetivos
+    out=np.where(aplicados[...,None],candidato,base)
+    # Contar componentes pela alteração efetivamente mantida, após TODOS
+    # os filtros. Uma referência aceita não garante que um pixel sobreviva.
+    if (H,W)==(h,w):
+        nativo=aplicados
+    elif H%h==0 and W%w==0 and H//h==W//w:
+        f=H//h
+        nativo=aplicados.reshape(h,f,w,f).any(axis=(1,3))
+    else:
+        nativo=np.zeros((h,w),bool)
+    finais=np.unique(lab[nativo])
+    aceitas=int(np.count_nonzero(finais))
+    return out,dict(componentes_validadas=aceitas,componentes_recusadas=int(n-1-aceitas),
+                    referencias_aceitas=referencias_aceitas,
+                    pixels_recusados=int((efetivos&~aplicados).sum()),pixels_recusados_escala=recusados_escala,componentes_curvas=curvas_usadas,referencia="plano ou curva local independente" if curvas else "plano local independente")
 
 
 
