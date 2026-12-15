@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-15",
+  "round": "R7",
+  "execution": "Python local in container, NumPy 2.3.5 and OpenCV 4.13.0; manually transcribed routines from retrieved source blobs, including OTA rgb_check and constants; assertions executed",
+  "status": "synthetic_assertions_passed",
+  "training": "labeled evidence only, no neural weights updated",
+  "scope": "planted geometric width error, premature stop in scalar time series, depth discrepancy; not actual 3D frames or measured paper",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "control_xywh": [
+      10,
+      15,
+      40,
+      20
+    ],
+    "fault_xywh": [
+      10,
+      15,
+      44,
+      20
+    ]
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.90909,
+    "width_delta_px": 4
+  }
+}
