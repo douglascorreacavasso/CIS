@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-15",
+  "round": "R3",
+  "source": "ORIGAMI Physics",
+  "execution": "Python 3 local container; NumPy 2.3.5; OpenCV 4.13.0; isolated routines transcribed from repository source previously retrieved; not application runtime",
+  "status": "assertions_passed",
+  "training": "labeled synthetic evidence; no neural weight update",
+  "limitations": "synthetic injected faults, not laboratory or physical captures",
+  "tool": "CIS",
+  "repository": "CIS",
+  "routine": "comparar_capturas.py::geometria",
+  "input": {
+    "angles_deg": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      75
+    ],
+    "reference_width_px": "40*cos(angle)",
+    "height_px": 40,
+    "origin_px": [
+      10,
+      10
+    ],
+    "fault_width_multiplier": 1.1
+  },
+  "observed": {
+    "control_iou": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "fault_iou": [
+      0.90909,
+      0.90909,
+      0.90909,
+      0.90909,
+      0.90909,
+      0.90909
+    ],
+    "fault_width_delta_px": [
+      4,
+      3.864,
+      3.464,
+      2.828,
+      2,
+      1.035
+    ]
+  }
+}
