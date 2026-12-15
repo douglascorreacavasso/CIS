@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-15",
+  "source": {
+    "repository": "douglascorreacavasso/CIS",
+    "file": "comparar_capturas.py",
+    "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+    "function": "_medir",
+    "execution": "Função copiada literalmente e executada em Python/NumPy; não executou aplicativo completo."
+  },
+  "origin": "https://github.com/douglascorreacavasso/ORIGAMI/blob/2fd0d23e8448b6291fcde4fd3f4f3e3c29be260a/auditoria/mascaras_reparo_candidatos_v1_2026-12-15.json",
+  "encoding": "32x32, hexadecimal, um bit por pixel, ordem linha a linha MSB primeiro; 0 preto, 1 branco, convertido RGB int16",
+  "rows": [
+    {
+      "id": "v01-caveira",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "before_hex": "00000000000000000000180007ffffe00ffffff00ffffff01ffffff81ffffff81ffffff83ffffffc3ffffffc3f07e0fc3f03c0fc3f03c0fc3f03c0fc3f03c0fc3f0180fc3ffdbffc3ffe7ffc1ffe7ff81ffffff81ffffff80ffffff00fffffc007ffffc001ffff8000fffc00003ff800000ff000000180000000000000000000",
+      "after_hex": "00000000000000000000180007ffffe00ffffff00ffffff01ffffff81ffffff81ffffff83ffffffc3ffffffc3f07e0fc3f03c0fc3f03c0fc3f03c0fc3f03c0fc3f0180fc3ffdbffc3ffe7ffc1ffe7ff81ffffff81ffffff80ffffff00fffffc007ffffc001ffff8000fffc00003ff800000ff000000180000000000000000000",
+      "foreground_pixels": 550,
+      "mae": 0,
+      "different_pct": 0,
+      "control_different_pct": 0.0977,
+      "control_mae": 0.249
+    },
+    {
+      "id": "v01-caveira",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "before_hex": "0000000000000000000140000003c0000003e0000003e0000007e0000007e0000007e0000007e0000007e0000000e0000001f0000001f0000001f0000001f0000001e0000003e0000003e0000003e0000003e0000001e0000001e0000001e0000001c0000000c000000080000000800000008000000080000000000000000000",
+      "after_hex": "0000000000000000000140000003c0000003e0000003e0000007e0000007e0000007e0000007e0000007e0000000e0000001f0000001f0000001f0000001f0000001e0000003e0000003e0000003e0000003e0000001e0000001e0000001e0000001c0000000c000000080000000800000008000000080000000000000000000",
+      "foreground_pixels": 114,
+      "mae": 0,
+      "different_pct": 0,
+      "control_different_pct": 0.0977,
+      "control_mae": 0.249
+    },
+    {
+      "id": "v01-caveira",
+      "dir": [
+        1,
+        1,
+        1
+      ],
+      "before_hex": "00000000000000000000000001000000010000000380000003e0000003f8000003fc000003ff800003ffc80003fffe0002ffff00027fff00023fff80023fff80031fff80019c7f8001d81fc001f81fc000e81fc000f71fc0007fffc0007fffc0003fff80001fff80001fff80000ffc000007f800000080000000000000000000",
+      "after_hex": "00000000000000000000000001000000010000000380000003e0000003f8000003fc000003ff800003ffc80003fffe0002ffff00027fff00023fff80023fff80031fff80019c7f8001d81fc001f81fc000e81fc000f71fc0007fffc0007fffc0003fff80001fff80001fff80000ffc000007f800000080000000000000000000",
+      "foreground_pixels": 306,
+      "mae": 0,
+      "different_pct": 0,
+      "control_different_pct": 0.0977,
+      "control_mae": 0.249
+    },
+    {
+      "id": "recuperado-enc003_infantil_v1",
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "before_hex": "000000000000000000000000000000003000000c3e00007c3f0000fc3f1ff8fc3ffffffc1ffffff81ffffff807ffffe003ffffc007ffffe007ffffe007ffffe007ffffe007e187e007e187e007ffffe007ffffe007ffffe003ffffc001ffff8001ffff80007ffe00003ffc00000ff00000000000000000000000000000000000",
+      "after_hex": "000000000000000000000000000000003000000c3e00007c3f0000fc3f1ff8fc3ffffffc1ffffff81ffffff807ffffe003ffffc007ffffe007ffffe007ffffe007ffffe007e187e007e187e007ffffe007ffffe007ffffe003ffffc001ffff8001ffff80007ffe00003ffc00000ff00000000000000000000000000000000000",
+      "foreground_pixels": 442,
+      "mae": 0,
+      "different_pct": 0,
+      "control_different_pct": 0.0977,
+      "control_mae": 0.249
+    },
+    {
+      "id": "recuperado-enc003_infantil_v1",
+      "dir": [
+        1,
+        0,
+        0
+      ],
+      "before_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "foreground_pixels": 0,
+      "mae": 0,
+      "different_pct": 0,
+      "control_different_pct": 0.0977,
+      "control_mae": 0.249
+    },
+    {
+      "id": "recuperado-enc003_infantil_v1",
+      "dir": [
+        1,
+        1,
+        1
+      ],
+      "before_hex": "00000000000000000000000002000000030000000380000003c0000003c0000001e0000000fe000000ff000000ffc00000ffe00000fff30001fffbc000ffffc000ffffc000f7ffc000f1ffc00079ff00007f9f00007f8f00003fcf00001fff00001fff00000fff000007ff000003ff000000fe0000007c000000000000000000",
+      "after_hex": "00000000000000000000000002000000030000000380000003c0000003c0000001e0000000fe000000ff000000ffc00000ffe00000fff30001fffbc000ffffc000ffffc000f7ffc000f1ffc00079ff00007f9f00007f8f00003fcf00001fff00001fff00000fff000007ff000003ff000000fe0000007c000000000000000000",
+      "foreground_pixels": 275,
+      "mae": 0,
+      "different_pct": 0,
+      "control_different_pct": 0.0977,
+      "control_mae": 0.249
+    }
+  ],
+  "interpretation": "Cinco pares não vazios apresentaram igualdade pixel a pixel. Sexto par vazio é inconclusivo. Controle de um pixel invertido foi detectado em todos os seis pares. Não compara texturas, contorno de arestas internas ou fotos.",
+  "training": "experience_only_no_weights_updated"
+}
