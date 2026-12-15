@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-15",
+  "project": "ORIGAMI Mesa de Mimetismo Fotográfico V2",
+  "source": "Funções individuais copiadas dos arquivos oficiais consultados e executadas com NumPy 2.3.5 / OpenCV 4.13.0. Não foram executados os aplicativos completos.",
+  "scenes": 27,
+  "design": "Hexágonos sintéticos sobre fundo uniforme, 3 intensidades de fundo, 3 contrastes, 3 deslocamentos. Dois pixels artificiais; restauração ideal conhecida por construção.",
+  "training": false,
+  "real_photos": 0,
+  "origami_pr": "https://github.com/douglascorreacavasso/ORIGAMI/pull/20",
+  "repository": "CIS",
+  "source_file": "avaliar.py",
+  "source_blob": "475107df251b3f4d946dc021a8a860df1c12117c",
+  "result": {
+    "functions": [
+      "pixels_iguais",
+      "_ssim_mapa"
+    ],
+    "non_decreasing_perceptual_and_ssim": 27,
+    "limitation": "Avalia a restauração ideal conhecida, não valida um corretor automático nem imagens reais."
+  }
+}
