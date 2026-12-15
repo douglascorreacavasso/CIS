@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-15",
+  "round": "R6",
+  "execution": "Python local, NumPy 2.3.5, OpenCV 4.13.0; transcribed retrieved routines with locally supplied OTA RGB helper; assertions executed",
+  "status": "synthetic_assertions_passed",
+  "training": "labeled fixture only, no neural weights updated",
+  "scope": "synthetic box shift, scalar regime change, depth discrepancy; not actual capture or verification of torn paper",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "control_xywh": [
+      12,
+      8,
+      24,
+      36
+    ],
+    "fault_xywh": [
+      18,
+      8,
+      24,
+      36
+    ]
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.6,
+    "shift_xy_px": [
+      6,
+      0
+    ]
+  }
+}
