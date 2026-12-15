@@ -26,6 +26,14 @@ O código Python continua na raiz por compatibilidade com imports históricos. A
 
 **Estado: em desenvolvimento, não homologado.** Base auditada: commit `385925525c28b573a8c921aba6e7c83568994c66`. Objetivo: restaurar imagens próprias, licenciadas para edição ou produzidas na bancada, preservando o desenho, texto, cores e geometria que o CIS utilizará na geração de sites. Não presumir que a existência de uma imagem pública autoriza retirar créditos. Preferir sempre o arquivo original sem sobreposição quando disponível. Não tratar a reconstrução de áreas opacas como recuperação fiel do conteúdo perdido.
 
+### Rodada 31 — modo combinado de qualidade e avaliação local (15/12/2026)
+
+Concluída a integração do modo `ampliar_contornos`: preserva os pontos isolados da entrada e aplica a contenção de contornos na ampliação 2×/4×. Em 1× não altera pixels. Mantém a proteção, a prévia reversível, o histórico e os três modos anteriores da terceira receita. O modo clássico continua padrão. A quarta receita não foi modificada.
+
+Commits de integração, testes e bancada: `38da975fc3c5b9dcbf3a94894eb762644828067a`, `9be4e03653afe99db25f6d91e0b6b84ea362b7b2`, `1fb4c346843fdc240734e8a9fdf35347548641b1`. CI confirmada: **105 testes aprovados, zero reprovados (1,916 s)**, job 152258843015, https://github.com/douglascorreacavasso/CIS/actions/runs/49461327959. Artefato 16843020677 conferido: 50 resultados, cinco superfícies, duas escalas, cinco métodos incluindo bilinear. Novas métricas: MAE do pior bloco 16×16, percentil 95 do erro por pixel e MAE nas regiões de contraste da referência sintética.
+
+Em 4×, MAE Clássico / Combinado: bordas 0,582031 / 0,578125; textura 2,736837 / 2,780640; brilhos 0,200195 / 0,165771; bordas coloridas 0,605469 / 0,602865; misto 1,769694 / 1,785950. Nos brilhos o pior bloco caiu de 12,8125 para 8,453125; no cenário misto caiu de 9,292969 para 9,160156 apesar do aumento do MAE global. O modo combinado não é universalmente superior e pode preservar ruído ou reduzir contraste fino legítimo. A escolha permanece manual. Não houve reprocessamento das 13 fotografias nem homologação visual no navegador; o comparativo é de referências sintéticas sem marcas, não prova recuperação de detalhe óptico ou eficácia adicional de remoção.
+
 ### Rodada 30 — preservação de detalhes pontuais e bancada de qualidade (14/12/2026)
 
 Base conferida: `ce8b10cff5935448dfcfa1804a1c01eaa24a9d1f`. Novo modo opcional Somente ampliar na terceira receita: mantém a contenção de halos clássica na ampliação, mas desativa a correção de impulsos isolados, pois brilhos pontuais legítimos podem parecer ruído. Em 1×, este modo preserva a entrada pixel a pixel. O modo Clássico permanece padrão, Contornos continua disponível, e as demais receitas não foram modificadas. O relatório distingue pixels isolados detectados dos corrigidos.
