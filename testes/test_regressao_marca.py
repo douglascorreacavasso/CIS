@@ -873,6 +873,43 @@ class TestTerceiraReceita(unittest.TestCase):
         self.assertEqual(a.read_bytes(),antes)
         np.testing.assert_array_equal(cv2.imread(str(a.parent/f"{idx:02d}_qualidade.png")),base)
 
+    def test_modo_combinado_preserva_pontos_e_limita_contornos(self):
+        import qualidade_foto as qf
+        im=np.full((48,80,3),60,np.uint8)
+        im[:,40:]=190
+        im[:,39]=90
+        im[12,12]=240
+        p=np.zeros(im.shape[:2],np.uint8);p[24:26,40:42]=255
+        antes=im.copy()
+        out,info=qf.melhorar(im,1,modo="ampliar_contornos")
+        np.testing.assert_array_equal(out,im)
+        self.assertEqual(info["pixels_isolados_detectados"],1)
+        self.assertEqual(info["pixels_isolados_corrigidos"],0)
+        for f in (2,4):
+            a,_=qf.melhorar(im,f,modo="ampliar")
+            esperado=a.copy()
+            qf._limitar_contornos(esperado,im,f)
+            b,info=qf.melhorar(im,f,modo="ampliar_contornos")
+            np.testing.assert_array_equal(b,esperado)
+            self.assertGreater(info["pixels_limitados_contornos"],0)
+            self.assertFalse(info["correcao_isolados_ativa"])
+            protegido,_=qf.melhorar(im,f,p,modo="ampliar_contornos")
+            m=cv2.resize(cv2.dilate(p,np.ones((9,9),np.uint8)),(80*f,48*f),interpolation=cv2.INTER_NEAREST)>0
+            np.testing.assert_array_equal(protegido[m],cv2.resize(im,(80*f,48*f),interpolation=cv2.INTER_LANCZOS4)[m])
+        np.testing.assert_array_equal(im,antes)
+
+    def test_modo_combinado_api_previa_e_historico(self):
+        idx,a,ref,base,m=self.preparar()
+        antes=a.read_bytes()
+        q=self.chamar("qualidade",idx=idx,fator=2,pular_segunda=True,modo="ampliar_contornos")
+        self.assertEqual(q["info"]["modo"],"ampliar_contornos")
+        self.assertFalse(q["info"]["correcao_isolados_ativa"])
+        self.assertFalse(q["aplicado"])
+        self.assertEqual(a.read_bytes(),antes)
+        self.chamar("aceitar_qualidade",idx=idx,base_sha=q["base_sha"],sha=q["sha"])
+        self.assertEqual(cv2.imread(str(a)).shape,(ref.shape[0]*2,ref.shape[1]*2,3))
+        self.assertEqual((Path(self.api._pasta_historico(a))/(q["base_sha"]+".png")).read_bytes(),antes)
+
     def test_dimensoes_e_limites(self):
         import qualidade_foto as qf
         im=np.full((20,30,3),90,np.uint8)
