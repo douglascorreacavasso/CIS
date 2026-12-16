@@ -1,0 +1,21 @@
+{
+  "schema": "origami-auxiliary-experience-v1",
+  "date": "2026-12-16",
+  "project": "ORIGAMI Mesa de Máscaras 3D",
+  "round": 16,
+  "run": "https://github.com/douglascorreacavasso/ORIGAMI/actions/runs/49928378107",
+  "artifact": "https://github.com/douglascorreacavasso/ORIGAMI/actions/runs/49928378107/artifacts/17059456385",
+  "originCommit": "bec84da3487b5ef9a7000b1f934a65d158b78dc6",
+  "models": 36,
+  "views": 432,
+  "emptyViews": 2,
+  "scope": "Render sintético de malhas históricas, não câmera nem homologação anatômica. Resultados confirmados nos logs do job auxiliares360.",
+  "module": "qualidade_foto.py",
+  "blob": "f40c2bc0555a7e1f9c1ca44825cb66b9bfff7dbb",
+  "tests": 432,
+  "exactRecovery": 428,
+  "notExact": 4,
+  "protectedForegroundUnchanged": true,
+  "metric": "Correção de pixel branco injetado em fundo homogêneo; igualdade completa com render de referência",
+  "learning": "Experiência validada registrada, sem treinamento ou alteração de receita de produção."
+}
