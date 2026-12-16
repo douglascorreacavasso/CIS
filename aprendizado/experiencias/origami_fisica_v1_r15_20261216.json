@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-16",
+  "round": "R15",
+  "execution": "Python local /tmp/r15aux.py, NumPy 2.3.5 OpenCV 4.13.0; isolated manually transcribed routines reused from R14, source hashes verified; assertions executed",
+  "scope": "magnified thickness boxes and synthetic energy series seeded by R15 numerical examples; planted depth fault; not actual simulator captures",
+  "training": "labeled fixtures only; no neural weight updates",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "reference_xywh": [
+      10,
+      10,
+      50,
+      100
+    ],
+    "fault_xywh": [
+      10,
+      10,
+      50,
+      95
+    ],
+    "seed": "magnified relative thickness from computed 100 to 95 micrometers"
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.95,
+    "height_delta_px": -5
+  }
+}
