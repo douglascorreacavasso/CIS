@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-15",
+  "round": "R5",
+  "execution": "Python local; routines transcribed from retrieved blobs; NumPy 2.3.5, OpenCV 4.13.0; OTA helper RGB check and bit constants supplied locally; not execution of whole apps",
+  "status": "synthetic_assertions_passed",
+  "training": "labeled synthetic fixture, no neural weight update",
+  "scope": "planted changes in box, scalar series and depth; not actual captures of paper compression",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "control_xywh": [
+      10,
+      10,
+      50,
+      20
+    ],
+    "fault_xywh": [
+      10,
+      10,
+      50,
+      10
+    ]
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.5,
+    "height_delta_px": -10
+  }
+}

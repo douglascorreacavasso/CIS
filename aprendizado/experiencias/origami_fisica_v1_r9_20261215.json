@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-15",
+  "round": "R9",
+  "execution": "Python local in container /tmp/aux_r9.py, NumPy 2.3.5, OpenCV 4.13.0; isolated transcribed routines reused from R8, current source blobs rechecked and unchanged; assertions executed",
+  "status": "synthetic_assertions_passed",
+  "training": "labeled fixtures, no neural weights updated",
+  "scope": "analytic orthographic projection, planted moment series and depth error; not actual ORIGAMI frames or laboratory measurements",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "reference": "60 px panel at 60 degrees",
+    "control_xywh": [
+      12,
+      8,
+      30.000000000000007,
+      48
+    ],
+    "fault_xywh": [
+      12,
+      8,
+      60,
+      48
+    ]
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.5,
+    "width_delta_px": 30
+  }
+}

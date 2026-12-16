@@ -1,0 +1,53 @@
+{
+  "schema": "origami-physics-fixture-v1",
+  "date": "2026-12-15",
+  "source": "douglascorreacavasso/ORIGAMI",
+  "execution": "Execução Python local em container, NumPy 2.3.5 e OpenCV; transcrição das quatro rotinas selecionadas, sem execução dos aplicativos completos.",
+  "training": "fixture rotulada para futura ingestão; nenhum peso neural atualizado; sem homologação de aplicativo",
+  "labels": {
+    "control": "esperado válido no teste",
+    "fault": "falha plantada e detectada"
+  },
+  "status": "synthetic_test_reproduced_r2",
+  "tool": "CIS",
+  "source_blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "comparar_capturas.py::geometria",
+  "input": {
+    "original": [
+      8,
+      8,
+      32,
+      32
+    ],
+    "control": [
+      8,
+      8,
+      32,
+      32
+    ],
+    "fault": [
+      8,
+      8,
+      40,
+      32
+    ]
+  },
+  "expected": {
+    "control_iou": 1,
+    "fault_iou": 0.8
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.8,
+    "width_delta_px": 8
+  },
+  "rule": "Uma caixa correspondente deformada perde IoU; não prova causa física nem substitui captura real.",
+  "verification": {
+    "date": "2026-12-15",
+    "round": "R2",
+    "method": "Execução Python local em container, NumPy 2.3.5 e OpenCV; transcrição das quatro rotinas selecionadas, sem execução dos aplicativos completos.",
+    "note": "Os resultados numéricos R1 foram publicados antes de haver evidência de execução verificável; reproduzidos nesta R2. Não contar R1 como execução independente.",
+    "status": "reproduced_on_synthetic_fixture",
+    "neural_training": false
+  }
+}

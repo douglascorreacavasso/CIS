@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-16",
+  "round": "R12",
+  "execution": "Python local /tmp/r12aux.py, NumPy 2.3.5 OpenCV 4.13.0; manually transcribed isolated routines from fetched source blobs, assertions actually executed",
+  "status": "synthetic_assertions_passed",
+  "training": "labeled fixtures only; no neural weights trained",
+  "scope": "planted geometric, permanent-strain series and depth faults; not real ORIGAMI renderer captures or output of whole auxiliary applications",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "reference_xywh": [
+      8,
+      12,
+      80,
+      60
+    ],
+    "fault_xywh": [
+      8,
+      12,
+      86,
+      60
+    ]
+  },
+  "observed": {
+    "control_iou": 1,
+    "fault_iou": 0.93023,
+    "width_delta_px": 6
+  }
+}

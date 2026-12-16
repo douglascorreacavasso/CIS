@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-16",
+  "round": "R11",
+  "execution": "Actual local Python /tmp/origami_r11_aux.py, NumPy 2.3.5 and OpenCV 4.13.0; manually transcribed isolated routines from unchanged source blobs, assertions executed",
+  "status": "synthetic_assertions_passed",
+  "training": "labeled fixture only; no neural weights trained",
+  "scope": "numerical R11 positions and drift used as seeds, synthetic boxes, time series and depth maps with planted faults; not actual renderer captures or whole applications",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "scale_px_m": 500,
+    "offset_px": 20,
+    "reference_xywh": [
+      20,
+      20,
+      50,
+      50
+    ],
+    "before_xywh": [
+      19.999999998066063,
+      19.999999998925592,
+      50.00000000386788,
+      50.00000000214882
+    ],
+    "planted_fault_xywh": [
+      20,
+      20,
+      55,
+      50
+    ]
+  },
+  "observed": {
+    "before_iou": 1,
+    "after_iou": 1,
+    "planted_fault_iou": 0.90909,
+    "width_delta_px": 5
+  },
+  "conclusion": "A resolução da caixa não distingue a deriva numérica original; falha maior artificial foi detectada."
+}
