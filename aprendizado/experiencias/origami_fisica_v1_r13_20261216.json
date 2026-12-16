@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-16",
+  "round": "R13",
+  "execution": "Python local /tmp/r13aux.py; NumPy 2.3.5 OpenCV 4.13.0; isolated manually transcribed routines from R12 reused after source SHA check; assertions executed",
+  "scope": "synthetic boxes derived from seam diagnostic, synthetic regime from two computed energies, planted depth maps; not actual renderer captures",
+  "training": "labeled fixtures only, no neural weight updates",
+  "tool": "CIS",
+  "repo": "CIS",
+  "path": "comparar_capturas.py",
+  "blob": "1d8344c5f7b7215f033ea2572470ce4f384c1bad",
+  "routine": "geometria",
+  "input": {
+    "reference_xywh": [
+      10,
+      10,
+      16,
+      40
+    ],
+    "candidate_xywh": [
+      10,
+      10,
+      20,
+      40
+    ],
+    "scale_px_per_model_unit": 1000,
+    "seed": "R13 boat step7 seam midpoint .016 to .020"
+  },
+  "observed": {
+    "control_iou": 1,
+    "candidate_iou": 0.8,
+    "width_delta_px": 4
+  }
+}
