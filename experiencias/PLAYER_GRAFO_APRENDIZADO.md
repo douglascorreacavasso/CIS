@@ -1,0 +1,2 @@
+# Retrospectiva PLAYER × CIS
+42 nós, 81 relações, 102 linhas de evidência histórica. Conhecimento externo para auditoria de artefatos, contornos, sombras, emendas e regressão entre camadas; não há execução comprovada do CIS nas rodadas PLAYER R1–R5.1. Preserva grafo anterior grafo_mimetismo_20261216.json. Fonte: https://github.com/douglascorreacavasso/PLAYER---criar-jogos/commit/8f744f523c05225eda699211d4354a277dccf379. Consulta: python experiencias/query_texture_evidence.py --table r4 --term brick. Não altera pesos nem SQLite GEP local, sem imagens de terceiros.
