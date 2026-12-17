@@ -2,7 +2,7 @@
 # Chamado por GERAR_INSTALADOR.bat. Prepara o ambiente sozinho: instala o que faltar
 # (Python 3.12, Inno Setup 6 e, se o projeto pedir, .NET SDK 8) sem perguntar.
 # Nada vem de um .exe antigo: o instalador sempre reflete o código e a versão da pasta.
-param([switch]$SemAbrirPasta)
+$SemAbrirPasta = [bool]($args -contains '-SemAbrirPasta')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -17,7 +17,8 @@ $Log = Join-Path $Saida "log_$Carimbo.txt"
 Start-Transcript -Path $Log -Force | Out-Null
 
 function Etapa([string]$Texto) { Write-Host ''; Write-Host "==> $Texto" -ForegroundColor Cyan }
-function Falha([string]$Texto) { Write-Host ''; Write-Host "ERRO: $Texto" -ForegroundColor Red; Write-Host "Log completo: $Log"; Stop-Transcript | Out-Null; exit 1 }
+function Parar-Log { try { Stop-Transcript | Out-Null } catch { } }
+function Falha([string]$Texto) { Write-Host ''; Write-Host "ERRO: $Texto" -ForegroundColor Red; Write-Host "Log completo: $Log"; Parar-Log; exit 1 }
 function Conferir([string]$Etapa) { if ($LASTEXITCODE -ne 0) { Falha "$Etapa falhou (código $LASTEXITCODE)." } }
 
 function Atualizar-Path {
@@ -158,6 +159,11 @@ try {
 
     Etapa 'Gerando o instalador'
     $NomeSaida = "{0}-Setup-{1}" -f $Cfg.pasta, $Cfg.versao
+    $Alvo = Join-Path $Saida "$NomeSaida.exe"
+    if (Test-Path $Alvo) {
+        try { $fs = [IO.File]::Open($Alvo, 'Open', 'ReadWrite', 'None'); $fs.Close() }
+        catch { $NomeSaida = "$NomeSaida-$Carimbo"; Write-Host "O instalador anterior está aberto/em uso; o novo sai como $NomeSaida.exe" -ForegroundColor Yellow }
+    }
     $IssProprio = ''
     if ($Cfg.modo -eq 'pronto' -and $Cfg.pronto.iss) { $IssProprio = Join-Path $Projeto $Cfg.pronto.iss }
     if ($IssProprio) {
@@ -184,7 +190,7 @@ try {
     Write-Host "Instalador: $Exe" -ForegroundColor Green
     Write-Host "Versão: $($Cfg.versao)  ·  SHA256: $Hash"
     Write-Host 'Ao executar, o instalador prepara o que faltar no PC (ex.: WebView2) e mantém os dados do programa.'
-    Stop-Transcript | Out-Null
+    Parar-Log
     if (-not $SemAbrirPasta) { Start-Process explorer.exe "/select,`"$Exe`"" }
     exit 0
 } catch {
