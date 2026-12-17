@@ -1,0 +1,124 @@
+{
+  "project": "ORIGAMI Mesa de Máscaras 3D",
+  "date": "2026-12-15",
+  "source": {
+    "path": "qualidade_foto.py",
+    "blob": "f40c2bc0555a7e1f9c1ca44825cb66b9bfff7dbb"
+  },
+  "origin": "https://github.com/douglascorreacavasso/ORIGAMI/blob/mesa-mascaras-3d-v1-20261215/auditoria/mesa_mascaras_3d_v1_auxiliares_rodada4.json",
+  "integrity": "Three full module files reconstructed locally from connector response; git hash-object verified exact matching blob SHA. Local minimal package stubs; no full application execution.",
+  "input": "Historical ORIGAMI v01-raposa and v01-morcego copies, compacted and coordinates rounded to 6 decimals, orthographic z-buffer 128×128, 12 azimuths each. No photographs or physical cameras.",
+  "rows": [
+    {
+      "id": "v01-raposa",
+      "views": [
+        {
+          "angle": 0,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 30,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 60,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 90,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 120,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 150,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 180,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 210,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 240,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 270,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 300,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 330,
+          "protected_unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "v01-morcego",
+      "views": [
+        {
+          "angle": 0,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 30,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 60,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 90,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 120,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 150,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 180,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 210,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 240,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 270,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 300,
+          "protected_unchanged": true
+        },
+        {
+          "angle": 330,
+          "protected_unchanged": true
+        }
+      ]
+    }
+  ],
+  "synthetic": {
+    "isolated_pixel_corrected": 1
+  },
+  "limits": "CIS protected foreground: tests preservation, not defect detection on real reference photos. OTA checks depth reliability on mesh-derived maps; no independent optical depth on historical models. VOTRA inspect_region and cross_check invoked; no real stereo acquisition. No full integration, MRC/HIP execution, neural weight changes or physical validation.",
+  "training": "record_only_no_weights_updated"
+}

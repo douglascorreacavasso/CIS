@@ -1,0 +1,839 @@
+{
+  "schema": "mimicry-experience-graph/1",
+  "id": "mimicry_20261216_v1_v9_player_r51",
+  "date": "2026-12-16",
+  "owner": "CIS",
+  "role": "Transferência metodológica da cascata; CIS não foi executado neste ensaio de malhas.",
+  "nodes": [
+    {
+      "id": "studio_v3",
+      "type": "episode",
+      "label": "Receitas procedurais e calibração",
+      "status": "rejected",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/9bd616d86bf781fd2639b230caa2b2eae2df0630/docs/reference-mimicry-benchmark.json",
+      "metrics": {
+        "mean_rgb_mae": [
+          34.8,
+          33.31,
+          25.06
+        ],
+        "materials": 8,
+        "reference_images": 14
+      },
+      "limits": "Mesmas referências; não mede geometria."
+    },
+    {
+      "id": "studio_v5",
+      "type": "episode",
+      "label": "OTA: bandas e orientação",
+      "status": "rejected",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/304f1c5eb14ae36f8184720740426a986dc7e097/docs/reference-ota-v5.json",
+      "metrics": {
+        "mean_rgb_mae": [
+          24.85,
+          32.775,
+          22.734
+        ],
+        "band_relative_error": [
+          0.349,
+          0.197,
+          0.356
+        ],
+        "edge_relative_error": [
+          0.273,
+          0.18,
+          0.461
+        ]
+      },
+      "limits": "V5 reduz erro de cor, mas piora bordas em relação a V4."
+    },
+    {
+      "id": "studio_v7",
+      "type": "episode",
+      "label": "OCROTA + MRC e relevo radial",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/0618baa3a1d8f2cafc4d99a8b94a4b3888a0024d/docs/reference-ocrota-mrc-v7.json",
+      "metrics": {
+        "mean_rgb_mae": [
+          22.7325,
+          14.475,
+          6.3825
+        ],
+        "maps": 48
+      },
+      "limits": "Reutilização de pixels; hipótese esférica; sem validação independente."
+    },
+    {
+      "id": "studio_v8",
+      "type": "episode",
+      "label": "Três camadas residuais",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/42081883c846576241043757362121f45aa7165c/docs/MIMETISMO_V8_CASCATA.md",
+      "metrics": {
+        "mean_rgb_mae": [
+          6.20177,
+          5.41478,
+          4.44761,
+          3.88084
+        ],
+        "crops": 25
+      },
+      "limits": "Superfície 2.5D; sem confirmação do verso."
+    },
+    {
+      "id": "studio_v9",
+      "type": "episode",
+      "label": "Curvas, normais e sombra dinâmica",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/95552db8a23bd424290c02e0670363d93313e509/docs/MIMETISMO_V9_CURVAS_SOMBRAS.md",
+      "metrics": {
+        "objects": 25,
+        "triangles": 620800,
+        "relight_responses": 25,
+        "mean_rgb_light_difference": 18.8547,
+        "self_shadow_contribution": 0.5343,
+        "tests_passed": 3
+      },
+      "limits": "Resposta à luz não equivale a fidelidade; relatório histórico."
+    },
+    {
+      "id": "player_r4",
+      "type": "episode",
+      "label": "Periodicidade e orientação",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/MRC/blob/dd1a0432897524415f65eae2173428f31b0f6415/documentos/EXPERIENCIA_PLAYER_R4_PADROES.md",
+      "metrics": {
+        "improved_composite": 6,
+        "total": 8,
+        "orientation_l1": [
+          0.31553,
+          0.24351
+        ],
+        "mae": [
+          18.6943,
+          19.2724
+        ]
+      },
+      "limits": "Harmônicos podem simular período fundamental; mesmas referências."
+    },
+    {
+      "id": "player_r5",
+      "type": "episode",
+      "label": "Relevo, luz e malha fechada",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/PLAYER---criar-jogos/blob/2b1174bdcf0bc7b82a33c59bac8da1f557add934/documentos/PLAYER_RELIEF_R5.md",
+      "metrics": {
+        "mean_rgb_mae": [
+          19.929839,
+          4.02657,
+          1.777389
+        ],
+        "ssim": [
+          0.283513,
+          0.977353,
+          0.991045
+        ],
+        "triangles": 1287936,
+        "tests_passed": 6
+      },
+      "limits": "Esferas; malha fechada por incidência, sem validação do verso."
+    },
+    {
+      "id": "player_r51",
+      "type": "episode",
+      "label": "Faixa lateral e checkpoint",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/PLAYER---criar-jogos/blob/2b1174bdcf0bc7b82a33c59bac8da1f557add934/documentos/PLAYER_R5_1_CHECKPOINT_MALHAS.md",
+      "metrics": {
+        "seam_gradient": [
+          0.0097732831,
+          0.0008828596
+        ],
+        "observed_field_max_change": 0,
+        "tests_passed": 10
+      },
+      "limits": "Métrica localizada; aprovação visual condicional, não certificação geral."
+    },
+    {
+      "id": "feedback",
+      "type": "feedback",
+      "label": "Feedback do usuário: curvas e sombreamento falham; V7 avaliada visualmente em 80–90%",
+      "status": "subjective",
+      "limits": "Avaliação visual, não medida de fidelidade; V9 recebeu pedido de continuidade, não aprovação integral."
+    },
+    {
+      "id": "curves",
+      "type": "lesson",
+      "label": "Curvas e contornos",
+      "tags": [
+        "curves",
+        "geometry",
+        "ocrota"
+      ],
+      "rule": "Preservar furos, contorno subpixel e continuidade de tangentes; auditar silhueta separadamente.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "shadow",
+      "type": "lesson",
+      "label": "Sombra não é pigmentação",
+      "tags": [
+        "shadow",
+        "lighting",
+        "mrc",
+        "ota"
+      ],
+      "rule": "Separar albedo, normais, altura, luz e oclusão; testar luz invertida.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "period",
+      "type": "lesson",
+      "label": "Periodicidade fundamental",
+      "tags": [
+        "pattern",
+        "texture",
+        "mrc"
+      ],
+      "rule": "Testar harmônicos e sub-harmônicos antes de fixar repetição.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "seam",
+      "type": "lesson",
+      "label": "Emendas e faixa rasante",
+      "tags": [
+        "texture",
+        "geometry",
+        "player"
+      ],
+      "rule": "Refinar só faixa defeituosa, preservar amostra observada e marcar área estimada.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "cascade",
+      "type": "lesson",
+      "label": "Cascata com checkpoints",
+      "tags": [
+        "cascade",
+        "cis",
+        "studio"
+      ],
+      "rule": "Cada motor consome saída anterior; rejeitar regressão estrutural mesmo com ganho RGB.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "depth",
+      "type": "lesson",
+      "label": "Profundidade desconhecida",
+      "tags": [
+        "depth",
+        "ocrota",
+        "ota"
+      ],
+      "rule": "Separar prior geométrico de profundidade medida; verso desconhecido continua desconhecido.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "gate",
+      "type": "lesson",
+      "label": "Homologação multivariada",
+      "tags": [
+        "qa",
+        "studio",
+        "player"
+      ],
+      "rule": "Exigir métricas independentes de geometria, sombra, borda e aparência; teste ausente bloqueia promoção.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v10",
+      "type": "episode",
+      "label": "Alcance de sombra dependente de geometria e resolução",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/e123c0e30dc39c136ccf0907d10c412f208aac9b/docs/MIMETISMO_V10_SOMBRAS.md",
+      "metrics": {
+        "tests_passed": 3,
+        "objects_reprocessed": 25,
+        "mean_shadow_delta": 0.053768955990672114
+      },
+      "limits": "Candidato offline, mesmos campos de altura; sem verdade de referência para sombras reais."
+    },
+    {
+      "id": "studio_v11",
+      "type": "episode",
+      "label": "Iluminação de área, oclusão local e receptor de sombras",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/c96158d22ef4282bb77164cd273eb20e054f2e17/docs/MIMETISMO_V11_LUZ.md",
+      "metrics": {
+        "tests_passed": 4,
+        "objects_reprocessed": 25,
+        "objects_with_receiver_shadow": 24,
+        "objects_with_ao": 25,
+        "mean_shade_delta": 0.04869672298431396
+      },
+      "limits": "Geometria e albedo estimado preservados; receptor hipotético; nenhum teste independente de fidelidade ou viewport."
+    },
+    {
+      "id": "studio_v12",
+      "type": "episode",
+      "label": "Contorno em sombra, inclinação, emissão e partículas separadas",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/62094cadfb76d6b68c7494a9f583ad6962a6c27b/docs/MIMETISMO_V12_LUZ_EMISSAO.md",
+      "metrics": {
+        "tests_passed": 5,
+        "objects_reprocessed": 4,
+        "triangles": 121972,
+        "added_solid_pixels": [
+          3237,
+          3336,
+          102,
+          442
+        ],
+        "emission_candidate_pixels": 1249
+      },
+      "limits": "Guias manuais, luz ambígua em 2 de 3 sólidos, 2.5D, sem validação independente ou integração ao viewport."
+    },
+    {
+      "id": "emission",
+      "type": "lesson",
+      "label": "Emissão e partículas não são volume opaco",
+      "tags": [
+        "emission",
+        "shadow",
+        "texture",
+        "ota",
+        "mrc",
+        "ocrota",
+        "player"
+      ],
+      "rule": "Separar máscara opaca e camada emissiva translúcida; não converter partículas em faces ou sombras opacas. Não tratar pixel escuro como fundo sem suporte geométrico.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v13",
+      "type": "episode",
+      "label": "Rastreio subespecializado: matriz de bordas, tensor de linhas, emissão e 36 hipóteses de luz",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/fa730aa0fd10ee2fe622ba1ab9bd1f62f477dc01/docs/MIMETISMO_V13_RASTREIOS.md",
+      "metrics": {
+        "tests_passed": 5,
+        "objects_reprocessed": 4,
+        "triangles": 121559,
+        "light_ambiguous": 3,
+        "particle_candidate_pixels": 501,
+        "edge_pairs": [
+          [
+            0.146971315,
+            0.171331823
+          ],
+          [
+            0.791467011,
+            1.084860563
+          ],
+          [
+            0.174907148,
+            0.242770806
+          ]
+        ]
+      },
+      "limits": "Sementes manuais V12; candidato de contorno livre gerou entalhes; discos usam ajuste elíptico; emissão combinada com V12; sem máscara verdadeira ou validação de luz, sem integração viewport."
+    },
+    {
+      "id": "tracking_specialists",
+      "type": "lesson",
+      "label": "Rastreios especializados com matriz e rejeição",
+      "tags": [
+        "curves",
+        "patterns",
+        "lighting",
+        "emission",
+        "qa"
+      ],
+      "rule": "Usar matriz local de evidência e custo por classe; limitar desvios; registrar incerteza; não promover ganho local a fidelidade integral.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v14",
+      "type": "episode",
+      "label": "Fundo independente, sombra receptora, lateral e aura por residual",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/7e184ee8fb3d06698d7f8d77ae5d3c959805f36e/docs/MIMETISMO_V14_CENA.md",
+      "metrics": {
+        "tests_passed": 5,
+        "objects_reprocessed": 4,
+        "triangles": 123851,
+        "shield_added_pixels": 1187,
+        "shield_side_faces": 3500,
+        "pillar_removed_pixels": 69,
+        "emission_candidates": [
+          1228,
+          1520
+        ],
+        "visible_shadow_pixels": [
+          1344,
+          841,
+          59,
+          1125
+        ]
+      },
+      "limits": "Guias V13, arco e ROI manuais; plano e distância de receptor hipotéticos; fundo suave estimado, 2.5D, sem máscara verdadeira ou integração desktop."
+    },
+    {
+      "id": "scene_layers",
+      "type": "lesson",
+      "label": "Fundo, matéria opaca e emissão são camadas independentes",
+      "tags": [
+        "background",
+        "shadow",
+        "emission",
+        "geometry",
+        "qa"
+      ],
+      "rule": "Estimar fundo sem objeto; projetar sombra só de matéria opaca sobre receptor parametrizado; separar aura e partículas; validar continuidade da lateral e descontaminação de bordas.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v15",
+      "type": "episode",
+      "label": "Extração e biblioteca de texturas condicionadas às referências",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/af943acfb1dff867195d3fd4f6655cb87b7abea0/docs/TEXTURAS_V15_BIBLIOTECA.md",
+      "metrics": {
+        "materials": 31,
+        "maps": 186,
+        "resolution": 512,
+        "rejected_samples": 1
+      },
+      "limits": "Amostras pequenas, PBR estimado, direitos não verificados; PNGs locais, não no GitHub; importador não homologado no desktop."
+    },
+    {
+      "id": "material_library",
+      "type": "lesson",
+      "label": "Separar materiais reutilizáveis de ornamentos únicos",
+      "tags": [
+        "texture",
+        "patterns",
+        "qa"
+      ],
+      "rule": "Guardar origem, resolução da amostra, mapas independentes e limitação de repetição; rejeitar recortes insuficientes e não confundir resolução interpolada com detalhe.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v16",
+      "type": "episode",
+      "label": "Separação de albedo, iluminação de referência e luz dinâmica",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/4df6665e992dde1412bc7fecdfa84da94914b388/docs/TEXTURAS_V16_ALBEDO.md",
+      "metrics": {
+        "materials": 31,
+        "maps": 186,
+        "geometry_conditioned": 8,
+        "ambiguous_local": 23,
+        "tests_passed": 4,
+        "shared_fit_gain": 0.6439843050588274,
+        "mean_relight_delta": 16.45698108012246
+      },
+      "limits": "Cor física absoluta e reflexos não identificados em foto única; albedos candidatos; prova offline não equivale ao viewport; sem atualização neural/instalador."
+    },
+    {
+      "id": "intrinsic_material",
+      "type": "lesson",
+      "label": "Material é independente da iluminação da cena",
+      "tags": [
+        "texture",
+        "lighting",
+        "shadow",
+        "patterns",
+        "qa"
+      ],
+      "rule": "Guardar cor intrínseca estimada, campo luminoso e emissão separadamente; não derivar AO de sombras fotografadas; testar luz invertida sobre os mesmos mapas; marcar hipótese ambígua e manter modos construção/teste separados.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v17",
+      "type": "episode",
+      "label": "UV esférico, seis cursos horizontais, acabamento e síntese multiescala 8K",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/54582b223c8e51537ec8b0dd14a4cbcd2e265e0e/docs/TEXTURAS_V17_EXTREMO.md",
+      "metrics": {
+        "families": 4,
+        "levels": 10,
+        "renders": 40,
+        "mesh_checks": 12,
+        "n10_triangles_per_totem": 262656,
+        "wood_8k_maps_verified": 7,
+        "preview_maps_512": 28
+      },
+      "limits": "Detalhe sintetizado, não recuperado da imagem; bancada CPU; apenas madeira verificada 8K; gelo procedural e fogo híbrido sem simulação volumétrica; sem homologação instalador."
+    },
+    {
+      "id": "multiscale_surface",
+      "type": "lesson",
+      "label": "Orientação UV, estrutura macroscópica e microdetalhe são critérios distintos",
+      "tags": [
+        "texture",
+        "patterns",
+        "geometry",
+        "qa"
+      ],
+      "rule": "Preservar contagem e direção dos padrões, separar acabamento de pigmento, usar densidade geométrica e frequências progressivas, informar resolução realmente produzida e não confundir síntese com detalhe observado.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "studio_v18",
+      "type": "episode",
+      "label": "Identidade do material, escala física, superfícies independentes e luz coerente",
+      "status": "partial",
+      "source": "https://github.com/douglascorreacavasso/Studio-Games/blob/877d140641a3f72d0d1beed278fe332fca1a085c/docs/TEXTURAS_V18_SUPERFICIES.md",
+      "metrics": {
+        "active_material_candidates": 10,
+        "verified_local_maps": 60,
+        "stone_prior": 5,
+        "stone_new_candidates": 2,
+        "stone_quarantined": 2,
+        "local_checks": 5,
+        "nominal_board_width_m": 0.1,
+        "nominal_totem_height_m": 2.85,
+        "full_object_renders": 16,
+        "detail_panels": 12
+      },
+      "limits": "Feedback do usuário rejeita V17 como madeira, favorece argila. Novas receitas candidatas ainda não homologadas; apenas 512px; renders CPU independentes. Fogo estático, refração de tela aproximada; efeito no WebGL e instalador pendentes."
+    },
+    {
+      "id": "material_identity",
+      "type": "lesson",
+      "label": "Qualidade visual não equivale a identidade do material",
+      "tags": [
+        "texture",
+        "patterns",
+        "qa"
+      ],
+      "rule": "Se usuário identificar argila em receita de madeira, rejeitar rótulo madeira, preservar evidência e reaproveitar separadamente como argila/lama; não apagar versões.",
+      "status": "candidate_rule"
+    },
+    {
+      "id": "metric_surface",
+      "type": "lesson",
+      "label": "Superfície deve respeitar escala física e limites geométricos",
+      "tags": [
+        "texture",
+        "geometry",
+        "patterns",
+        "lighting"
+      ],
+      "rule": "Medir dimensão e largura do padrão em unidades físicas, atribuir materiais por face ou seção, separar material óptico e efeitos de fogo, usar a mesma direção para sombra e iluminação; excluir recortes contaminados.",
+      "status": "candidate_rule"
+    }
+  ],
+  "edges": [
+    {
+      "from": "studio_v3",
+      "to": "studio_v5",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v5",
+      "to": "studio_v7",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v7",
+      "to": "studio_v8",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v8",
+      "to": "studio_v9",
+      "relation": "before"
+    },
+    {
+      "from": "player_r4",
+      "to": "player_r5",
+      "relation": "before"
+    },
+    {
+      "from": "player_r5",
+      "to": "player_r51",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v8",
+      "to": "player_r5",
+      "relation": "baseline_for"
+    },
+    {
+      "from": "studio_v9",
+      "to": "curves",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v9",
+      "to": "shadow",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v5",
+      "to": "gate",
+      "relation": "warns"
+    },
+    {
+      "from": "studio_v7",
+      "to": "depth",
+      "relation": "warns"
+    },
+    {
+      "from": "player_r4",
+      "to": "period",
+      "relation": "supports"
+    },
+    {
+      "from": "player_r51",
+      "to": "seam",
+      "relation": "supports"
+    },
+    {
+      "from": "player_r5",
+      "to": "shadow",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v8",
+      "to": "cascade",
+      "relation": "supports"
+    },
+    {
+      "from": "feedback",
+      "to": "curves",
+      "relation": "requests"
+    },
+    {
+      "from": "feedback",
+      "to": "shadow",
+      "relation": "requests"
+    },
+    {
+      "from": "curves",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "shadow",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "seam",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "depth",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "period",
+      "to": "cascade",
+      "relation": "informs"
+    },
+    {
+      "from": "cascade",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "studio_v9",
+      "to": "studio_v10",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v10",
+      "to": "shadow",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v10",
+      "to": "gate",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v10",
+      "to": "studio_v11",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v11",
+      "to": "shadow",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v11",
+      "to": "gate",
+      "relation": "warns"
+    },
+    {
+      "from": "studio_v11",
+      "to": "studio_v12",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v12",
+      "to": "curves",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v12",
+      "to": "shadow",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v12",
+      "to": "emission",
+      "relation": "supports"
+    },
+    {
+      "from": "emission",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "studio_v12",
+      "to": "studio_v13",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v13",
+      "to": "tracking_specialists",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v13",
+      "to": "shadow",
+      "relation": "warns"
+    },
+    {
+      "from": "studio_v13",
+      "to": "emission",
+      "relation": "supports"
+    },
+    {
+      "from": "tracking_specialists",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "studio_v13",
+      "to": "studio_v14",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v14",
+      "to": "scene_layers",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v14",
+      "to": "shadow",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v14",
+      "to": "emission",
+      "relation": "supports"
+    },
+    {
+      "from": "scene_layers",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "studio_v14",
+      "to": "studio_v15",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v15",
+      "to": "material_library",
+      "relation": "supports"
+    },
+    {
+      "from": "material_library",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "studio_v15",
+      "to": "studio_v16",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v16",
+      "to": "intrinsic_material",
+      "relation": "supports"
+    },
+    {
+      "from": "intrinsic_material",
+      "to": "shadow",
+      "relation": "informs"
+    },
+    {
+      "from": "intrinsic_material",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "studio_v16",
+      "to": "studio_v17",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v17",
+      "to": "multiscale_surface",
+      "relation": "supports"
+    },
+    {
+      "from": "multiscale_surface",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "multiscale_surface",
+      "to": "period",
+      "relation": "informs"
+    },
+    {
+      "from": "studio_v17",
+      "to": "studio_v18",
+      "relation": "before"
+    },
+    {
+      "from": "studio_v18",
+      "to": "material_identity",
+      "relation": "supports"
+    },
+    {
+      "from": "studio_v18",
+      "to": "metric_surface",
+      "relation": "supports"
+    },
+    {
+      "from": "material_identity",
+      "to": "gate",
+      "relation": "requires"
+    },
+    {
+      "from": "metric_surface",
+      "to": "multiscale_surface",
+      "relation": "informs"
+    },
+    {
+      "from": "metric_surface",
+      "to": "shadow",
+      "relation": "requires"
+    }
+  ],
+  "training_status": "experience_graph_persisted_no_neural_weights_updated",
+  "gep_status": "portable_graph_not_imported_into_local_gep_sqlite",
+  "promotion": "none"
+}
