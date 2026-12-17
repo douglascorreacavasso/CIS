@@ -1,0 +1,23 @@
+name: CIS native OTA comparison
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: douglascorreacavasso/OTA
+          ref: e5f7e0cd383f6cbf59611a6964deb6494ff10280
+          path: .fixtures/ota
+          persist-credentials: false
+      - run: pip install numpy Pillow opencv-python-headless scipy 'scikit-image>=0.25,<0.27'
+      - run: python -m unittest discover -s testes -p test_perception_ota.py -v
+        env:
+          PERCEPTION_FIXTURES: ${{ github.workspace }}/.fixtures
