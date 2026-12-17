@@ -1,0 +1,123 @@
+{
+  "schema": "mimicry-experience-graph/1",
+  "id": "auditoria-interfaces-20261217-cis",
+  "date": "2026-12-17",
+  "owner": "Douglas Corrêa Cavasso",
+  "role": "CIS",
+  "nodes": [
+    {
+      "id": "capturas-49994877755",
+      "type": "evidence",
+      "label": "Comparação antes/depois de capturas alinhadas",
+      "status": "observed",
+      "source": "https://github.com/douglascorreacavasso/Marketron/tree/evidencias/telas-49994877755/documentos/capturas/rodada-visual/",
+      "tags": [
+        "ui",
+        "qa"
+      ],
+      "metrics": {
+        "analista-ab.png": {
+          "estado": "comparado",
+          "mae_rgb": 184.7722,
+          "pixels_diferentes_pct": 99.9908
+        },
+        "analista-minimo.png": {
+          "estado": "dimensoes_diferentes_sem_redimensionar"
+        },
+        "analista.png": {
+          "estado": "comparado",
+          "mae_rgb": 17.7197,
+          "pixels_diferentes_pct": 23.4692
+        },
+        "criador-minimo.png": {
+          "estado": "dimensoes_diferentes_sem_redimensionar"
+        },
+        "criador.png": {
+          "estado": "comparado",
+          "mae_rgb": 18.1589,
+          "pixels_diferentes_pct": 24.1824
+        },
+        "foton-camadas.png": {
+          "estado": "comparado",
+          "mae_rgb": 124.4414,
+          "pixels_diferentes_pct": 66.785
+        },
+        "foton-editor.png": {
+          "estado": "comparado",
+          "mae_rgb": 129.7846,
+          "pixels_diferentes_pct": 74.7759
+        },
+        "foton-minimo.png": {
+          "estado": "dimensoes_diferentes_sem_redimensionar"
+        },
+        "foton.png": {
+          "estado": "comparado",
+          "mae_rgb": 175.5698,
+          "pixels_diferentes_pct": 92.4357
+        },
+        "marketron-integracoes.png": {
+          "estado": "comparado",
+          "mae_rgb": 8.6862,
+          "pixels_diferentes_pct": 18.4838
+        },
+        "marketron-minimo.png": {
+          "estado": "comparado",
+          "mae_rgb": 6.2095,
+          "pixels_diferentes_pct": 17.9811
+        },
+        "marketron.png": {
+          "estado": "comparado",
+          "mae_rgb": 0.0001,
+          "pixels_diferentes_pct": 0.0044
+        },
+        "pesquisador-minimo.png": {
+          "estado": "dimensoes_diferentes_sem_redimensionar"
+        },
+        "pesquisador-missao.png": {
+          "estado": "comparado",
+          "mae_rgb": 188.9085,
+          "pixels_diferentes_pct": 99.7759
+        },
+        "pesquisador.png": {
+          "estado": "comparado",
+          "mae_rgb": 24.069,
+          "pixels_diferentes_pct": 25.6099
+        },
+        "publicador-fila.png": {
+          "estado": "comparado",
+          "mae_rgb": 201.9594,
+          "pixels_diferentes_pct": 100
+        },
+        "publicador-minimo.png": {
+          "estado": "dimensoes_diferentes_sem_redimensionar"
+        },
+        "publicador.png": {
+          "estado": "comparado",
+          "mae_rgb": 18.4527,
+          "pixels_diferentes_pct": 24.9634
+        }
+      }
+    },
+    {
+      "id": "licao-interface",
+      "type": "lesson",
+      "label": "Comparação antes/depois de capturas alinhadas",
+      "rule": "Comparar somente dimensões equivalentes; diferença de pixels não demonstra melhora de design; conferir perda de espaço e legibilidade.",
+      "status": "candidate_rule",
+      "tags": [
+        "ui",
+        "qa"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "capturas-49994877755",
+      "to": "licao-interface",
+      "relation": "supports"
+    }
+  ],
+  "training_status": "not_neural_training",
+  "gep_status": "not_imported",
+  "promotion": "candidate"
+}
