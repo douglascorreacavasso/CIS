@@ -41,8 +41,16 @@ def _medir(x,y):
     return dados,mapa
 
 
-def comparar(original,reconstruido):
-    return _medir(*_ler(original,reconstruido))[0]
+def comparar(original,reconstruido,*,ota_token=None):
+    dados=_medir(*_ler(original,reconstruido))[0]
+    if ota_token is not None:
+        from perception_client import call,png,PerceptionUnavailable
+        try:
+            result=call("ota","visual.compare",{"reference_png":png(original),"candidate_png":png(reconstruido)},ota_token)
+            dados["ota_evidence"]={"status":"received","result":result}
+        except (ValueError,PerceptionUnavailable,OSError):
+            dados["ota_evidence"]={"status":"unavailable"}
+    return dados
 
 
 def salvar(original,reconstruido,saida,mapa_saida=None):

@@ -1,0 +1,2 @@
+# R18 — CIS + OTA
+`comparar(original,reconstruido,ota_token=...)` solicita evidência SSIM e regiões ao OTA local. Sem token, comportamento anterior idêntico. Falha do OTA mantém comparação própria e registra indisponibilidade; não promove candidato automaticamente. CI com OTA fixado em e5f7e0cd383f6cbf59611a6964deb6494ff10280. Cliente compatível com New-API R18, copiado para autonomia do CIS. Pendente integração GUI, distribuição e uso em imagens reais.
