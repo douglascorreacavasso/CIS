@@ -1,0 +1,31 @@
+{
+  "entrada": "cis.py",
+  "janela": true,
+  "requirements": [
+    "requirements.txt"
+  ],
+  "incluir": [
+    "."
+  ],
+  "excluir": [
+    "testes",
+    "capturas",
+    "_backup_antes_plataforma_video_27nov",
+    "documentos",
+    "experiencias",
+    "experiencias_externas",
+    "referencias",
+    "referencia",
+    "tutoriais",
+    "ferramentas_instalador",
+    "CIS_TESTE_DESAFIOS",
+    "instalador"
+  ],
+  "importar": [
+    "cv2",
+    "numpy",
+    "PIL"
+  ],
+  "icone": "assets/cis.ico",
+  "nome_dados": "CIS"
+}

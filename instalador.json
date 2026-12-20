@@ -1,0 +1,18 @@
+{
+  "app_id": "DouglasCorreaCavasso.CIS",
+  "nome": "CIS",
+  "versao": "0.1.0",
+  "modo": "pronto",
+  "executavel": "CIS.exe",
+  "pronto": {
+    "comando": "./instalador/build_embutido.ps1",
+    "pasta_saida": "dist/CIS"
+  },
+  "icone": "assets/cis.ico",
+  "teste_fumaca": {
+    "espera_segundos": 25
+  },
+  "dados_preservados": [
+    "aprendizado"
+  ]
+}
