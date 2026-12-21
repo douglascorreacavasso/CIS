@@ -213,8 +213,8 @@ class _Robots:
         rp = self._rp(url)
         return float(rp.crawl_delay("CIS") or rp.crawl_delay("*") or 0)
 
-def abrir_http(url, cabecalhos, limite, tempo=30):
-    req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "*/*", **cabecalhos})
+def abrir_http(url, cabecalhos, limite, tempo=30, agente=None):
+    req = urllib.request.Request(url, headers={"User-Agent": agente or AGENTE, "Accept": "*/*", **cabecalhos})
     try:
         with urllib.request.urlopen(req, timeout=tempo) as r:
             corpo = r.read(limite + 1)
@@ -245,7 +245,10 @@ def _ler_original(pcache, url):
 def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recursos_externos=True,
              max_arquivos=2000, max_bytes=500 * 1024 * 1024, max_por_arquivo=100 * 1024 * 1024,
              max_segundos=1800, atraso=0.5, tentativas=2, respeitar_robots=True,
-             progresso=print, abrir=abrir_http, dormir=time.sleep, agora=time.monotonic):
+             progresso=print, abrir=abrir_http, dormir=time.sleep, agora=time.monotonic,
+             agente=None, tempo=30, taxa_kbs=0, continuar=False, urls_extra=(), sem_query=False):
+    """Rodada 2 (reverificação HTTrack × CIS pelo RIP): agente (-F), tempo limite (-T), taxa máxima (-A),
+    continuar cópia interrompida (-i), vários endereços iniciais (-%L), sem query string (-%q) e registro (hts-log)."""
     if not str(url).startswith(("http://", "https://")):
         raise ValueError("só http/https")
     if escopo not in ("endereco", "dominio", "pasta", "abaixo"):
@@ -275,11 +278,25 @@ def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recurso
 
     rel = {"inicio": url, "novos": [], "atualizados": [], "inalterados": [], "erros": [], "bloqueados_robots": [],
            "fora_das_regras": 0, "bytes": 0, "paginas": 0, "recursos": 0, "parou_por": None}
-    fila = [(url, 0, True)]
-    vistos = {url}
+    limpa = (lambda u: u.split("?", 1)[0]) if sem_query else (lambda u: u)
+    iniciais = [url] + [u for u in urls_extra if str(u).startswith(("http://", "https://"))]
+    fila = [(u, 0, True) for u in iniciais]
+    vistos = set(iniciais)
     tipos = {}                       # url → True se html (para o nome local final)
     salvos = {}                      # url → caminho relativo no espelho
     pendentes_reescrita = []         # (arquivo, url_base, eh_html)
+    arq_estado = os.path.join(pcache, "estado.json")
+    if continuar and os.path.exists(arq_estado):        # -i do HTTrack: retoma de onde parou
+        with open(arq_estado, encoding="utf-8") as f:
+            est = json.load(f)
+        fila = [tuple(x) for x in est["fila"]]; vistos = set(est["vistos"]); salvos = est["salvos"]
+        tipos = est["tipos"]; pendentes_reescrita = [tuple(x) for x in est["pendentes"]]
+        rel["retomado_de"] = len(salvos)
+    log = open(os.path.join(pcache, "espelho.log"), "a", encoding="utf-8")
+    log.write("\n== %s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), url))
+    def guardar_estado():
+        with open(arq_estado, "w", encoding="utf-8") as f:
+            json.dump({"fila": fila, "vistos": sorted(vistos), "salvos": salvos, "tipos": tipos, "pendentes": pendentes_reescrita}, f, ensure_ascii=False)
     inicio = agora()
     ultimo = {}
 
@@ -307,7 +324,7 @@ def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recurso
         st, hd, corpo = 0, {}, b""
         for t in range(tentativas + 1):
             try:
-                st, hd, corpo = abrir(alvo, cab, max_por_arquivo)
+                st, hd, corpo = abrir(alvo, cab, max_por_arquivo, tempo, agente) if abrir is abrir_http else abrir(alvo, cab, max_por_arquivo)
                 if st < 500:
                     break
             except Exception as e:
@@ -315,6 +332,8 @@ def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recurso
             if t < tentativas:
                 dormir(min(8, 1.5 * (t + 1)))
         ultimo[host] = agora()
+        if taxa_kbs and corpo:
+            dormir(len(corpo) / (float(taxa_kbs) * 1024))
         if st == 304:
             local = c["arquivo"]
             eh_html = bool(c.get("html"))
@@ -337,7 +356,7 @@ def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recurso
             rel["bytes"] += len(corpo)
             cache[alvo] = {"arquivo": local, "etag": hd.get("etag"), "modificado": hd.get("last-modified"), "html": eh_html}
         else:
-            rel["erros"].append({"url": alvo, "status": st}); continue
+            rel["erros"].append({"url": alvo, "status": st}); log.write("ERRO %s %s\n" % (st, alvo)); continue
         salvos[alvo] = local
         tipos[alvo] = eh_html
         eh_css = local.lower().endswith(".css") or "text/css" in hd.get("content-type", "")
@@ -346,14 +365,14 @@ def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recurso
             pags, recs, base = links_html(corpo, alvo)
             pendentes_reescrita.append((local, base, True, alvo))
             if nivel < profundidade:
-                for p in sorted(pags):
+                for p in sorted({limpa(x) for x in pags}):
                     if p in vistos:
                         continue
                     if aceita(p, True):
                         vistos.add(p); fila.append((p, nivel + 1, True))
                     else:
                         rel["fora_das_regras"] += 1
-            for r in sorted(recs):
+            for r in sorted({limpa(x) for x in recs}):
                 if r not in vistos:
                     if aceita(r, False):
                         vistos.add(r); fila.append((r, nivel, False))
@@ -367,7 +386,16 @@ def espelhar(url, destino, profundidade=3, escopo="endereco", regras="", recurso
                     if r not in vistos and aceita(r, False):
                         vistos.add(r); fila.append((r, nivel, False))
         progresso("[%d] %s %s" % (len(salvos), "↺" if st == 304 else "↓", alvo))
+        log.write("%s %s\n" % ("304" if st == 304 else st, alvo))
+        if len(salvos) % 50 == 0:
+            guardar_estado()
 
+    if rel["parou_por"]:
+        guardar_estado()                       # dá para continuar depois com continuar=True (--continuar)
+    elif os.path.exists(arq_estado):
+        os.remove(arq_estado)
+    log.write("fim: %d arquivos%s\n" % (len(salvos), " · parou por " + rel["parou_por"] if rel["parou_por"] else ""))
+    log.close()
     # troca dos endereços só no fim: aí sabemos o que de fato foi salvo
     decide = lambda u: salvos.get(u)
     for local, base, eh_html, origem in pendentes_reescrita:
@@ -406,6 +434,22 @@ if __name__ == "__main__":
     ap.add_argument("--regras", default="", help='ex.: "-*.zip -*/admin/* +*.png"')
     ap.add_argument("--atraso", type=float, default=0.5)
     ap.add_argument("--max-arquivos", type=int, default=2000)
+    ap.add_argument("--max-mb", type=float, default=500, help="limite total (-M)")
+    ap.add_argument("--max-mb-arquivo", type=float, default=100, help="limite por arquivo (-m)")
+    ap.add_argument("--max-minutos", type=float, default=30, help="tempo máximo (-E)")
+    ap.add_argument("--taxa-kbs", type=float, default=0, help="taxa máxima em KB/s (-A)")
+    ap.add_argument("--tempo", type=float, default=30, help="tempo limite por pedido em s (-T)")
+    ap.add_argument("--tentativas", type=int, default=2, help="novas tentativas (-R)")
+    ap.add_argument("--agente", default=None, help="User-Agent (-F)")
+    ap.add_argument("--so-do-site", action="store_true", help="não baixa imagens/CSS de outros domínios (sem -n)")
+    ap.add_argument("--sem-query", action="store_true", help="ignora ?parâmetros nos links (-%%q)")
+    ap.add_argument("--continuar", action="store_true", help="retoma cópia interrompida (-i)")
+    ap.add_argument("--lista", default=None, help="arquivo com mais endereços iniciais, um por linha (-%%L)")
+    ap.add_argument("--ignorar-robots", action="store_true", help="não respeita robots.txt (-s0) — use só em site seu")
     a = ap.parse_args()
-    r = espelhar(a.url, a.destino, a.profundidade, a.escopo, a.regras, atraso=a.atraso, max_arquivos=a.max_arquivos)
+    extras = [l.strip() for l in open(a.lista, encoding="utf-8")] if a.lista else []
+    r = espelhar(a.url, a.destino, a.profundidade, a.escopo, a.regras, recursos_externos=not a.so_do_site, atraso=a.atraso,
+                 max_arquivos=a.max_arquivos, max_bytes=int(a.max_mb * 1048576), max_por_arquivo=int(a.max_mb_arquivo * 1048576),
+                 max_segundos=a.max_minutos * 60, tentativas=a.tentativas, respeitar_robots=not a.ignorar_robots,
+                 agente=a.agente, tempo=a.tempo, taxa_kbs=a.taxa_kbs, continuar=a.continuar, urls_extra=extras, sem_query=a.sem_query)
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in r.items()}, ensure_ascii=False, indent=1))

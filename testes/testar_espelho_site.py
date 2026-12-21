@@ -103,6 +103,32 @@ t("limite de arquivos", r4["arquivos"] == 3 and r4["parou_por"] == "limite de ar
 dormiu = []
 E.espelhar(base, tempfile.mkdtemp(), profundidade=0, atraso=0.7, recursos_externos=False, progresso=silencio, dormir=dormiu.append)
 t("atraso entre pedidos aplicado", len(dormiu) >= 3 and all(0 < d <= 0.7 for d in dormiu))
+# ---- rodada 2 (reverificação HTTrack × CIS pelo RIP): -i, -%q, -F, -A, -%L e registro
+d5 = tempfile.mkdtemp()
+r5 = E.espelhar(base, d5, profundidade=5, atraso=0, max_arquivos=3, recursos_externos=False, progresso=silencio)
+t("parou no limite e guardou o estado para continuar", os.path.exists(os.path.join(d5, ".cis_espelho", "estado.json")))
+r6 = E.espelhar(base, d5, profundidade=5, atraso=0, max_arquivos=50, recursos_externos=False, progresso=silencio, continuar=True)
+t("continuar (-i) retoma de onde parou e termina", r6.get("retomado_de") == 3 and r6["parou_por"] is None and r6["arquivos"] > 3 and not os.path.exists(os.path.join(d5, ".cis_espelho", "estado.json")))
+t("registro espelho.log escrito", "fim:" in open(os.path.join(d5, ".cis_espelho", "espelho.log"), encoding="utf-8").read())
+vistos_q = []
+def abrir_q(url, cab, lim):
+    vistos_q.append(url); return E.abrir_http(url, cab, lim)
+E.espelhar(base, tempfile.mkdtemp(), profundidade=1, atraso=0, recursos_externos=False, progresso=silencio, abrir=abrir_q, sem_query=True)
+t("sem query (-%q): lista?p=2 vira lista", any(u.endswith("/lista") for u in vistos_q) and not any("?p=2" in u for u in vistos_q))
+agentes = []
+class HA(H):
+    def do_GET(self):
+        agentes.append(self.headers.get("User-Agent")); return super().do_GET()
+srv2 = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(HA, directory=site))
+threading.Thread(target=srv2.serve_forever, daemon=True).start()
+E.espelhar("http://127.0.0.1:%d/" % srv2.server_address[1], tempfile.mkdtemp(), profundidade=0, atraso=0, recursos_externos=False, progresso=silencio, agente="MeuAgente/9")
+srv2.shutdown()
+t("agente (-F) enviado ao servidor", "MeuAgente/9" in agentes)
+dormiu2 = []
+E.espelhar(base, tempfile.mkdtemp(), profundidade=0, atraso=0, recursos_externos=False, progresso=silencio, dormir=dormiu2.append, taxa_kbs=0.001)
+t("taxa máxima (-A) faz esperar conforme o tamanho", len(dormiu2) >= 3 and max(dormiu2) > 1)
+r7 = E.espelhar(base + "b/c.html", tempfile.mkdtemp(), profundidade=0, atraso=0, recursos_externos=False, progresso=silencio, urls_extra=[base + "a.html"])
+t("vários endereços iniciais (-%L)", r7["paginas"] == 2)
 w("robots.txt", "User-agent: *\nDisallow: /\n")
 try:
     E.espelhar(base, tempfile.mkdtemp(), atraso=0, progresso=silencio); t("site que proíbe robôs é recusado", False)

@@ -56,3 +56,19 @@ Cobre profundidade, escopo, regras, robots.txt, CSS dentro de CSS, srcset, query
 Ligar o espelho ao fluxo do CIS: cada página HTML do espelho vira entrada do "Importar site" (foto + itens
 medidos → editor), e o `aprender()` do `baixar_site.py` roda em todas as páginas, alimentando o grafo (GEP) com
 o estilo do site inteiro, não só de uma página.
+
+## Rodada 2 — reverificação (21/12, noite)
+Conferindo opção por opção do HTTrack contra o `espelho_site.py`, faltavam na linha de comando ou no motor:
+| HTTrack | CIS agora |
+|---|---|
+| `-i` continuar cópia interrompida | `--continuar` (estado salvo em `.cis_espelho/estado.json` quando para por limite) |
+| `-F` User-Agent | `--agente` |
+| `-A` taxa máxima | `--taxa-kbs` |
+| `-T` tempo limite, `-R` tentativas | `--tempo`, `--tentativas` |
+| `-M` / `-m` / `-E` limites total, por arquivo e de tempo | `--max-mb`, `--max-mb-arquivo`, `--max-minutos` (já existiam no motor, agora na linha de comando) |
+| `-n` arquivos "perto" (imagens de outros domínios) | padrão ligado; `--so-do-site` desliga |
+| `-%q` query string | `--sem-query` |
+| `-%L` lista de endereços | `--lista arquivo.txt` |
+| `hts-log.txt` | `.cis_espelho/espelho.log` |
+| `-s0` ignorar robots | `--ignorar-robots` (só em site seu) |
+Ainda não: conexões em paralelo (`-c`), proxy (`-P`), cookies/login. Testes: 51/51.
