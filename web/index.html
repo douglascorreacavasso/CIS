@@ -31,8 +31,9 @@ main{flex:1;display:flex;min-height:0}
 #esq{flex:0 0 50%}
 #dir{flex:1}
 #divisor{flex:0 0 6px;cursor:col-resize;background:var(--linha)}
-@keyframes pulso-btn{0%,100%{box-shadow:0 0 0 0 #7c8cff00;filter:brightness(1)}50%{box-shadow:0 0 0 5px #7c8cff55,0 0 18px #7c8cffaa;filter:brightness(1.15)}}
-#btn-regerar.prim{animation:pulso-btn 1.6s ease-in-out infinite}#btn-regerar small{opacity:.8;font-weight:400}
+/* a luz fica pronta numa camada e só a opacidade muda: animar box-shadow repinta a tela a cada quadro */
+@keyframes pulso-btn{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}@keyframes pulso-luz{0%,100%{opacity:0}50%{opacity:1}}
+#btn-regerar.prim{position:relative;animation:pulso-btn 1.6s ease-in-out infinite}#btn-regerar.prim::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 5px #7c8cff55,0 0 18px #7c8cffaa;animation:pulso-luz 1.6s ease-in-out infinite}#btn-regerar small{opacity:.8;font-weight:400}
 #btn-analisar.apagado{background:var(--painel2);border-color:var(--linha);color:var(--fraco);font-weight:400;opacity:.6;padding:6px 12px}#btn-analisar.apagado:hover{opacity:1}
 body.foco #dir,body.foco #divisor,body.foco #gaveta{display:none!important}body.foco #esq{flex:1 1 100%!important}
 body.foco #quadro img{max-height:calc(100vh - 150px)}body.foco #btn-foco{background:var(--acento);color:#fff}
