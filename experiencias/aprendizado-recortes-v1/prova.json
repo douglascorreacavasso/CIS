@@ -1,0 +1,97 @@
+{
+  "grupos": {
+    "treino": [
+      "elipse",
+      "raposa",
+      "capacete"
+    ],
+    "calibracao": [
+      "borboleta"
+    ],
+    "teste": [
+      "coroa",
+      "besouro"
+    ]
+  },
+  "contagens": {
+    "treino": 360,
+    "calibracao": 120,
+    "teste": 240
+  },
+  "controle": "mesma divergência global binária do CIS, limiar escolhido somente na calibração",
+  "limiar_controle": 0.000530478395,
+  "modelo_logistico": {
+    "tp": 120,
+    "fp": 0,
+    "tn": 120,
+    "fn": 0,
+    "acuracia_balanceada": 1.0,
+    "recall_defeito": 1.0,
+    "especificidade": 1.0
+  },
+  "controle_global": {
+    "tp": 120,
+    "fp": 39,
+    "tn": 81,
+    "fn": 0,
+    "acuracia_balanceada": 0.8375,
+    "recall_defeito": 1.0,
+    "especificidade": 0.675
+  },
+  "melhora_frente_ao_controle_global": true,
+  "controle_regra_local": {
+    "tp": 116,
+    "fp": 0,
+    "tn": 120,
+    "fn": 4,
+    "acuracia_balanceada": 0.9833333333333334,
+    "recall_defeito": 0.9666666666666667,
+    "especificidade": 1.0
+  },
+  "controle_regra_local_sinal": 3,
+  "controle_regra_local_limiar": 0.256944444444,
+  "ganho_sintetico_frente_regra_local": true,
+  "por_familia": {
+    "coroa": {
+      "modelo": {
+        "tp": 60,
+        "fp": 0,
+        "tn": 60,
+        "fn": 0,
+        "acuracia_balanceada": 1.0,
+        "recall_defeito": 1.0,
+        "especificidade": 1.0
+      },
+      "controle": {
+        "tp": 60,
+        "fp": 22,
+        "tn": 38,
+        "fn": 0,
+        "acuracia_balanceada": 0.8166666666666667,
+        "recall_defeito": 1.0,
+        "especificidade": 0.6333333333333333
+      }
+    },
+    "besouro": {
+      "modelo": {
+        "tp": 60,
+        "fp": 0,
+        "tn": 60,
+        "fn": 0,
+        "acuracia_balanceada": 1.0,
+        "recall_defeito": 1.0,
+        "especificidade": 1.0
+      },
+      "controle": {
+        "tp": 60,
+        "fp": 17,
+        "tn": 43,
+        "fn": 0,
+        "acuracia_balanceada": 0.8583333333333334,
+        "recall_defeito": 1.0,
+        "especificidade": 0.7166666666666667
+      }
+    }
+  },
+  "aviso": "Somente dados sintéticos. Não autoriza uso de produção."
+}
