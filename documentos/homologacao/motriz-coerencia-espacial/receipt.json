@@ -1,0 +1,1128 @@
+{
+  "summary": {
+    "base_rgb": {
+      "tp": 2,
+      "fp": 8,
+      "fn": 9,
+      "tn": 301,
+      "recall": 0.18181818181818182
+    },
+    "old_medidor": {
+      "tp": 2,
+      "fp": 8,
+      "fn": 9,
+      "tn": 301,
+      "recall": 0.18181818181818182
+    },
+    "new": {
+      "tp": 9,
+      "fp": 8,
+      "fn": 2,
+      "tn": 301,
+      "recall": 0.8181818181818182
+    }
+  },
+  "checks": {
+    "gain": true,
+    "recall": true,
+    "no_extra_fp": true,
+    "no_loss_tp": true,
+    "cli": true,
+    "regression": true,
+    "one_pixel_abstain": true
+  },
+  "rows": [
+    {
+      "i": 0,
+      "kind": "tiny",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 0
+    },
+    {
+      "i": 0,
+      "kind": "chroma",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 0
+    },
+    {
+      "i": 0,
+      "kind": "coherent_noise",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 12
+    },
+    {
+      "i": 0,
+      "kind": "strong",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 15,
+      "context_rejected": 110
+    },
+    {
+      "i": 0,
+      "kind": "identical",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 0,
+      "kind": "q1",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 0,
+      "kind": "q2",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 0,
+      "kind": "texture_shift",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "new": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 12,
+      "context_rejected": 0
+    },
+    {
+      "i": 0,
+      "kind": "block_quant",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 37328
+    },
+    {
+      "i": 0,
+      "kind": "specks",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "tiny",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "chroma",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "new": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "state": "medido",
+      "added": 2,
+      "abstain_tiles": 14,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "coherent_noise",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 10
+    },
+    {
+      "i": 1,
+      "kind": "strong",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 15,
+      "context_rejected": 110
+    },
+    {
+      "i": 1,
+      "kind": "identical",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "q1",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "q2",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "texture_shift",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "new": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 12,
+      "context_rejected": 0
+    },
+    {
+      "i": 1,
+      "kind": "block_quant",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 36370
+    },
+    {
+      "i": 1,
+      "kind": "specks",
+      "split": "calib",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "tiny",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "chroma",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "coherent_noise",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 9
+    },
+    {
+      "i": 2,
+      "kind": "strong",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 15,
+      "context_rejected": 110
+    },
+    {
+      "i": 2,
+      "kind": "identical",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "q1",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "q2",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "texture_shift",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "new": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 12,
+      "context_rejected": 0
+    },
+    {
+      "i": 2,
+      "kind": "block_quant",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 36646
+    },
+    {
+      "i": 2,
+      "kind": "specks",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "tiny",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "new": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "state": "medido",
+      "added": 2,
+      "abstain_tiles": 14,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "chroma",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "new": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "state": "medido",
+      "added": 2,
+      "abstain_tiles": 14,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "coherent_noise",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 1,
+      "abstain_tiles": 15,
+      "context_rejected": 13
+    },
+    {
+      "i": 3,
+      "kind": "strong",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "old_medidor": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 15,
+      "context_rejected": 110
+    },
+    {
+      "i": 3,
+      "kind": "identical",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "q1",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "q2",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "texture_shift",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "new": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "tn": 12
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 12,
+      "context_rejected": 0
+    },
+    {
+      "i": 3,
+      "kind": "block_quant",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 36692
+    },
+    {
+      "i": 3,
+      "kind": "specks",
+      "split": "holdout",
+      "base_rgb": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "old_medidor": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "state": "medido",
+      "added": 0,
+      "abstain_tiles": 16,
+      "context_rejected": 0
+    }
+  ],
+  "default_parities": 80,
+  "regression_tests": 4,
+  "guard_results": {
+    "{'motriz_coerencia': True}": "Coerencia requer Medidor e origem sintetica explicita",
+    "{'motriz_coerencia': True, 'motriz': True}": "Coerencia requer Medidor e origem sintetica explicita",
+    "tiny": "abster"
+  },
+  "indistinguishable_local_quantization_extra_alerts": 1,
+  "one_pixel_extra_alert": 0,
+  "holdout_abstain_tiles": 303,
+  "holdout_context_rejected_windows": 73580,
+  "cli_exit": 0
+}
