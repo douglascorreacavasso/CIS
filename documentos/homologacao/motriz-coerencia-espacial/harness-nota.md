@@ -1,0 +1,1 @@
+Primeira execução: quatro regressões passaram, mas a serialização do recibo falhou por colisão de variável h no relatório de overlay (int não iterável, TypeError). Corrigida somente a variável local de desenho; dados, algoritmo e critérios pré-registrados inalterados.
