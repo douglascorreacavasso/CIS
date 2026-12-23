@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "legacy_lost_update": true,
+    "same_initial_read": true,
+    "first_sha": true,
+    "stale_rejected": true,
+    "first_preserved": true,
+    "explicit_merge": true,
+    "reopen": true,
+    "idempotent": true,
+    "export_exact": true,
+    "wrong_origin_restore_rejected": true,
+    "rollback_exact": true,
+    "original_unchanged": true,
+    "path_regression": true,
+    "no_temp_retained": true
+  },
+  "gate": true,
+  "legacy_lost_updates": 1,
+  "candidate_lost_updates": 0,
+  "original_sha": {
+    "index.html": "278db2b172c8ede5b70529ad22194bf112b7c7c2f5322c02dd859d877c15f664",
+    "style.css": "37173201b2873ae6a50386bc193ea7a36cb2fa6eeff33c8384d35d195d39b186",
+    "assets/tile.png": "102ef386532f10778bfffcb795905a4e3d666c7edc430d1936b46232ac71c940"
+  },
+  "first_sha256": "3feb4823cbd76555c2d773f7ddb8879ecc404dbcd09991a40a863e4d1378b44b",
+  "merged_sha256": "533389db8653cc7880097d9334831fa33bbc3c96f6c4d4ff9c4c5cd107bbdb32",
+  "restored_sha256": "37173201b2873ae6a50386bc193ea7a36cb2fa6eeff33c8384d35d195d39b186",
+  "scope": "actual CIS site_fonte API same dispatcher, opt-in versioned edit/reopen/export/restore, static authored HTML/CSS and valid PNG bytes. No browser/render, no image inference, no external site, no server import or scripts run.",
+  "temporaries_removed": true
+}
