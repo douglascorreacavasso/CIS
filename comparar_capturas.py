@@ -41,12 +41,16 @@ def _medir(x,y):
     return dados,mapa
 
 
-def comparar(original,reconstruido,*,motriz=False):
+def comparar(original,reconstruido,*,motriz=False,motriz_coerencia=False,synthetic=False):
+    if motriz_coerencia and (not motriz or synthetic is not True):raise ValueError("Coerencia requer Medidor e origem sintetica explicita")
     x,y=_ler(original,reconstruido)
     dados=_medir(x,y)[0]
     if motriz:
         from motriz_medidor.adaptador import detectar
         dados["motriz"]=detectar(x,y)
+        if motriz_coerencia:
+            from motriz_medidor.coerencia import detectar_coerencia
+            dados["motriz_coerencia"]=detectar_coerencia(x,y,dados["motriz"])
     return dados
 
 
@@ -127,8 +131,9 @@ def main():
     parser.add_argument("original")
     parser.add_argument("reconstruido")
     parser.add_argument("--motriz",action="store_true",help="ativa medidor CPU candidato; sem homologacao")
+    parser.add_argument("--motriz-coerencia",action="store_true");parser.add_argument("--synthetic",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(comparar(args.original,args.reconstruido,motriz=args.motriz),ensure_ascii=True))
+    print(json.dumps(comparar(args.original,args.reconstruido,motriz=args.motriz,motriz_coerencia=args.motriz_coerencia,synthetic=args.synthetic),ensure_ascii=True))
     return 0
 
 if __name__=="__main__":
