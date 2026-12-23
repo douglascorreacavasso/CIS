@@ -79,6 +79,83 @@ def abrir(saidas, idt):
                 "total": len(todos)}
 
 
+def _sha256(data):
+    import hashlib
+    return hashlib.sha256(data).hexdigest()
+
+
+def _revisao_info(p):
+    st = p.stat()
+    if p.is_symlink() or st.st_nlink != 1 or st.st_size > MAX_TEXTO:
+        raise ValueError("Arquivo ou vínculo incompatível para revisão.")
+    data = p.read_bytes()
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("Arquivo não UTF-8: preservado sem alterações.")
+    return data, text, _sha256(data)
+
+
+def _revisao_original(saidas, idt, rel):
+    base = _trabalho(saidas, idt) / "site_original"
+    if base.is_symlink() or not base.is_dir():
+        raise ValueError("Origem preservada indisponível.")
+    p = base
+    for parte in PurePosixPath(rel).parts:
+        p = p / parte
+        if p.is_symlink():
+            raise ValueError("Links não permitidos para restauração.")
+    if not p.is_file() or os.path.commonpath([p.resolve(), base.resolve()]) != str(base.resolve()):
+        raise ValueError("Origem preservada indisponível.")
+    return _revisao_info(p)
+
+
+def _revisao_substituir(p, before, dados):
+    # Sibling file, explicitly named and removed; no retained or hidden backup.
+    if _revisao_info(p)[2] != before:
+        raise ValueError("Conflito: a versão editável mudou.")
+    after = _sha256(dados)
+    if before == after:
+        return {"ok": True, "sha256": after, "sha256_anterior": before, "inalterado": True}
+    fd, tmp = tempfile.mkstemp(prefix="CIS-REVISAO-", suffix=".tmp", dir=p.parent)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(dados)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if _revisao_info(p)[2] != before:
+            raise ValueError("Conflito: a versão editável mudou.")
+        os.replace(tmp, p)
+        if _revisao_info(p)[2] != after:
+            raise ValueError("Edição não conferiu; reabra o arquivo.")
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return {"ok": True, "sha256": after, "sha256_anterior": before, "inalterado": False}
+
+
+def _tratar_revisao(saidas, idt, p, d):
+    # Called under the existing editor lock. Explicit opt-in API.
+    _, text, now = _revisao_info(p)
+    acao = d.get("acao")
+    if acao == "ler_revisao":
+        return {"texto": text, "sha256": now}
+    before = d.get("sha256_esperado")
+    if not isinstance(before, str) or not re.fullmatch(r"[0-9a-f]{64}", before) or before != now:
+        raise ValueError("Conflito: releia o arquivo antes de salvar ou restaurar.")
+    if acao == "salvar_revisao":
+        texto = d.get("texto")
+        if not isinstance(texto, str) or len(texto.encode("utf-8")) > MAX_TEXTO:
+            raise ValueError("Texto inválido ou maior que 2 MiB.")
+        return _revisao_substituir(p, before, texto.encode("utf-8"))
+    if acao == "restaurar_revisao":
+        data, _, original_sha = _revisao_original(saidas, idt, d["arquivo"])
+        if d.get("sha256_original") != original_sha:
+            raise ValueError("Conflito: a origem não corresponde à revisão aprovada.")
+        return _revisao_substituir(p, before, data)
+    raise ValueError("Ação desconhecida.")
+
+
 def tratar(saidas, d):
     acao, idt = d.get("acao"), d.get("id")
     if acao == "abrir":
@@ -87,6 +164,8 @@ def tratar(saidas, d):
         p = arquivo(saidas, idt, d.get("arquivo"))
         if p.suffix.lower() not in EDITAVEIS or p.stat().st_size > MAX_TEXTO:
             raise ValueError("Arquivo não editável ou maior que 2 MiB.")
+        if acao in ("ler_revisao", "salvar_revisao", "restaurar_revisao"):
+            return _tratar_revisao(saidas, idt, p, d)
         if acao == "ler":
             try:
                 return {"texto": p.read_bytes().decode("utf-8")}
