@@ -41,8 +41,13 @@ def _medir(x,y):
     return dados,mapa
 
 
-def comparar(original,reconstruido):
-    return _medir(*_ler(original,reconstruido))[0]
+def comparar(original,reconstruido,*,motriz=False):
+    x,y=_ler(original,reconstruido)
+    dados=_medir(x,y)[0]
+    if motriz:
+        from motriz_medidor.adaptador import detectar
+        dados["motriz"]=detectar(x,y)
+    return dados
 
 
 def salvar(original,reconstruido,saida,mapa_saida=None):
@@ -114,3 +119,17 @@ def avaliar_candidato(original, anterior, candidato):
             "criterio":"ganho_global_sem_regressao_regional_relevante",
             "limites":{"delta_mae_regional":1,"delta_pct_regional":1},
             "homologado":False}
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser(description="Comparar capturas alinhadas do CIS")
+    parser.add_argument("original")
+    parser.add_argument("reconstruido")
+    parser.add_argument("--motriz",action="store_true",help="ativa medidor CPU candidato; sem homologacao")
+    args=parser.parse_args()
+    print(json.dumps(comparar(args.original,args.reconstruido,motriz=args.motriz),ensure_ascii=True))
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())

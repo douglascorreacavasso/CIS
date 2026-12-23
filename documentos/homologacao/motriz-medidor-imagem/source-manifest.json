@@ -1,0 +1,21 @@
+{
+  "cis_pin": "9ce3f8a7a2952070e3f766a3583736d5a195f8f7",
+  "motriz_report": "1229a5ec4a95b69a8ffb94b7316ec6fd14697c8e",
+  "motriz_composition_commit": "c69057ad2c375fd38fef6d177ff93079e7f72868",
+  "motor": "Medidor de imagem 0.1.1",
+  "scope": "CPU NumPy source, import qualification only",
+  "files": {
+    "motor.py": {
+      "sha256_original": "6188d44591d03ae401d77060180356c0b25f522c83d65737be2fb6fc3a35b8b3",
+      "sha256_candidato": "0d200b0d9d33224952c3bd2871ae39afc53d89bb2c539b4081c32133b017fa68"
+    },
+    "cis_math.py": {
+      "sha256_original": "b3bcae96c43e74c6090f5e87719735594d9ee8e596fd739d81dd4f786497948d",
+      "sha256_candidato": "b3bcae96c43e74c6090f5e87719735594d9ee8e596fd739d81dd4f786497948d"
+    },
+    "numpy_fallback.py": {
+      "sha256_original": "a81b6f14d9d990d7777db470992c015f2006f2efce8d42ab0d529f93a1a041cd",
+      "sha256_candidato": "a81b6f14d9d990d7777db470992c015f2006f2efce8d42ab0d529f93a1a041cd"
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "schema": "cis.motriz.synthetic-ab.v1",
+  "criteria": {
+    "delta_e_max": 4.0,
+    "delta_e_mean": 0.35,
+    "recall_gain_min": 0.2,
+    "additional_fp_max": 0,
+    "fixed_seeds": [
+      211,
+      371,
+      991
+    ]
+  },
+  "summary": {
+    "train": {
+      "baseline": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 5,
+        "tn": 104,
+        "recall": 0.375
+      },
+      "candidate": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "tn": 104,
+        "recall": 0.875
+      },
+      "added_alerts": 4
+    },
+    "holdout": {
+      "baseline": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 10,
+        "tn": 208,
+        "recall": 0.375
+      },
+      "candidate": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 2,
+        "tn": 208,
+        "recall": 0.875
+      },
+      "added_alerts": 8
+    }
+  },
+  "cases": [
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "structure",
+      "baseline": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "chromatic",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 2
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "luminance",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 2
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "textform",
+      "baseline": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "candidate": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "subthreshold",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "quantization",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 211,
+      "split": "train",
+      "family": "identical",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "structure",
+      "baseline": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "chromatic",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 2
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "luminance",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 2
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "textform",
+      "baseline": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "candidate": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "subthreshold",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "quantization",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 371,
+      "split": "holdout",
+      "family": "identical",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "structure",
+      "baseline": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "chromatic",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 2
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "luminance",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 14
+      },
+      "candidate": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14
+      },
+      "new_tiles": 2
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "textform",
+      "baseline": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "candidate": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 15
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "subthreshold",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 15
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "quantization",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new_tiles": 0
+    },
+    {
+      "seed": 991,
+      "split": "holdout",
+      "family": "identical",
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "candidate": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 16
+      },
+      "new_tiles": 0
+    }
+  ],
+  "cli_parity": true,
+  "default_report_unchanged": true,
+  "regression_tests": 4,
+  "dimension_guard": true,
+  "gate": true,
+  "limits": [
+    "synthetic raster forms only",
+    "no OCR or site semantics",
+    "no live capture or device",
+    "small low-contrast lesions can remain undetected",
+    "thresholds not universal visual standards",
+    "no promotion"
+  ]
+}
