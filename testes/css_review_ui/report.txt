@@ -1,0 +1,9 @@
+test_actual_server_ast (__main__.Review.test_actual_server_ast) ... ok
+test_final_reuses_and_refreshes (__main__.Review.test_final_reuses_and_refreshes) ... ok
+test_ui_actual_handler (__main__.Review.test_ui_actual_handler) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.197s
+
+OK
+{"scope": "actual receive/review JS from source with authored mock DOM; no browser", "checks": 12, "passed": 12, "low_no_notice": true, "high_modal_only_on_click": true, "unknown_notice_no_proposal": true, "existing_fetch_unchanged": true, "untrusted_markup_ignored": true, "stale_cleared": true}

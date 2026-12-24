@@ -230,3 +230,26 @@ def analyze(source, viewport, threshold=40):
             "markup_uncertain":bool(doc.bad_markup or doc.stack),
             "potential_decorative_targets":len(candidates),"proposal":proposal,
             "note":"Estimativa estática, não é FPS/GPU/pintura. Sem renderização nem alteração da página."}
+
+
+def revisar_index_final(pasta, anterior=None, viewport=None, threshold=40):
+    """Only read the fixed local index; reuse diagnostic if logical hash matches."""
+    from pathlib import Path
+    try:
+        with (Path(pasta) / "index.html").open(encoding="utf-8") as fh:
+            source = fh.read(MAX_HTML + 1)
+        if len(source) > MAX_HTML:
+            raise ValueError("bounded")
+        if type(threshold) is not int or not 1 <= threshold <= 10000:
+            threshold = 40
+        if isinstance(anterior, dict):
+            viewport = anterior.get("viewport") or viewport
+            if (anterior.get("schema") == "cis.css.advisor.v1" and
+                anterior.get("status") == "static_estimate" and
+                anterior.get("source_sha256") == digest(source) and
+                anterior.get("threshold") == threshold):
+                return anterior
+        return analyze(source, viewport, threshold)
+    except Exception:
+        # Consultive diagnostics must never break the existing export response.
+        return {"schema":"cis.css.advisor.v1","status":"incomplete","offer_review":False}

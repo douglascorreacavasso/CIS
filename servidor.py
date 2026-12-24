@@ -648,6 +648,8 @@ class Tratador(BaseHTTPRequestHandler):
         ger["rebarba"] = self.rebarba(pasta, op)
         ger["avaliacao"] = self.avaliar(pasta, op)
         ger["variantes"] = self.variantes(pasta, img, an, op, ger)
+        from medidor_css import revisar_index_final
+        ger["medidor_css"] = revisar_index_final(pasta, ger.get("medidor_css"), an.get("tamanho"), op.get("limiar_efeitos_css", 40))
         return dict(id=idt, url="/saidas/%s/index.html" % idt, pasta=pasta, analise=an, geracao=ger,
                     segundos=round(time.time() - t0, 1), aprendizado=AP.total())
 
@@ -847,8 +849,9 @@ class Tratador(BaseHTTPRequestHandler):
             mud, ating = PRES.mudancas(antes, an["elementos"])
             mesmas_opcoes = json.dumps(salvo.get("opcoes") or {}, sort_keys=True) == json.dumps(op, sort_keys=True)
             if os.path.isfile(env_p) and not mud and mesmas_opcoes and os.path.isfile(os.path.join(pasta, "index.html")):
+                from medidor_css import revisar_index_final
                 return dict(id=idt, url="/saidas/%s/index.html?v=%d" % (idt, int(time.time())), pasta=pasta, analise=an,
-                            geracao=dict(nada_mudou=True, segundos=0), aprendidos=0, aprendizado=AP.total(), mudou=[], atingidos=[])
+                            geracao=dict(nada_mudou=True, segundos=0, medidor_css=revisar_index_final(pasta, viewport=an.get("tamanho"), threshold=op.get("limiar_efeitos_css", 40))), aprendidos=0, aprendizado=AP.total(), mudou=[], atingidos=[])
             if mesmas_opcoes:
                 guardado = PRES.guardar_esferas(pasta, antes, {e.get("id") for e in an["elementos"]} - ating)
         img = A.ler_imagem(entrada)
@@ -910,6 +913,8 @@ class Tratador(BaseHTTPRequestHandler):
             _MIN.em_fundo(pasta)
         except Exception as ex_m:
             print("minerar_cis:", ex_m)
+        from medidor_css import revisar_index_final
+        ger["medidor_css"] = revisar_index_final(pasta, ger.get("medidor_css"), an.get("tamanho"), op.get("limiar_efeitos_css", 40))
         return dict(id=idt, url="/saidas/%s/index.html?v=%d" % (idt, int(time.time())), pasta=pasta, analise=an, geracao=ger,
                     aprendidos=aprendidos, aprendizado=AP.total(), mudou=sorted(mud or []), atingidos=sorted(ating or []))
 

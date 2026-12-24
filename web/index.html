@@ -48,6 +48,14 @@ body.foco #quadro img{max-height:calc(100vh - 150px)}body.foco #btn-foco{backgro
 #sobre{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #quadro img{pointer-events:none;user-select:none;-webkit-user-drag:none}
 #site{flex:1;width:100%;border:0;background:#000}
+#css-review-status[hidden],#css-review-open[hidden]{display:none!important}
+#css-review-status{color:#ffd54f;font-weight:600}
+#css-review-open{font-size:12px;padding:3px 6px}
+#css-review-dialog{max-width:min(630px,90vw);max-height:85vh;overflow:auto;background:var(--painel);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:18px}
+#css-review-dialog::backdrop{background:#0009}
+#css-review-details{white-space:pre-wrap;overflow-wrap:anywhere}
+#css-review-open:focus-visible,#css-review-close:focus-visible{outline:2px solid #ffd54f;outline-offset:2px}
+
 #dir{overflow:hidden}#dir>.titulo{position:relative;z-index:5}.zoom-site{display:inline-flex;align-items:center;gap:2px;margin:0 6px}.zoom-site button{padding:2px 7px}#zs-val{min-width:42px;text-align:center;font-size:12px;opacity:.85}
 body.foco-site #esq,body.foco-site #divisor,body.foco-site #gaveta{display:none!important}body.foco-site #dir{flex:1 1 100%!important}#btn-foco-site.on{outline:2px solid #8af}
 #dir{position:relative}
@@ -525,10 +533,17 @@ span.nm{letter-spacing:-.25px;font-size:9px!important}
   </div>
   </div></div>
 </section>
-<footer id="status"><span id="st-analise">● pronto</span><span id="st-elem"></span><span id="st-pags"></span><span id="st-site"></span><span id="st-links"></span><span class="esp"></span><span id="st-tam"></span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JS</span><span id="st-exp" class="chip">—</span></footer>
+<footer id="status"><span id="st-analise">● pronto</span><span id="st-elem"></span><span id="st-pags"></span><span id="st-site"></span><span id="st-links"></span><span id="css-review-status" role="status" aria-live="polite" hidden></span><button id="css-review-open" type="button" aria-haspopup="dialog" aria-controls="css-review-dialog" hidden>Revisar renderização</button><span class="esp"></span><span id="st-tam"></span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JS</span><span id="st-exp" class="chip">—</span></footer>
 
 <div id="carregando"><div class="caixa-carga"><div class="giro"></div><b id="carga-txt">Analisando…</b><div id="carga-tempo" style="color:var(--fraco);margin-top:6px"></div></div></div>
 <div id="msg"></div>
+<dialog id="css-review-dialog" aria-labelledby="css-review-title">
+  <h2 id="css-review-title">PRISMA — revisão consultiva de renderização</h2>
+  <p>Estimativa estática de efeitos CSS. Não é uma medição de FPS, GPU, pintura ou economia de memória.</p>
+  <pre id="css-review-details"></pre>
+  <p>Nada foi alterado ou enviado. Uma eventual renderização exige validação visual no navegador e sua aprovação explícita.</p>
+  <button type="button" id="css-review-close">Fechar revisão</button>
+</dialog>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -629,7 +644,7 @@ document.addEventListener('paste', e => {
 $('#exemplos').onchange = async e => { if (e.target.value === '') return; const r = await fetch('/api/exemplo?i=' + e.target.value);
   const b = await r.blob(); lerArquivo(new File([b], e.target.selectedOptions[0].textContent, {type:b.type})); };
 let _entradaSeq = 0;
-window.CIS_resetEntrada = () => { ++_entradaSeq; imagemDataURL = null; nomeImagem = 'imagem.png'; _rascunho = null; };
+window.CIS_resetEntrada = () => { mostrarRevisaoCSS(null); ++_entradaSeq; imagemDataURL = null; nomeImagem = 'imagem.png'; _rascunho = null; };
 async function lerArquivo(f){
   const seq = ++_entradaSeq;
   if (atual) await salvarAgora();
@@ -647,7 +662,7 @@ async function lerArquivo(f){
     $('#site').removeAttribute('srcdoc'); $('#site').src = 'about:blank'; $('#vazio-site').style.display = ''; $('#selo-site').hidden = true;
     ['#btn-regerar','#btn-aba','#btn-zip','#btn-pasta','#btn-marcar','#btn-exp-marcas'].forEach(s => $(s).disabled = true);
     $('#btn-analisar').disabled = false; $('#btn-analisar').classList.add('prim'); $('#btn-analisar').classList.remove('apagado');
-    $('#btn-regerar').classList.remove('prim'); atual = null; desenhar();
+    $('#btn-regerar').classList.remove('prim'); atual = null; mostrarRevisaoCSS(null); desenhar();
     return await criarRascunho();
   } catch (e) { aviso(e.message, true); return null; }
 }
@@ -822,7 +837,7 @@ function destacarSite(){ const d = $('#dir'); d.classList.remove('destaque'); vo
 async function atualizarSite(){ if (!atual || atual.rascunho) return false; const seq = _entradaSeq, id = atual.id; if (document.body.classList.contains('foco')) foco(false); destacarSite();
   try { const j = await chamar('/api/gerar', {id:atual.id, elementos:atual.analise.elementos, opcoes:opcoes(), incremental: true}, 'Atualizando o que mudou…');
     if (seq !== _entradaSeq || !atual || atual.id !== id) return false;
-    if (j.geracao && j.geracao.nada_mudou) { aviso('Nada mudou desde a última vez: o site já está atualizado.'); $('#btn-regerar').classList.remove('prim'); return true; }
+    if (j.geracao && j.geracao.nada_mudou) { mostrarRevisaoCSS(j); aviso('Nada mudou desde a última vez: o site já está atualizado.'); $('#btn-regerar').classList.remove('prim'); return true; }
     receber(j); aviso(j.mudou && j.mudou.length ? `Atualizado: ${j.mudou.length} mudança(s)${j.atingidos && j.atingidos.length > j.mudou.length ? ` + ${j.atingidos.length - j.mudou.length} vizinho(s) refeito(s) junto (dominó)` : ''}${j.geracao && j.geracao.esferas_mantidas ? `; ${j.geracao.esferas_mantidas} esfera(s) sem mudança mantiveram a calibração` : ''}.` : 'Site atualizado.'); return true; }
   catch(e){ aviso('Erro: ' + e.message, true); return false; } }
 $('#btn-regerar').onclick = atualizarSite; window.CIS_atualizarSite = atualizarSite;
@@ -868,7 +883,51 @@ $('#o-cel').addEventListener('change', () => { ZS.z = 1; aplicarZS(); });
 $('#o-cel').addEventListener('change', verEm); addEventListener('resize', () => { if ($('#o-cel').value) verEm(); });
 ['#o-modo','#o-base','#o-anim','#o-ent','#o-3d','#o-fundo','#o-sel','#o-raios','#o-tela','#o-cursor'].forEach(s => $(s).addEventListener('change', () => { if (atual) $('#btn-regerar').classList.add('prim'); }));
 function resumo(c){ return Object.entries(c||{}).map(([k,v]) => `${v} ${NOMES[k]||k}`).join(', '); }
+// BEGIN CSS REVIEW
+function mostrarRevisaoCSS(j){
+  const status = $('#css-review-status'), btn = $('#css-review-open'),
+        dialog = $('#css-review-dialog'), info = $('#css-review-details');
+  if (dialog.open) dialog.close();
+  status.hidden = btn.hidden = true; status.textContent = info.textContent = ''; btn.onclick = null;
+  const m = j && j.geracao && j.geracao.medidor_css;
+  const natural = v => Number.isSafeInteger(v) && v >= 0;
+  if (!j || !j.url || j.url === 'about:blank' || !m || m.schema !== 'cis.css.advisor.v1' ||
+      m.status !== 'static_estimate' || m.offer_review !== true || !natural(m.score) ||
+      !natural(m.threshold) || m.threshold < 1 || m.threshold > 10000 || m.score < m.threshold) return;
+  const count = k => m.counts && typeof m.counts === 'object' ? (Object.hasOwn(m.counts,k) ? n(m.counts[k]) : 0) : 'não disponível';
+  const n = v => natural(v) ? v : 'não disponível';
+  const hex = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
+  const viewport = v => Array.isArray(v) && v.length === 2 && v.every(x => natural(x) && x >= 1 && x <= 16384);
+  const p = m.proposal;
+  const eligible = p && p.schema === 'prisma.render.review.v1' && p.execute === false &&
+    p.approval_required === true && p.browser_validation_required === true &&
+    hex(p.source_sha256) && p.source_sha256 === m.source_sha256 &&
+    hex(p.css_sha256) && p.css_sha256 === m.css_sha256 &&
+    viewport(p.viewport) && viewport(m.viewport) &&
+    p.viewport[0] === m.viewport[0] && p.viewport[1] === m.viewport[1] &&
+    Array.isArray(p.targets) && p.targets.length > 0 && p.targets.length <= 32 &&
+    p.targets.every(t => t && t.eligibility === 'potential_only' && natural(t.inline_ordinal) && hex(t.style_sha256));
+  status.textContent = `CSS: ${m.score} pontos estimados / limiar ${m.threshold}`;
+  status.hidden = btn.hidden = false;
+  btn.onclick = () => {
+    const lines = [status.textContent,
+      `Sombras: ${count('shadow_layers')} · filtros: ${count('filter_functions')} · blur: ${count('blur')}`,
+      `Gradientes: ${count('gradients')} · animações: ${count('animations')} · transformações: ${count('transforms')}`,
+      `Declarações de efeito repetidas: ${n(m.repeated_effect_declarations)}`,
+      `CSS externo não avaliado: ${n(m.external_stylesheets_unknown)} · blocos JS não avaliados: ${n(m.script_blocks_unknown)}`,
+      `Markup incerto: ${m.markup_uncertain === false ? 'não detectado' : 'sim ou desconhecido'} · blocos inválidos: ${n(m.invalid_blocks)}`,
+      `Elementos protegidos detectados: ${n(m.protected_elements)} (texto e controles não são alvos)`,
+      eligible ? `Proposta apenas potencial: ${p.targets.length} camada(s), viewport declarado ${p.viewport.join('×')}.\nSHA-256 do HTML lógico: ${p.source_sha256}\nSHA-256 do CSS: ${p.css_sha256}` :
+        'Nenhuma camada possui proposta para revisão nesta análise. Não rasterizar a página inteira.'];
+    info.textContent = lines.join('\n');
+    dialog.showModal();
+    $('#css-review-close').focus();
+  };
+}
+$('#css-review-close').onclick = () => $('#css-review-dialog').close();
+// END CSS REVIEW
 function receber(j){
+  mostrarRevisaoCSS(j);
   atual = j; if (window.migrarPercursos) { const nm = window.migrarPercursos(); if (nm) $('#btn-regerar').classList.add('prim'); } $('#btn-regerar').classList.remove('prim'); mostrarApr(j.aprendizado); mostrarNota(j); mostrarRealce(j.analise);
   if (j.aprendidos) aviso(`Aprendi com ${j.aprendidos} correção(ões) suas. Na próxima análise de imagens parecidas eu já uso isso.`);
   $('#btn-analisar').classList.remove('prim'); $('#btn-analisar').classList.add('apagado');
