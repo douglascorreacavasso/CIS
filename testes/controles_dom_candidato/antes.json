@@ -1,0 +1,65 @@
+{
+  "scope": "actual JS mock/actual Python conversion and exact HTML assignment AST; no full browser or image renderer",
+  "role_button_preserved": true,
+  "checks": {
+    "recriado": {
+      "native_select": false,
+      "native_textarea": false,
+      "select_label": true,
+      "textarea_label": false,
+      "select_required": false,
+      "textarea_required": false,
+      "textarea_readonly": false,
+      "input_readonly": false,
+      "email_native_required": false,
+      "multiple_disabled": false,
+      "option_labels": false,
+      "disabled_option": false,
+      "xss_escaped": true,
+      "normal_text": true,
+      "no_user_values": true,
+      "no_remote_action": true
+    },
+    "fiel": {
+      "native_select": false,
+      "native_textarea": false,
+      "select_label": true,
+      "textarea_label": false,
+      "select_required": false,
+      "textarea_required": false,
+      "textarea_readonly": false,
+      "input_readonly": false,
+      "email_native_required": false,
+      "multiple_disabled": false,
+      "option_labels": false,
+      "disabled_option": false,
+      "xss_escaped": true,
+      "normal_text": true,
+      "no_user_values": true,
+      "no_remote_action": true
+    }
+  },
+  "ordinary_non_dom_outputs": {
+    "recriado": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Nome\" aria-label=\"Nome\" style=\"color:red\">",
+    "fiel": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Nome\" style=\"--bg:#14141e;font-size:1.200cqw\">"
+  },
+  "fixture_outputs": {
+    "recriado": {
+      "Nome": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Nome\" aria-label=\"Nome\" style=\"color:red\">",
+      "E-mail": "<input class=\"campo-css form-control\" type=\"email\" placeholder=\"E-mail\" aria-label=\"E-mail\" style=\"color:red\">",
+      "Referência": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Referência\" aria-label=\"Referência\" style=\"color:red\">",
+      "Categoria": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Categoria\" aria-label=\"Categoria\" style=\"color:red\">",
+      "Seleções": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Seleções\" aria-label=\"Seleções\" style=\"color:red\">",
+      "Sua mensagem": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Sua mensagem\" aria-label=\"Sua mensagem\" style=\"color:red\">"
+    },
+    "fiel": {
+      "Nome": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Nome\" style=\"--bg:#14141e;font-size:1.200cqw\">",
+      "E-mail": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"email\" aria-label=\"E-mail\" style=\"--bg:#14141e;font-size:1.200cqw\">",
+      "Referência": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Referência\" style=\"--bg:#14141e;font-size:1.200cqw\">",
+      "Categoria": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Categoria\" style=\"--bg:#14141e;font-size:1.200cqw\">",
+      "Seleções": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Seleções\" style=\"--bg:#14141e;font-size:1.200cqw\">",
+      "Sua mensagem": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Sua mensagem\" style=\"--bg:#14141e;font-size:1.200cqw\">"
+    }
+  },
+  "measurement_no_private": true
+}

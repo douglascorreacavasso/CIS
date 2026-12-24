@@ -54,10 +54,15 @@ MEDIR = r"""<script>(function(){ function go(){ try {
     // Não copiar valores digitados, selecionados ou pré-preenchidos para a análise.
     const control = /^(input|textarea|select)$/.test(tag);
     const tipo = e.getAttribute('type') || '';
-    const rotulo = e.getAttribute('aria-label') || e.placeholder || (e.labels ? Array.from(e.labels).map(l=>l.innerText).join(' ') : '') || '';
+    const labels = e.labels ? Array.from(e.labels).map(l=>l.innerText || l.textContent || '').join(' ') : '';
+    const ref = (e.getAttribute('aria-labelledby') || '').trim().split(/\s+/).filter(Boolean).slice(0,8).map(id=>document.getElementById(id)).filter(Boolean).map(l=>l.innerText || l.textContent || '').join(' ');
+    const rotulo = ref || e.getAttribute('aria-label') || labels || e.placeholder || '';
     const texto = control ? (rotulo || (/^(submit|button|reset)$/i.test(tipo) ? e.getAttribute('value') : '') || '') : (e.innerText || e.getAttribute('aria-label') || e.alt || '');
+    // Opções declaradas/visíveis: só rótulos e estado estrutural, nunca value, selected ou dados digitados.
+    const opcoes_campo = tag==='select' ? Array.from(e.options || []).filter(q=>!q.hidden && !(q.parentElement && q.parentElement.hidden) && q.getAttribute('aria-hidden')!=='true').slice(0,40).map(q=>({rotulo:(q.label || q.textContent || '').trim().slice(0,120),desativado:q.disabled===true || (q.parentElement && q.parentElement.tagName==='OPTGROUP' && q.parentElement.disabled===true)})) : [];
     L.push({tag, role, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, texto: texto.trim().slice(0, 120),
       href: e.getAttribute('href') || '', tipo, nome: e.getAttribute('name') || e.id || '', src: e.getAttribute('src') || '',
+      rotulo_campo:control ? rotulo.trim().slice(0,120) : '', placeholder_campo:control ? (e.placeholder || '').trim().slice(0,120) : '', obrigatorio:control && e.required===true, somente_leitura:control && e.readOnly===true, multiplo:tag==='select' && e.multiple===true, opcoes_campo,
       cor: cs.color, fundo: cs.backgroundColor, fonte: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tam: parseFloat(cs.fontSize) || 0, peso_fonte: cs.fontWeight, estilo_fonte: cs.fontStyle, espacamento_letra: cs.letterSpacing, altura_linha: cs.lineHeight, alinhamento: cs.textAlign, transformacao_texto: cs.textTransform, padding: cs.padding, espaco_flex: cs.columnGap, alinhamento_flex: cs.justifyContent, alinhamento_vertical: cs.alignItems, display: cs.display, quebra_texto: cs.whiteSpace, raio: cs.borderRadius, borda_largura: cs.borderWidth, borda_cor: cs.borderColor, borda_estilo: cs.borderStyle, sombra: cs.boxShadow, z: cs.zIndex, posicao: cs.position, cursor: cs.cursor, transicao: cs.transitionDuration, imagem_fundo: cs.backgroundImage, opacidade: cs.opacity, filtro_fundo: cs.backdropFilter, transformacao: cs.transform, animacao: cs.animationName, expandido: e.getAttribute('aria-expanded'), popup: e.getAttribute('aria-haspopup'), menu: menu(e), desativado: e.matches(':disabled') || e.getAttribute('aria-disabled')==='true'}); });
   const H = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
   const o = document.createElement('script'); o.type = 'application/json'; o.id = 'cis-medidas';
@@ -204,7 +209,9 @@ def elementos_medidos(med):
             if it.get("desativado"):
                 e["desativado_site"] = True
         elif tg in ("input", "select", "textarea"):
-            e = dict(base, tipo="campo", texto=it.get("texto") or it.get("nome") or "", campo_tipo=it.get("tipo") or tg)
+            from campos_dom import metadados
+            e = dict(base, tipo="campo", texto=it.get("texto") or it.get("nome") or "", campo_tipo=it.get("tipo") or tg,
+                     campo_dom=metadados(it))
         elif tg in ("h1", "h2", "h3", "h4"):
             e = dict(base, tipo="texto", texto=it.get("texto") or "", nivel=tg)
         elif tg in ("img", "video"):

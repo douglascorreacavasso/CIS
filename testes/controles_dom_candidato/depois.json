@@ -1,0 +1,65 @@
+{
+  "scope": "actual JS mock/actual Python conversion and exact HTML assignment AST; no full browser or image renderer",
+  "role_button_preserved": true,
+  "checks": {
+    "recriado": {
+      "native_select": true,
+      "native_textarea": true,
+      "select_label": true,
+      "textarea_label": true,
+      "select_required": true,
+      "textarea_required": true,
+      "textarea_readonly": true,
+      "input_readonly": true,
+      "email_native_required": true,
+      "multiple_disabled": true,
+      "option_labels": true,
+      "disabled_option": true,
+      "xss_escaped": true,
+      "normal_text": true,
+      "no_user_values": true,
+      "no_remote_action": true
+    },
+    "fiel": {
+      "native_select": true,
+      "native_textarea": true,
+      "select_label": true,
+      "textarea_label": true,
+      "select_required": true,
+      "textarea_required": true,
+      "textarea_readonly": true,
+      "input_readonly": true,
+      "email_native_required": true,
+      "multiple_disabled": true,
+      "option_labels": true,
+      "disabled_option": true,
+      "xss_escaped": true,
+      "normal_text": true,
+      "no_user_values": true,
+      "no_remote_action": true
+    }
+  },
+  "ordinary_non_dom_outputs": {
+    "recriado": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Nome\" aria-label=\"Nome\" style=\"color:red\">",
+    "fiel": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Nome\" style=\"--bg:#14141e;font-size:1.200cqw\">"
+  },
+  "fixture_outputs": {
+    "recriado": {
+      "Nome": "<input class=\"campo-css form-control\" type=\"text\" placeholder=\"Nome\" aria-label=\"Nome\" style=\"color:red\">",
+      "E-mail": "<input class=\"campo-css form-control campo-dom\" type=\"email\" aria-label=\"E-mail\" style=\"color:red\" placeholder=\"\" required>",
+      "Referência": "<input class=\"campo-css form-control campo-dom\" type=\"text\" aria-label=\"Referência\" style=\"color:red\" placeholder=\"\" readonly>",
+      "Categoria": "<select class=\"campo-css form-control campo-dom\" aria-label=\"Categoria\" style=\"color:red\" required><option value=\"\" selected disabled>Selecione…</option><option value=\"cis-option-1\">Papel</option><option value=\"cis-option-2\">&lt;img src=x onerror=alert(1)&gt;</option><option value=\"cis-option-3\" disabled>Indisponível</option></select>",
+      "Seleções": "<select class=\"campo-css form-control campo-dom\" aria-label=\"Seleções\" style=\"color:red\" disabled multiple><option value=\"cis-option-1\">A</option></select>",
+      "Mensagem": "<textarea class=\"campo-css form-control campo-dom\" aria-label=\"Mensagem\" style=\"color:red\" placeholder=\"Sua mensagem\" required readonly></textarea>"
+    },
+    "fiel": {
+      "Nome": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre\" type=\"text\" aria-label=\"Nome\" style=\"--bg:#14141e;font-size:1.200cqw\">",
+      "E-mail": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre campo-dom\" type=\"email\" aria-label=\"E-mail\" style=\"--bg:#14141e;font-size:1.200cqw\" required>",
+      "Referência": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><input class=\"campo-sobre campo-dom\" type=\"text\" aria-label=\"Referência\" style=\"--bg:#14141e;font-size:1.200cqw\" readonly>",
+      "Categoria": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><select class=\"campo-sobre campo-dom\" aria-label=\"Categoria\" style=\"--bg:#14141e;font-size:1.200cqw\" required><option value=\"\" selected disabled>Selecione…</option><option value=\"cis-option-1\">Papel</option><option value=\"cis-option-2\">&lt;img src=x onerror=alert(1)&gt;</option><option value=\"cis-option-3\" disabled>Indisponível</option></select>",
+      "Seleções": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><select class=\"campo-sobre campo-dom\" aria-label=\"Seleções\" style=\"--bg:#14141e;font-size:1.200cqw\" disabled multiple><option value=\"cis-option-1\">A</option></select>",
+      "Mensagem": "<img src=\"assets/campo.png\" alt=\"\" draggable=\"false\"><textarea class=\"campo-sobre campo-dom\" aria-label=\"Mensagem\" style=\"--bg:#14141e;font-size:1.200cqw\" placeholder=\"Sua mensagem\" required readonly></textarea>"
+    }
+  },
+  "measurement_no_private": true
+}

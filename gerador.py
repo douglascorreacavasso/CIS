@@ -17,6 +17,7 @@ import vetorizador as VZ
 import esfera_v3 as E3
 import layout as LAYOUT
 from interface_modern import tipo_input
+from campos_dom import render_campo
 from estilos_dom import estilo as estilo_dom
 
 MAX_ASSET = 2400
@@ -1877,8 +1878,8 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                 elif op["base"] == "bootstrap":
                     classes_lib = " btn"
                 if tipo == "campo":
-                    inner = '<input class="campo-css%s" type="%s" placeholder="%s" aria-label="%s" style="%s">' % (
-                        " form-control" if op["base"] == "bootstrap" else "", tipo_input(el), esc(el.get("texto")), esc(el.get("texto")), st)
+                    inner = render_campo(el, "campo-css%s" % (" form-control" if op["base"] == "bootstrap" else ""),
+                                         st, tipo_input(el))
                     nodos.append((Z[tipo], '<div class="el campo" %s style="%s;--ent:%ss"><div class="mov">%s</div></div>' % (atr, estilo_pos(bb), ent, inner)))
                     continue
                 seta = '<span class="seta-fim" aria-hidden="true">→</span>' if el.get("seta_no_fim") else ""
@@ -1915,8 +1916,9 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                 if op["base"] == "tailwind":
                     classes_lib = " transition duration-300 ease-out hover:-translate-y-0.5 active:scale-95"
                 if tipo == "campo":
-                    inner = '<img src="%s" alt="" draggable="false"><input class="campo-sobre" type="%s" aria-label="%s" style="--bg:%s;font-size:%.3fcqw">' % (
-                        arq, tipo_input(el), esc(el.get("texto")), rgb(el.get("cor_fundo") or [20, 20, 30]), fs)
+                    inner = '<img src="%s" alt="" draggable="false">' % arq + render_campo(
+                        el, "campo-sobre", "--bg:%s;font-size:%.3fcqw" % (rgb(el.get("cor_fundo") or [20, 20, 30]), fs),
+                        tipo_input(el), fiel=True)
                     nodos.append((Z[tipo], '<div class="el campo fiel" %s style="%s;--ent:%ss;--pad:%.2f%%"><div class="mov">%s</div></div>' % (
                         atr, estilo_pos(bb), ent, pad / bb[2] * 100, inner)))
                     continue
@@ -2785,6 +2787,12 @@ body:not(.anim-nenhuma) .el[data-mov="girar3d"] .camadas{animation:luz-gira 10s 
 .palco .campo-css::placeholder{color:var(--t);opacity:.65}
 .campo.fiel .campo-sobre{all:unset;position:absolute;inset:0;padding-left:calc(var(--pad) + 9%%);color:#fff;font-family:var(--fonte);background:transparent}
 .campo.fiel .campo-sobre:focus,.campo.fiel .campo-sobre.cheio{background:var(--bg);border-radius:1cqw;box-shadow:0 0 0 2px rgb(255 255 255 / .5) inset}
+/* Controles DOM estruturais: recuperar affordance nativa e foco após all:unset. */
+.palco .campo select.campo-dom{appearance:auto}
+.palco .campo select.campo-dom option{color:#111;background:#fff}
+.palco .campo textarea.campo-dom{resize:none;overflow:auto;white-space:pre-wrap}
+.palco .campo .campo-dom:focus-visible{outline:2px solid #63cce8;outline-offset:-2px}
+.palco .campo .campo-dom:disabled{opacity:.65;cursor:not-allowed}
 /* cartões e painéis */
 .cartao{transition:box-shadow .3s, background .3s}
 .cartao:hover,.cartao:focus-visible{box-shadow:0 0 0 max(1px,.12cqw) var(--c), 0 0 2cqw var(--c);background:rgb(255 255 255 / .04)}
