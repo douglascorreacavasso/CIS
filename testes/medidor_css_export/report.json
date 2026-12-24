@@ -1,0 +1,110 @@
+{
+  "schema": "cis.css-advisor.evidence.v1",
+  "base": "e684c6e44afb37fcb764e4f666e8b8e6b1d20cc7",
+  "scope": "authored fixtures, exact exported write/return AST, no browser, no full generator",
+  "new_tests": {
+    "passed": 9,
+    "total": 9
+  },
+  "previous_control_regression": {
+    "component_checks": 32,
+    "passed": 32,
+    "guards": 5,
+    "guards_passed": 5
+  },
+  "fixtures": {
+    "low": {
+      "before_bytes_sha256": "be196f3a4c45e0ca75251cd9e22f1e4e4e6dd3ea97483b04936633828e4e0c8b",
+      "after_bytes_sha256": "be196f3a4c45e0ca75251cd9e22f1e4e4e6dd3ea97483b04936633828e4e0c8b",
+      "bytes_identical": true,
+      "before_advisor": false,
+      "after_advisor": {
+        "schema": "cis.css.advisor.v1",
+        "status": "static_estimate",
+        "source_sha256": "be196f3a4c45e0ca75251cd9e22f1e4e4e6dd3ea97483b04936633828e4e0c8b",
+        "source_encoding": "utf8-logical-text",
+        "css_sha256": "90fc3e9bec57c8385776b801505e21de16e7dc8eb09c8b18ab6b3d9b841cd778",
+        "viewport": [
+          800,
+          600
+        ],
+        "counts": {},
+        "unique_counts": {},
+        "repeated_effect_declarations": 0,
+        "score": 0,
+        "threshold": 20,
+        "offer_review": false,
+        "protected_elements": 6,
+        "external_stylesheets_unknown": 0,
+        "script_blocks_unknown": 0,
+        "invalid_blocks": 0,
+        "markup_uncertain": false,
+        "potential_decorative_targets": 0,
+        "proposal": null,
+        "note": "Estimativa estática, não é FPS/GPU/pintura. Sem renderização nem alteração da página."
+      }
+    },
+    "high": {
+      "before_bytes_sha256": "8296e2f8a5559507e52cce37b2582a575bb4268cbef56ef6d3c5e84e5ab17cd8",
+      "after_bytes_sha256": "8296e2f8a5559507e52cce37b2582a575bb4268cbef56ef6d3c5e84e5ab17cd8",
+      "bytes_identical": true,
+      "before_advisor": false,
+      "after_advisor": {
+        "schema": "cis.css.advisor.v1",
+        "status": "static_estimate",
+        "source_sha256": "8296e2f8a5559507e52cce37b2582a575bb4268cbef56ef6d3c5e84e5ab17cd8",
+        "source_encoding": "utf8-logical-text",
+        "css_sha256": "050b36d2398adfe4aa1dd619e8dce97bb7ae9cbceb75b89389c25d2c471b5ab6",
+        "viewport": [
+          800,
+          600
+        ],
+        "counts": {
+          "gradients": 2,
+          "shadow_layers": 3,
+          "filter_functions": 2,
+          "blur": 2,
+          "transforms": 1
+        },
+        "unique_counts": {
+          "gradients": 2,
+          "shadow_layers": 3,
+          "filter_functions": 2,
+          "blur": 2,
+          "transforms": 1
+        },
+        "repeated_effect_declarations": 0,
+        "score": 25,
+        "threshold": 20,
+        "offer_review": true,
+        "protected_elements": 1,
+        "external_stylesheets_unknown": 0,
+        "script_blocks_unknown": 0,
+        "invalid_blocks": 0,
+        "markup_uncertain": false,
+        "potential_decorative_targets": 1,
+        "proposal": {
+          "schema": "prisma.render.review.v1",
+          "source_sha256": "8296e2f8a5559507e52cce37b2582a575bb4268cbef56ef6d3c5e84e5ab17cd8",
+          "source_encoding": "utf8-logical-text",
+          "css_sha256": "050b36d2398adfe4aa1dd619e8dce97bb7ae9cbceb75b89389c25d2c471b5ab6",
+          "viewport": [
+            800,
+            600
+          ],
+          "targets": [
+            {
+              "inline_ordinal": 1,
+              "style_sha256": "6ef362efe2db05df51cc550e96516c3eb720ba7dea8000baf3e9b9e58e0d2186",
+              "eligibility": "potential_only"
+            }
+          ],
+          "approval_required": true,
+          "browser_validation_required": true,
+          "execute": false
+        },
+        "note": "Estimativa estática, não é FPS/GPU/pintura. Sem renderização nem alteração da página."
+      }
+    }
+  }
+}

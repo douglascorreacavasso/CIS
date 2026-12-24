@@ -2597,7 +2597,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { const L = document.
     analise["hierarquia_ui"]["camadas"] = PUI.camadas(analise["elementos"])
     with open(os.path.join(pasta, "analise.json"), "w", encoding="utf-8") as fh:
         json.dump(dict(analise=analise, opcoes=op), fh, ensure_ascii=False, indent=1)
+    # Diagnóstico consultivo sobre o texto efetivamente exportado; nunca altera a página.
+    try:
+        from medidor_css import analyze as medir_css
+        _medidor_css = medir_css(pagina, (int(W), int(H)), op.get("limiar_efeitos_css", 40))
+    except Exception:
+        _medidor_css = {"schema": "cis.css.advisor.v1", "status": "incomplete", "offer_review": False}
     return dict(pasta=pasta, index=os.path.join(pasta, "index.html"), contagem=cont, pincel_segunda_passada=_pincel2,
+                medidor_css=_medidor_css,
                 segundos=round(time.time() - t0, 1), tamanho_kb=round(sum(
                     _tam(os.path.join(r, f)) for r, _, fs_ in os.walk(pasta) for f in fs_) / 1024))
 
