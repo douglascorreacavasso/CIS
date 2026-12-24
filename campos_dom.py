@@ -64,3 +64,23 @@ def render_campo(el, cls, estilo, tipo, fiel=False):
     if tag=="textarea":
         return '<textarea class="%s" aria-label="%s" style="%s"%s%s></textarea>'%(cls,nlabel,style,ph,extra)
     return '<input class="%s" type="%s" aria-label="%s" style="%s"%s%s>'%(cls,escape(tipo,quote=True),nlabel,style,ph,extra)
+
+
+def geometria_fiel_dom(el, caixa, sprite):
+    """Native measured control hit box within the padded faithful sprite."""
+    from math import isfinite
+    raw = el.get("campo_dom") if el.get("do_site") else None
+    if not isinstance(raw, dict) or raw.get("tag") not in ("input", "select", "textarea"):
+        return ""
+    try:
+        x, y, w, h = map(float, caixa)
+        sx, sy, sw, sh = map(float, sprite)
+        if not all(isfinite(v) for v in (x,y,w,h,sx,sy,sw,sh)) or min(w,h,sw,sh)<=0:
+            return ""
+        l=max(0.0,min(1.0,(x-sx)/sw));t=max(0.0,min(1.0,(y-sy)/sh))
+        r=max(0.0,min(1.0,(x+w-sx)/sw));b=max(0.0,min(1.0,(y+h-sy)/sh))
+        if r<=l or b<=t:
+            return ""
+        return ";left:%.4f%%;top:%.4f%%;width:%.4f%%;height:%.4f%%;right:auto;bottom:auto;box-sizing:border-box;padding:0 .45em" % (l*100,t*100,(r-l)*100,(b-t)*100)
+    except (TypeError,ValueError,OverflowError):
+        return ""

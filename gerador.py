@@ -17,7 +17,7 @@ import vetorizador as VZ
 import esfera_v3 as E3
 import layout as LAYOUT
 from interface_modern import tipo_input
-from campos_dom import render_campo
+from campos_dom import render_campo, geometria_fiel_dom
 from estilos_dom import estilo as estilo_dom
 
 MAX_ASSET = 2400
@@ -1917,7 +1917,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
                     classes_lib = " transition duration-300 ease-out hover:-translate-y-0.5 active:scale-95"
                 if tipo == "campo":
                     inner = '<img src="%s" alt="" draggable="false">' % arq + render_campo(
-                        el, "campo-sobre", "--bg:%s;font-size:%.3fcqw" % (rgb(el.get("cor_fundo") or [20, 20, 30]), fs),
+                        el, "campo-sobre", ("--bg:%s;font-size:%.3fcqw" % (rgb(el.get("cor_fundo") or [20, 20, 30]), fs)) + geometria_fiel_dom(el, b, bb),
                         tipo_input(el), fiel=True)
                     nodos.append((Z[tipo], '<div class="el campo fiel" %s style="%s;--ent:%ss;--pad:%.2f%%"><div class="mov">%s</div></div>' % (
                         atr, estilo_pos(bb), ent, pad / bb[2] * 100, inner)))
