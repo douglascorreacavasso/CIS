@@ -1,0 +1,1395 @@
+{
+  "approved": 28,
+  "candidate_independent_dnn_calls": 32,
+  "candidate_native_rodar_calls": 32,
+  "cases": [
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 0.5093005952380952,
+        "mse": 0.5375744047619048,
+        "psnr_db": 50.826417781571315
+      },
+      "factor": 2,
+      "family": "gradient",
+      "id": "dev-00-2x",
+      "native_quality": {
+        "mae": 1.1987847222222223,
+        "mse": 2.318080357142857,
+        "psnr_db": 44.47951873994937
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.3932398705704448,
+          "border_inclusive_max_luma": 2.9545660316944122,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.3077047544841965,
+          "interior_max_luma": 0.4991636276245117,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 2.2938988095238093,
+        "mse": 9.271949404761905,
+        "psnr_db": 38.45909307767059
+      },
+      "factor": 2,
+      "family": "stripes",
+      "id": "dev-01-2x",
+      "native_quality": {
+        "mae": 3.2842261904761907,
+        "mse": 17.343191964285715,
+        "psnr_db": 35.73951329728872
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.6903611237274683,
+          "border_inclusive_max_luma": 9.780099511146545,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.247122344217496,
+          "interior_max_luma": 0.4999968707561493,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 3.039424189814815,
+        "mse": 69.810546875,
+        "psnr_db": 29.691593207147694
+      },
+      "factor": 2,
+      "family": "circles",
+      "id": "dev-02-2x",
+      "native_quality": {
+        "mae": 3.0279947916666665,
+        "mse": 48.33355034722222,
+        "psnr_db": 31.288316633997113
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.3136367485615968,
+          "border_inclusive_max_luma": 3.7629056572914124,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24501809031159308,
+          "interior_max_luma": 0.49989616870880127,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 12.150434027777777,
+        "mse": 435.38289930555555,
+        "psnr_db": 21.74208993772121
+      },
+      "factor": 2,
+      "family": "blocks",
+      "id": "dev-03-2x",
+      "native_quality": {
+        "mae": 12.779166666666667,
+        "mse": 406.69375,
+        "psnr_db": 22.03812862575367
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.5077605362418883,
+          "border_inclusive_max_luma": 10.697907611727715,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2522307934594296,
+          "interior_max_luma": 0.4990261197090149,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 0.6241496598639455,
+        "mse": 0.6483843537414966,
+        "psnr_db": 50.01247834589207
+      },
+      "factor": 2,
+      "family": "gradient",
+      "id": "dev-04-2x",
+      "native_quality": {
+        "mae": 1.2399022108843538,
+        "mse": 2.4867134353741496,
+        "psnr_db": 44.17454620071774
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.2913714757103625,
+          "border_inclusive_max_luma": 2.894395112991333,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.19912991116871126,
+          "interior_max_luma": 0.4978472888469696,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 1.9998372395833333,
+        "mse": 6.6064453125,
+        "psnr_db": 39.9311251657408
+      },
+      "factor": 2,
+      "family": "stripes",
+      "id": "dev-05-2x",
+      "native_quality": {
+        "mae": 2.6949869791666665,
+        "mse": 11.74853515625,
+        "psnr_db": 37.43096640065761
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.5762653541532927,
+          "border_inclusive_max_luma": 10.004409432411194,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24851612204685808,
+          "interior_max_luma": 0.49968475103378296,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 2.2301311728395063,
+        "mse": 51.35551697530864,
+        "psnr_db": 31.02493255422803
+      },
+      "factor": 2,
+      "family": "circles",
+      "id": "dev-06-2x",
+      "native_quality": {
+        "mae": 2.4268904320987654,
+        "mse": 31.82002314814815,
+        "psnr_db": 33.10379869620536
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.38378133298613615,
+          "border_inclusive_max_luma": 10.251949325203896,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.25689045370866853,
+          "interior_max_luma": 0.49988776445388794,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 11.284375,
+        "mse": 414.9123511904762,
+        "psnr_db": 21.951239976850477
+      },
+      "factor": 2,
+      "family": "blocks",
+      "id": "dev-07-2x",
+      "native_quality": {
+        "mae": 12.003794642857143,
+        "mse": 388.01778273809526,
+        "psnr_db": 22.242287312323242
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.4769795836431773,
+          "border_inclusive_max_luma": 10.687488570809364,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2529273760322082,
+          "interior_max_luma": 0.49989432096481323,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 0.3966703869047619,
+        "mse": 0.412109375,
+        "psnr_db": 51.98067866546048
+      },
+      "factor": 2,
+      "family": "gradient",
+      "id": "dev-08-2x",
+      "native_quality": {
+        "mae": 1.2543712797619047,
+        "mse": 2.5791480654761907,
+        "psnr_db": 44.01604085742989
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.2923657161196128,
+          "border_inclusive_max_luma": 2.585227310657501,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.20705988199915737,
+          "interior_max_luma": 0.4993741512298584,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 2.3451605902777777,
+        "mse": 9.20822482638889,
+        "psnr_db": 38.489044464594585
+      },
+      "factor": 2,
+      "family": "stripes",
+      "id": "dev-09-2x",
+      "native_quality": {
+        "mae": 3.9186197916666665,
+        "mse": 25.873046875,
+        "psnr_db": 34.00232785530478
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.8643933227479769,
+          "border_inclusive_max_luma": 14.568769872188568,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24280471475794912,
+          "interior_max_luma": 0.4994828701019287,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 3.735697751322751,
+        "mse": 100.46221891534391,
+        "psnr_db": 28.11077594648925
+      },
+      "factor": 2,
+      "family": "circles",
+      "id": "dev-10-2x",
+      "native_quality": {
+        "mae": 3.0420800264550265,
+        "mse": 53.49611441798942,
+        "psnr_db": 30.84758121801977
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.3432111364756046,
+          "border_inclusive_max_luma": 10.330476090312004,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2507227752018177,
+          "interior_max_luma": 0.4997442662715912,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 10.118815104166666,
+        "mse": 347.0056640625,
+        "psnr_db": 22.727437971692183
+      },
+      "factor": 2,
+      "family": "blocks",
+      "id": "dev-11-2x",
+      "native_quality": {
+        "mae": 10.9517578125,
+        "mse": 320.6939453125,
+        "psnr_db": 23.06989600322673
+      },
+      "partition": "dev",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.45725664776400665,
+          "border_inclusive_max_luma": 10.687488570809364,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24937044408039322,
+          "interior_max_luma": 0.49991412460803986,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 8.828373015873016,
+        "mse": 221.4047619047619,
+        "psnr_db": 24.67893403554106
+      },
+      "factor": 2,
+      "family": "radial",
+      "id": "holdout-12-2x",
+      "native_quality": {
+        "mae": 9.277777777777779,
+        "mse": 206.515376984127,
+        "psnr_db": 24.98127966421622
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.6750555424285787,
+          "border_inclusive_max_luma": 10.85920000076294,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2574892439103375,
+          "interior_max_luma": 0.496210515499115,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 4.678664434523809,
+        "mse": 40.496744791666664,
+        "psnr_db": 32.05660245698522
+      },
+      "factor": 2,
+      "family": "diagonal",
+      "id": "holdout-13-2x",
+      "native_quality": {
+        "mae": 6.5124627976190474,
+        "mse": 69.1899181547619,
+        "psnr_db": 29.730375439940925
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 1.1506279521813016,
+          "border_inclusive_max_luma": 18.772181391716003,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2561013672675472,
+          "interior_max_luma": 0.4998650550842285,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 1.2288049768518519,
+        "mse": 2.9654947916666665,
+        "psnr_db": 43.40983195254387
+      },
+      "factor": 2,
+      "family": "waves",
+      "id": "holdout-14-2x",
+      "native_quality": {
+        "mae": 1.8139467592592593,
+        "mse": 5.454427083333333,
+        "psnr_db": 40.76331220538202
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.42135378790327294,
+          "border_inclusive_max_luma": 6.324630558490753,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24742665358741459,
+          "interior_max_luma": 0.49993401765823364,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 7.516579861111111,
+        "mse": 87.9212673611111,
+        "psnr_db": 28.689864211707416
+      },
+      "factor": 2,
+      "family": "texture",
+      "id": "holdout-15-2x",
+      "native_quality": {
+        "mae": 7.622222222222222,
+        "mse": 90.46579861111111,
+        "psnr_db": 28.565959394732843
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.38197024972954147,
+          "border_inclusive_max_luma": 5.105489194393158,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.25107676154446035,
+          "interior_max_luma": 0.5000002384185791,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 7.011054421768708,
+        "mse": 136.99319727891157,
+        "psnr_db": 26.763813590953202
+      },
+      "factor": 2,
+      "family": "radial",
+      "id": "holdout-16-2x",
+      "native_quality": {
+        "mae": 7.415922619047619,
+        "mse": 128.78475765306123,
+        "psnr_db": 27.03215895816845
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.6085152038924244,
+          "border_inclusive_max_luma": 13.882214486598969,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2491835321416147,
+          "interior_max_luma": 0.4998317360877991,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 4.069498697916667,
+        "mse": 31.638346354166668,
+        "psnr_db": 33.12866584778948
+      },
+      "factor": 2,
+      "family": "diagonal",
+      "id": "holdout-17-2x",
+      "native_quality": {
+        "mae": 5.713623046875,
+        "mse": 53.817464192708336,
+        "psnr_db": 30.821571303361075
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 1.03015844372203,
+          "border_inclusive_max_luma": 17.991933465003967,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.25045846935361626,
+          "interior_max_luma": 0.49983513355255127,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 1.460841049382716,
+        "mse": 4.13329475308642,
+        "psnr_db": 41.96783984118856
+      },
+      "factor": 2,
+      "family": "waves",
+      "id": "holdout-18-2x",
+      "native_quality": {
+        "mae": 1.9738618827160495,
+        "mse": 6.549864969135802,
+        "psnr_db": 39.96848014122492
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.4893153487075189,
+          "border_inclusive_max_luma": 7.100553452968597,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24477406131336465,
+          "interior_max_luma": 0.49937665462493896,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 7.535267857142857,
+        "mse": 88.4766369047619,
+        "psnr_db": 28.662517546091713
+      },
+      "factor": 2,
+      "family": "texture",
+      "id": "holdout-19-2x",
+      "native_quality": {
+        "mae": 7.668229166666666,
+        "mse": 91.7124255952381,
+        "psnr_db": 28.506521811208096
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.3917753066734544,
+          "border_inclusive_max_luma": 11.168092966079712,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.25228729671133415,
+          "interior_max_luma": 0.4995896816253662,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 0.4535280257936508,
+        "mse": 0.5296068948412699,
+        "psnr_db": 50.8912673041054
+      },
+      "factor": 4,
+      "family": "gradient",
+      "id": "review-00-4x",
+      "native_quality": {
+        "mae": 2.0717385912698414,
+        "mse": 6.36687748015873,
+        "psnr_db": 40.0915386819002
+      },
+      "partition": "review",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.3932398705704448,
+          "border_inclusive_max_luma": 2.9545660316944122,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.3077047544841965,
+          "interior_max_luma": 0.4991636276245117,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": true,
+          "shape": [
+            48,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 0,
+          "this_pass_native_calls": 0
+        },
+        {
+          "border_inclusive_mae_luma": 0.29387993395669454,
+          "border_inclusive_max_luma": 2.7301965951919556,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.26111564083457595,
+          "interior_max_luma": 0.5000137686729431,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            96,
+            112,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 2.0899135044642856,
+        "mse": 9.652971540178571,
+        "psnr_db": 38.284193351047826
+      },
+      "factor": 4,
+      "family": "stripes",
+      "id": "review-01-4x",
+      "native_quality": {
+        "mae": 3.5801246279761907,
+        "mse": 22.068917410714285,
+        "psnr_db": 34.692993314708524
+      },
+      "partition": "review",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.6903611237274683,
+          "border_inclusive_max_luma": 9.780099511146545,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.247122344217496,
+          "interior_max_luma": 0.4999968707561493,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": true,
+          "shape": [
+            56,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 0,
+          "this_pass_native_calls": 0
+        },
+        {
+          "border_inclusive_mae_luma": 0.3293028037421339,
+          "border_inclusive_max_luma": 6.142751157283783,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.251467201247375,
+          "interior_max_luma": 0.49984776973724365,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            112,
+            128,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 3.911060474537037,
+        "mse": 135.92400896990742,
+        "psnr_db": 26.797841856497048
+      },
+      "factor": 4,
+      "family": "circles",
+      "id": "review-02-4x",
+      "native_quality": {
+        "mae": 4.675726996527778,
+        "mse": 111.31049262152777,
+        "psnr_db": 27.665442560763537
+      },
+      "partition": "review",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.3136367485615968,
+          "border_inclusive_max_luma": 3.7629056572914124,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24501809031159308,
+          "interior_max_luma": 0.49989616870880127,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": true,
+          "shape": [
+            64,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 0,
+          "this_pass_native_calls": 0
+        },
+        {
+          "border_inclusive_mae_luma": 0.2767172099665913,
+          "border_inclusive_max_luma": 3.09436022490263,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24986543157794633,
+          "interior_max_luma": 0.49994105100631714,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            128,
+            144,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 14.171592881944445,
+        "mse": 840.3402560763889,
+        "psnr_db": 18.886251921680987
+      },
+      "factor": 4,
+      "family": "blocks",
+      "id": "review-03-4x",
+      "native_quality": {
+        "mae": 15.144401041666667,
+        "mse": 805.4458767361111,
+        "psnr_db": 19.070439982660876
+      },
+      "partition": "review",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.5077605362418883,
+          "border_inclusive_max_luma": 10.697907611727715,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2522307934594296,
+          "interior_max_luma": 0.4990261197090149,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": true,
+          "shape": [
+            48,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 0,
+          "this_pass_native_calls": 0
+        },
+        {
+          "border_inclusive_mae_luma": 0.31819630774601443,
+          "border_inclusive_max_luma": 11.53930151462555,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24742113351989295,
+          "interior_max_luma": 0.5000515580177307,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            96,
+            160,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 9.764012896825397,
+        "mse": 288.59486607142856,
+        "psnr_db": 23.5279175987856
+      },
+      "factor": 4,
+      "family": "radial",
+      "id": "holdout-12-4x",
+      "native_quality": {
+        "mae": 10.067832341269842,
+        "mse": 257.7526041666667,
+        "psnr_db": 24.018772990578462
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.6750555424285787,
+          "border_inclusive_max_luma": 10.85920000076294,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2574892439103375,
+          "interior_max_luma": 0.496210515499115,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            56,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        },
+        {
+          "border_inclusive_mae_luma": 0.31902406060613603,
+          "border_inclusive_max_luma": 6.289002537727356,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2514765661379153,
+          "interior_max_luma": 0.49992436170578003,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            96,
+            112,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 5.467099144345238,
+        "mse": 58.30591982886905,
+        "psnr_db": 30.473677097368146
+      },
+      "factor": 4,
+      "family": "diagonal",
+      "id": "holdout-13-4x",
+      "native_quality": {
+        "mae": 7.234468005952381,
+        "mse": 88.85993303571429,
+        "psnr_db": 28.643743792445203
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 1.1506279521813016,
+          "border_inclusive_max_luma": 18.772181391716003,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2561013672675472,
+          "interior_max_luma": 0.4998650550842285,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            56,
+            64,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        },
+        {
+          "border_inclusive_mae_luma": 0.4069990717045065,
+          "border_inclusive_max_luma": 12.802107751369476,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24983240273647608,
+          "interior_max_luma": 0.4999851584434509,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            112,
+            128,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 1.0328776041666667,
+        "mse": 2.5555555555555554,
+        "psnr_db": 44.05595034289642
+      },
+      "factor": 4,
+      "family": "waves",
+      "id": "holdout-14-4x",
+      "native_quality": {
+        "mae": 2.3762297453703702,
+        "mse": 8.923032407407407,
+        "psnr_db": 38.62567890572416
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.42135378790327294,
+          "border_inclusive_max_luma": 6.324630558490753,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.24742665358741459,
+          "interior_max_luma": 0.49993401765823364,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            64,
+            72,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        },
+        {
+          "border_inclusive_mae_luma": 0.2880854920011997,
+          "border_inclusive_max_luma": 4.83935284614563,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.250338152425292,
+          "interior_max_luma": 0.4999998211860657,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            128,
+            144,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    },
+    {
+      "approved": true,
+      "bicubic": {
+        "mae": 8.799761284722223,
+        "mse": 122.24312065972222,
+        "psnr_db": 27.258559326925944
+      },
+      "factor": 4,
+      "family": "texture",
+      "id": "holdout-15-4x",
+      "native_quality": {
+        "mae": 9.071397569444445,
+        "mse": 129.68689236111112,
+        "psnr_db": 27.001842773274607
+      },
+      "partition": "holdout",
+      "passes": [
+        {
+          "border_inclusive_mae_luma": 0.38197024972954147,
+          "border_inclusive_max_luma": 5.105489194393158,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.25107676154446035,
+          "interior_max_luma": 0.5000002384185791,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            48,
+            80,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        },
+        {
+          "border_inclusive_mae_luma": 0.2776944731750215,
+          "border_inclusive_max_luma": 2.76441153883934,
+          "dnn_calls": 1,
+          "interior_mae_luma": 0.2513900969871411,
+          "interior_max_luma": 0.4998779892921448,
+          "margin_output_px": 12,
+          "native_rodar_calls": 1,
+          "oracle_pass": true,
+          "reused": false,
+          "shape": [
+            96,
+            160,
+            3
+          ],
+          "this_pass_dnn_calls": 1,
+          "this_pass_native_calls": 1
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "holdout frozen",
+    "held-out motif families distinct",
+    "native true FSRCNN calls dev-00-2x",
+    "exact native BGR bytes dev-00-2x",
+    "independent DNN oracle each pass dev-00-2x",
+    "independent reconstruction metric dev-00-2x",
+    "warm exact bytes and no graph dev-00-2x",
+    "native true FSRCNN calls dev-01-2x",
+    "exact native BGR bytes dev-01-2x",
+    "independent DNN oracle each pass dev-01-2x",
+    "independent reconstruction metric dev-01-2x",
+    "warm exact bytes and no graph dev-01-2x",
+    "native true FSRCNN calls dev-02-2x",
+    "exact native BGR bytes dev-02-2x",
+    "independent DNN oracle each pass dev-02-2x",
+    "independent reconstruction metric dev-02-2x",
+    "warm exact bytes and no graph dev-02-2x",
+    "native true FSRCNN calls dev-03-2x",
+    "exact native BGR bytes dev-03-2x",
+    "independent DNN oracle each pass dev-03-2x",
+    "independent reconstruction metric dev-03-2x",
+    "warm exact bytes and no graph dev-03-2x",
+    "native true FSRCNN calls dev-04-2x",
+    "exact native BGR bytes dev-04-2x",
+    "independent DNN oracle each pass dev-04-2x",
+    "independent reconstruction metric dev-04-2x",
+    "warm exact bytes and no graph dev-04-2x",
+    "native true FSRCNN calls dev-05-2x",
+    "exact native BGR bytes dev-05-2x",
+    "independent DNN oracle each pass dev-05-2x",
+    "independent reconstruction metric dev-05-2x",
+    "warm exact bytes and no graph dev-05-2x",
+    "native true FSRCNN calls dev-06-2x",
+    "exact native BGR bytes dev-06-2x",
+    "independent DNN oracle each pass dev-06-2x",
+    "independent reconstruction metric dev-06-2x",
+    "warm exact bytes and no graph dev-06-2x",
+    "native true FSRCNN calls dev-07-2x",
+    "exact native BGR bytes dev-07-2x",
+    "independent DNN oracle each pass dev-07-2x",
+    "independent reconstruction metric dev-07-2x",
+    "warm exact bytes and no graph dev-07-2x",
+    "native true FSRCNN calls dev-08-2x",
+    "exact native BGR bytes dev-08-2x",
+    "independent DNN oracle each pass dev-08-2x",
+    "independent reconstruction metric dev-08-2x",
+    "warm exact bytes and no graph dev-08-2x",
+    "native true FSRCNN calls dev-09-2x",
+    "exact native BGR bytes dev-09-2x",
+    "independent DNN oracle each pass dev-09-2x",
+    "independent reconstruction metric dev-09-2x",
+    "warm exact bytes and no graph dev-09-2x",
+    "native true FSRCNN calls dev-10-2x",
+    "exact native BGR bytes dev-10-2x",
+    "independent DNN oracle each pass dev-10-2x",
+    "independent reconstruction metric dev-10-2x",
+    "warm exact bytes and no graph dev-10-2x",
+    "native true FSRCNN calls dev-11-2x",
+    "exact native BGR bytes dev-11-2x",
+    "independent DNN oracle each pass dev-11-2x",
+    "independent reconstruction metric dev-11-2x",
+    "warm exact bytes and no graph dev-11-2x",
+    "native true FSRCNN calls holdout-12-2x",
+    "exact native BGR bytes holdout-12-2x",
+    "independent DNN oracle each pass holdout-12-2x",
+    "independent reconstruction metric holdout-12-2x",
+    "warm exact bytes and no graph holdout-12-2x",
+    "native true FSRCNN calls holdout-13-2x",
+    "exact native BGR bytes holdout-13-2x",
+    "independent DNN oracle each pass holdout-13-2x",
+    "independent reconstruction metric holdout-13-2x",
+    "warm exact bytes and no graph holdout-13-2x",
+    "native true FSRCNN calls holdout-14-2x",
+    "exact native BGR bytes holdout-14-2x",
+    "independent DNN oracle each pass holdout-14-2x",
+    "independent reconstruction metric holdout-14-2x",
+    "warm exact bytes and no graph holdout-14-2x",
+    "native true FSRCNN calls holdout-15-2x",
+    "exact native BGR bytes holdout-15-2x",
+    "independent DNN oracle each pass holdout-15-2x",
+    "independent reconstruction metric holdout-15-2x",
+    "warm exact bytes and no graph holdout-15-2x",
+    "native true FSRCNN calls holdout-16-2x",
+    "exact native BGR bytes holdout-16-2x",
+    "independent DNN oracle each pass holdout-16-2x",
+    "independent reconstruction metric holdout-16-2x",
+    "warm exact bytes and no graph holdout-16-2x",
+    "native true FSRCNN calls holdout-17-2x",
+    "exact native BGR bytes holdout-17-2x",
+    "independent DNN oracle each pass holdout-17-2x",
+    "independent reconstruction metric holdout-17-2x",
+    "warm exact bytes and no graph holdout-17-2x",
+    "native true FSRCNN calls holdout-18-2x",
+    "exact native BGR bytes holdout-18-2x",
+    "independent DNN oracle each pass holdout-18-2x",
+    "independent reconstruction metric holdout-18-2x",
+    "warm exact bytes and no graph holdout-18-2x",
+    "native true FSRCNN calls holdout-19-2x",
+    "exact native BGR bytes holdout-19-2x",
+    "independent DNN oracle each pass holdout-19-2x",
+    "independent reconstruction metric holdout-19-2x",
+    "warm exact bytes and no graph holdout-19-2x",
+    "native true FSRCNN calls review-00-4x",
+    "exact native BGR bytes review-00-4x",
+    "independent DNN oracle each pass review-00-4x",
+    "independent reconstruction metric review-00-4x",
+    "warm exact bytes and no graph review-00-4x",
+    "native true FSRCNN calls review-01-4x",
+    "exact native BGR bytes review-01-4x",
+    "independent DNN oracle each pass review-01-4x",
+    "independent reconstruction metric review-01-4x",
+    "warm exact bytes and no graph review-01-4x",
+    "native true FSRCNN calls review-02-4x",
+    "exact native BGR bytes review-02-4x",
+    "independent DNN oracle each pass review-02-4x",
+    "independent reconstruction metric review-02-4x",
+    "warm exact bytes and no graph review-02-4x",
+    "native true FSRCNN calls review-03-4x",
+    "exact native BGR bytes review-03-4x",
+    "independent DNN oracle each pass review-03-4x",
+    "independent reconstruction metric review-03-4x",
+    "warm exact bytes and no graph review-03-4x",
+    "native true FSRCNN calls holdout-12-4x",
+    "exact native BGR bytes holdout-12-4x",
+    "independent DNN oracle each pass holdout-12-4x",
+    "independent reconstruction metric holdout-12-4x",
+    "warm exact bytes and no graph holdout-12-4x",
+    "native true FSRCNN calls holdout-13-4x",
+    "exact native BGR bytes holdout-13-4x",
+    "independent DNN oracle each pass holdout-13-4x",
+    "independent reconstruction metric holdout-13-4x",
+    "warm exact bytes and no graph holdout-13-4x",
+    "native true FSRCNN calls holdout-14-4x",
+    "exact native BGR bytes holdout-14-4x",
+    "independent DNN oracle each pass holdout-14-4x",
+    "independent reconstruction metric holdout-14-4x",
+    "warm exact bytes and no graph holdout-14-4x",
+    "native true FSRCNN calls holdout-15-4x",
+    "exact native BGR bytes holdout-15-4x",
+    "independent DNN oracle each pass holdout-15-4x",
+    "independent reconstruction metric holdout-15-4x",
+    "warm exact bytes and no graph holdout-15-4x",
+    "36 native baseline passes vs 32 fresh candidate passes",
+    "four exact 2x reused for 4x composition",
+    "holdout never uses prior pass experience",
+    "distinct ledger, dev/review verified intermediate cache",
+    "holdout not in semantic graph",
+    "four independently observed typed composition links",
+    "weighted XYZ retrieval same exhaustive oracle",
+    "typed composition and rejection",
+    "proposal no inference or graph",
+    "persistent duplicate queue no second action",
+    "queue replay no native inference",
+    "stale source abstains",
+    "stale revision abstains",
+    "unknown fixture refusal",
+    "changed input bytes refused",
+    "separate reopen exact cache no inference",
+    "cached output corruption refused",
+    "restored receipt",
+    "native source and model hash unchanged"
+  ],
+  "cold_audit": {
+    "p50_ms": 48.7551445,
+    "p95_ms": 143.08649
+  },
+  "holdout_approved": 12,
+  "holdout_learning": false,
+  "max_border_inclusive_luma_difference": 18.772181391716003,
+  "max_interior_luma_difference": 0.5000515580177307,
+  "model": {
+    "model_sha": "366b33f0084c7b3f2bf6724f0a2c77bca94fcec9d7b6d72389d330073b380d5c",
+    "native_ref": "9ce3f8a7a2952070e3f766a3583736d5a195f8f7",
+    "numpy": "2.3.5",
+    "opencv": "4.12.0",
+    "operation": "native-fsrcnn-x2"
+  },
+  "model_retrained": false,
+  "native_baseline": {
+    "p50_ms": 24.499033,
+    "p95_ms": 116.815302
+  },
+  "native_baseline_rodar_calls": 36,
+  "no_private_images": true,
+  "observational_quality": {
+    "bicubic_better_mse": 17,
+    "fsrcnn_better_mse": 11,
+    "tie": 0
+  },
+  "passed": 161,
+  "status": {
+    "dnn_calls_this_process": 32,
+    "edges": 4,
+    "ledger": 28,
+    "model_unchanged": true,
+    "native_calls_this_process": 32,
+    "nodes": 8,
+    "passes": 16,
+    "preflight": 28,
+    "promoted": false,
+    "queue": 0
+  },
+  "warm_audit": {
+    "p50_ms": 1.777854,
+    "p95_ms": 3.83593
+  },
+  "warm_speedup_vs_native": 13.780115240059082
+}
