@@ -262,7 +262,8 @@ const sp = () => { const d = document.createElement('span'); d.className = 'div'
 const esp = document.createElement('span'); esp.className = 'esp';
 bp.append(bInicio, bProj, sp(), abas, bNovaPg, sp(), modo, ver, esp, bEntrada, bAnalisar, bRegerar, bDesf, sp(), bSalvar);
 const chipSalvo = $('#chip-salvo'); if (chipSalvo) bp.appendChild(chipSalvo);
-bp.append(bExport, bFonte, sp(), resp);
+const bStudy=mk('', 'site', 'Aprender design', 'Aprender efeitos CSS ou extrair HTML'); bStudy.id='bp-study'; bStudy.onclick=()=>document.getElementById('btn-site-study')?.click();
+bp.append(bExport,bFonte,bStudy,sp(),resp);
 [bInicio, bEntrada].forEach(b => b.classList.add('so-ic')); [bRegerar, bSalvar, bExport].forEach(b => b.classList.add('so-ic3'));
 // o zoom da imagem vira uma peça do grupo Seleção e navegação
 { zoomBox.className = 'bt-zoom'; zoomBox.title = 'zoom da imagem (Ctrl + rodinha; Ctrl+0 cabe na tela)'; const z = s => $(`[data-zoom="${s}"]`); const l = document.createElement('div'); l.className = 'zl';
@@ -531,7 +532,7 @@ function desenharCentral(){ const C = PJ(); const q = (central.querySelector('#c
       ${C && C.PJ.atual && window.atual ? `<button data-c="voltar" title="voltar para o que estava aberto">↩ Continuar “${esc(C.PJ.atual)}”</button>` : ''}<button data-c="fechar" title="fechar (Esc)">✕</button></div>
     <h2>O que vamos criar?</h2>
     <div class="cards">${card('zero', '#b48aff', 'novo', 'Novo projeto', 'Do zero')}${card('imagem', '#5ab8ff', 'imagem', 'A partir de imagem', 'Converter imagem em site')}
-      ${card('site', '#46e0c0', 'site', 'A partir de site', 'Editar ou reconstruir site')}${card('importar', '#ffc061', 'pasta', 'Importar projeto', 'Continuar trabalho salvo')}
+      ${card('site', '#46e0c0', 'site', 'A partir de site', 'Editar ou reconstruir site')}${card('study', '#46e0c0', 'site', 'Aprender com site', 'Design, efeitos CSS, preferências e pacote HTML')}${card('importar', '#ffc061', 'pasta', 'Importar projeto', 'Continuar trabalho salvo')}
       <button class="card" data-c="marca" style="--c:#8fef6a;grid-column:1/-1;flex-direction:row;align-items:center;gap:12px">${IC.btn_marca}<span style="display:flex;flex-direction:column;gap:2px"><b>Remover marca d'água</b><span>Limpe uma foto ou uma galeria inteira antes de virar site (e melhore a resolução)</span></span></button></div>
     <div class="rec-cab"><b>Projetos recentes</b><span class="esp"></span><input id="c-busca" type="search" placeholder="Buscar projeto…" value="${esc(q)}"><a data-c="temp" title="cópias automáticas (queda de luz, esqueceu de salvar)">Recuperação automática</a></div>
     ${mostrar.length ? mostrar.map(x => { const n = (x.P.paginas || []).length, ic = modoDe((x.P.paginas || [])[0]);
@@ -549,7 +550,7 @@ function nomeNovo(){ const C = PJ(), d = new Date(), z = n => String(n).padStart
 async function criarProjeto(modoP){ const C = PJ(); if (window.atual && window.salvarAgora) await window.salvarAgora(); const n = nomeNovo();
   C.PJ.projetos[n] = {paginas: [{id: null, nome: 'Página 1 – Inicial', modo: modoP}], aberta: 0, criado: Date.now(), editado: Date.now()}; C.PJ.atual = n; C.salvar();
   fecharCentral(); await C.ir(0); desenharAbas(); }
-async function acaoCentral(c){ const C = PJ(); if (!C) return;
+async function acaoCentral(c){ if(c==='study'){ fecharCentral(); return document.getElementById('btn-site-study')?.click(); } const C = PJ(); if (!C) return;
   if (c === 'fechar') return fecharCentral();
   if (c === 'voltar') return fecharCentral();
   if (c === 'marca') { fecharCentral(); return window.CIS_abrirMarca && window.CIS_abrirMarca(); }

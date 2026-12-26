@@ -104,6 +104,18 @@ class Tratador(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         rota = unquote(u.path)
+        if rota.startswith("/api/site-study/"):
+            import site_study as SS
+            try:
+                expected="127.0.0.1:"+str(self.server.server_address[1])
+                if self.headers.get("Host")!=expected or self.headers.get("Origin", "http://"+expected)!="http://"+expected:
+                    return self._json({"erro":"Origem inválida"},403)
+                if rota == "/api/site-study/preview":
+                    j=(q.get("id") or [""])[0]
+                    return self._arquivo(str(SS.jobpath(j)/"preview.png"))
+                return self._json(SS.dispatch_get(rota,q))
+            except Exception as ex:
+                return self._json({"erro":str(ex)},400)
         if rota in ("/", "/index.html"):
             return self._arquivo(os.path.join(WEB, "index.html"))
         if rota == "/favicon.ico":
@@ -317,6 +329,22 @@ class Tratador(BaseHTTPRequestHandler):
 
     def _do_post(self):
         rota = urlparse(self.path).path
+        if rota.startswith("/api/site-study/"):
+            import site_study as SS
+            try:
+                host=self.headers.get("Host","")
+                expected="127.0.0.1:"+str(self.server.server_address[1])
+                if host!=expected or self.headers.get("Origin")!="http://"+expected or self.headers.get("X-CIS-SITE-CSRF")!=SS.TOKEN:
+                    return self._json({"erro":"Origem ou autorização inválida"},403)
+                if self.headers.get("Content-Type","").split(";")[0]!="application/json":
+                    return self._json({"erro":"JSON necessário"},415)
+                n=int(self.headers.get("Content-Length","0"))
+                if not 0<n<=16384:
+                    self.close_connection=True
+                    return self._json({"erro":"Tamanho inválido"},413)
+                return self._json(SS.dispatch_post(rota,self._corpo()))
+            except Exception as ex:
+                return self._json({"erro":str(ex)},400)
         if rota == "/api/vivo":                       # sendBeacon da janela que está fechando (POST, sem corpo)
             global _ULTIMO_PING, _SAINDO
             _ULTIMO_PING = time.time(); _SAINDO = "saindo" in urlparse(self.path).query

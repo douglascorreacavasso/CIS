@@ -262,7 +262,7 @@ span.nm{letter-spacing:-.25px;font-size:9px!important}
 <div id="acoes" class="barra-acoes">
   <input type="file" id="arquivo" accept="image/png,image/jpeg,image/webp" hidden>
   <button id="btn-escolher" class="roxo" title="Escolher a imagem desta página (ou arraste a imagem para a tela da esquerda)"><span class="ic">🖼</span> Escolher imagem</button>
-  <button id="btn-importar-site" title="Importar a PASTA de um site pronto (com o index.html): o CIS tira a foto da página e mede os botões, links, campos e títulos de verdade, e você edita tudo aqui"><span class="ic">📂</span> Importar site</button><input type="file" id="arq-site" webkitdirectory directory multiple hidden>
+  <button id="btn-site-study" title="Aprender design e efeitos CSS ou espelhar HTML autorizado">Aprender com site</button><button id="btn-importar-site" title="Importar a PASTA de um site pronto (com o index.html): o CIS tira a foto da página e mede os botões, links, campos e títulos de verdade, e você edita tudo aqui"><span class="ic">📂</span> Importar site</button><input type="file" id="arq-site" webkitdirectory directory multiple hidden>
   <button class="prim roxo" id="btn-analisar" disabled title="Lê a imagem DO ZERO (use na primeira vez ou quando trocar de imagem). Suas marcações manuais desta imagem voltam sozinhas."><span class="ic">⚙</span> Analisar imagem</button>
   <button id="btn-regerar" disabled title="Gera o site de novo APLICANDO os seus ajustes (marcações, percursos, efeitos, opções), sem reanalisar a imagem. Pulsa quando tem ajuste seu ainda não aplicado."><span class="ic">✓</span> Atualizar <small>(só o que mudou)</small></button>
   <span class="sep"></span>
@@ -1052,5 +1052,5 @@ $('#btn-gaveta').onclick = () => { $('#gaveta').classList.toggle('fechada'); $('
   }catch(e){}
 })();
 </script>
-</body>
+<link rel="stylesheet" href="/web/site-study.css"><script src="/web/site-study.js"></script></body>
 </html>
