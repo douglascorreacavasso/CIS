@@ -375,6 +375,33 @@ def tratar_serializado(rota, d):
 def tratar(rota, d):
     global _AQUECIDO
     acao = rota.rsplit("/", 1)[-1]
+    # Explicit preview only: own clear repeated marking; never overwrite native result or learn automatically.
+    if acao == "previa_branco_r1":
+        if d.get("marca_propria") is not True:
+            raise ValueError("confirme que a marca e a imagem são suas ou que você tem autorização")
+        import candidate_white as CW
+        s, p = _pasta(d.get("sessao"))
+        idx = int(d.get("idx") or 0)
+        if idx < 0:
+            raise ValueError("índice de foto inválido")
+        im = _foto(p, idx)
+        pin = _mascara(d, "pincel", im.shape[:2])
+        prot = _mascara(d, "proteger", im.shape[:2])
+        pin[prot > 0] = 0
+        J, info = CW.limpar(im, pin, prot)
+        M = info["mask"]
+        if J.shape != im.shape or J.dtype != im.dtype or M.shape != im.shape[:2] or np.any(J[prot > 0] != im[prot > 0]) or np.any(J[~M] != im[~M]):
+            raise ValueError("prévia inválida; original e resultado atual preservados")
+        if not np.any(J != im):
+            return dict(sessao=s, idx=idx, abstencao=True, motivo=info["reason"], estimado=True)
+        # Separate files, no write to original, result, learning, history, or accepted output.
+        stamp = hashlib.sha256(J.tobytes()).hexdigest()[:16]
+        nome = "%02d_branco_r1_%s.png" % (idx, stamp)
+        mascara = "%02d_branco_r1_%s_mascara.png" % (idx, stamp)
+        _gravar_png(os.path.join(p, nome), J)
+        _gravar_png(os.path.join(p, mascara), M.astype(np.uint8)*255)
+        return dict(sessao=s, idx=idx, abstencao=False, previa=_url(s,nome), mascara=_url(s,mascara),
+                    copias=info["copies"], pixels=int(np.any(J != im, axis=2).sum()), opacos=info["opaque"], estimado=True)
     if acao not in ("oficina", "aprendizado"):
         OF.avisar_uso()                    # você está usando: a oficina interna espera
     OF.iniciar()                           # a oficina interna começa (ou continua) quando a área é usada

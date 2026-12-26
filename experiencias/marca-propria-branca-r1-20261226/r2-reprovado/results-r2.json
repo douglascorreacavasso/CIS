@@ -1,0 +1,938 @@
+[
+  {
+    "seed": 9401,
+    "control": false,
+    "meta": {
+      "kind": "gradient",
+      "alpha": 0.72,
+      "has_shadow": false,
+      "angle": -19,
+      "font": "liberation/LiberationSerif-Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": 3.261857509613037,
+      "mae_outside": 0.003575636073946953,
+      "mae_edge": 8.298827171325684,
+      "psnr": 40.5420626110255,
+      "ssim_mask": 0.9169021188008933,
+      "precision": 1.0,
+      "recall": 0.861923648983639,
+      "edge_recall": 0.7836438923395446,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 3477,
+      "changed_off_true": 0,
+      "mask_pixels": 3477,
+      "mae_shadow": null,
+      "seconds": 0.07125666100000672,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.9937261343002319,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 3.261857509613037,
+      "mae_outside": 0.003575636073946953,
+      "mae_edge": 8.298827171325684,
+      "psnr": 40.5420626110255,
+      "ssim_mask": 0.9169021188008933,
+      "precision": 1.0,
+      "recall": 0.861923648983639,
+      "edge_recall": 0.7836438923395446,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 3477,
+      "changed_off_true": 0,
+      "mask_pixels": 3477,
+      "mae_shadow": null,
+      "seconds": 0.12516590300037933,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.9937261343002319,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9402,
+    "control": false,
+    "meta": {
+      "kind": "fractal",
+      "alpha": 0.89,
+      "has_shadow": true,
+      "angle": 7,
+      "font": "liberation/LiberationSans-Regular.ttf"
+    },
+    "r1": {
+      "mae_mask": 12.815221786499023,
+      "mae_outside": 0.016784412786364555,
+      "mae_edge": 11.922866821289062,
+      "psnr": 33.73693089667601,
+      "ssim_mask": 0.7135183633995925,
+      "precision": 0.9989251164457184,
+      "recall": 0.46825663419549884,
+      "edge_recall": 0.8974809607498535,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5582,
+      "changed_off_true": 6,
+      "mask_pixels": 5582,
+      "mae_shadow": 12.962090584168278,
+      "seconds": 0.06117481699993732,
+      "info": {
+        "copies": 7,
+        "reason": "accepted_repetition",
+        "min_score": 0.9061089754104614,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 12.815221786499023,
+      "mae_outside": 0.016784412786364555,
+      "mae_edge": 11.922866821289062,
+      "psnr": 33.73693089667601,
+      "ssim_mask": 0.7135183633995925,
+      "precision": 0.9989251164457184,
+      "recall": 0.46825663419549884,
+      "edge_recall": 0.8974809607498535,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5582,
+      "changed_off_true": 6,
+      "mask_pixels": 5582,
+      "mae_shadow": 12.962090584168278,
+      "seconds": 0.12382047699975374,
+      "info": {
+        "copies": 7,
+        "reason": "accepted_repetition",
+        "min_score": 0.9061089754104614,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9403,
+    "control": false,
+    "meta": {
+      "kind": "interface",
+      "alpha": 0.98,
+      "has_shadow": true,
+      "angle": 24,
+      "font": "artifacts/lato/Lato_700Bold_Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": 26.03340721130371,
+      "mae_outside": 0.017973260954022408,
+      "mae_edge": 25.550453186035156,
+      "psnr": 24.551126717192968,
+      "ssim_mask": 0.46074473061877297,
+      "precision": 0.9998661311914324,
+      "recall": 0.47709996806132227,
+      "edge_recall": 0.8100208768267223,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 7447,
+      "changed_off_true": 1,
+      "mask_pixels": 7470,
+      "mae_shadow": 19.36988551051051,
+      "seconds": 0.0729783699998734,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.8438984751701355,
+        "opaque": 3796
+      }
+    },
+    "r2": {
+      "mae_mask": 22.96967887878418,
+      "mae_outside": 0.018403898924589157,
+      "mae_edge": 22.90622901916504,
+      "psnr": 24.820629767393573,
+      "ssim_mask": 0.4166768233832227,
+      "precision": 0.9966293248735997,
+      "recall": 0.6421590546151389,
+      "edge_recall": 0.8136743215031316,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 10072,
+      "changed_off_true": 34,
+      "mask_pixels": 10087,
+      "mae_shadow": 15.522334834834835,
+      "seconds": 0.14644335000002684,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.8438984751701355,
+        "saturation": 729,
+        "shadow_px": 4956,
+        "shadow_conf": 0.4320613741874695
+      }
+    }
+  },
+  {
+    "seed": 9404,
+    "control": false,
+    "meta": {
+      "kind": "wood",
+      "alpha": 0.83,
+      "has_shadow": false,
+      "angle": -31,
+      "font": "liberation/LiberationMono-Bold.ttf"
+    },
+    "r1": {
+      "mae_mask": 6.433492183685303,
+      "mae_outside": 0.0034451514948159456,
+      "mae_edge": 12.120967864990234,
+      "psnr": 37.78357647670599,
+      "ssim_mask": 0.8817961313973822,
+      "precision": 1.0,
+      "recall": 0.840924541128484,
+      "edge_recall": 0.7536656891495601,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 4948,
+      "changed_off_true": 0,
+      "mask_pixels": 4948,
+      "mae_shadow": null,
+      "seconds": 0.060257230999923195,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.9948791861534119,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 6.433492183685303,
+      "mae_outside": 0.0034451514948159456,
+      "mae_edge": 12.120967864990234,
+      "psnr": 37.78357647670599,
+      "ssim_mask": 0.8817961313973822,
+      "precision": 1.0,
+      "recall": 0.840924541128484,
+      "edge_recall": 0.7536656891495601,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 4948,
+      "changed_off_true": 0,
+      "mask_pixels": 4948,
+      "mae_shadow": null,
+      "seconds": 0.11648041099988404,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.9948791861534119,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9405,
+    "control": false,
+    "meta": {
+      "kind": "lines",
+      "alpha": 0.95,
+      "has_shadow": true,
+      "angle": 14,
+      "font": "liberation/LiberationSerif-Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": 8.607490539550781,
+      "mae_outside": 0.01446276530623436,
+      "mae_edge": 18.304462432861328,
+      "psnr": 35.249799380821614,
+      "ssim_mask": 0.7625686058195102,
+      "precision": 0.9972617743702081,
+      "recall": 0.45468164794007493,
+      "edge_recall": 0.8451443569553806,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 3652,
+      "changed_off_true": 10,
+      "mask_pixels": 3652,
+      "mae_shadow": 6.921809600142488,
+      "seconds": 0.0575990469997123,
+      "info": {
+        "copies": 8,
+        "reason": "accepted_repetition",
+        "min_score": 0.8110244870185852,
+        "opaque": 781
+      }
+    },
+    "r2": {
+      "mae_mask": 8.543695449829102,
+      "mae_outside": 0.01446276530623436,
+      "mae_edge": 17.835811614990234,
+      "psnr": 35.373520779650576,
+      "ssim_mask": 0.7627869063463708,
+      "precision": 0.9972617743702081,
+      "recall": 0.45468164794007493,
+      "edge_recall": 0.8451443569553806,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 3652,
+      "changed_off_true": 10,
+      "mask_pixels": 3652,
+      "mae_shadow": 6.921809600142488,
+      "seconds": 0.11392315900002359,
+      "info": {
+        "copies": 8,
+        "reason": "accepted_repetition",
+        "min_score": 0.8110244870185852,
+        "saturation": 168,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9406,
+    "control": false,
+    "meta": {
+      "kind": "highcontrast",
+      "alpha": 0.78,
+      "has_shadow": true,
+      "angle": 27,
+      "font": "liberation/LiberationSans-Regular.ttf"
+    },
+    "r1": {
+      "mae_mask": 12.61594295501709,
+      "mae_outside": 0.03244864195585251,
+      "mae_edge": 10.772738456726074,
+      "psnr": 29.954117383485574,
+      "ssim_mask": 0.7139495412682176,
+      "precision": 0.995249406175772,
+      "recall": 0.41924455932627364,
+      "edge_recall": 0.7922457937088515,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5052,
+      "changed_off_true": 24,
+      "mask_pixels": 5052,
+      "mae_shadow": 9.107170099160946,
+      "seconds": 0.05998648200011303,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.7370007634162903,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 12.61594295501709,
+      "mae_outside": 0.03244864195585251,
+      "mae_edge": 10.772738456726074,
+      "psnr": 29.954117383485574,
+      "ssim_mask": 0.7139495412682176,
+      "precision": 0.995249406175772,
+      "recall": 0.41924455932627364,
+      "edge_recall": 0.7922457937088515,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5052,
+      "changed_off_true": 24,
+      "mask_pixels": 5052,
+      "mae_shadow": 9.107170099160946,
+      "seconds": 0.13825584200003505,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.7370007634162903,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9407,
+    "control": false,
+    "meta": {
+      "kind": "gradient",
+      "alpha": 0.72,
+      "has_shadow": false,
+      "angle": -19,
+      "font": "artifacts/lato/Lato_700Bold_Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": 6.489887714385986,
+      "mae_outside": 0.007936078123748302,
+      "mae_edge": 19.8282470703125,
+      "psnr": 33.18467829383812,
+      "ssim_mask": 0.8309454814138826,
+      "precision": 0.9991845610220168,
+      "recall": 0.862809529397958,
+      "edge_recall": 0.7697878944645629,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 7358,
+      "changed_off_true": 6,
+      "mask_pixels": 7358,
+      "mae_shadow": null,
+      "seconds": 0.08142704900001263,
+      "info": {
+        "copies": 10,
+        "reason": "accepted_repetition",
+        "min_score": 0.7019479870796204,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 6.489887714385986,
+      "mae_outside": 0.007936078123748302,
+      "mae_edge": 19.8282470703125,
+      "psnr": 33.18467829383812,
+      "ssim_mask": 0.8309454814138826,
+      "precision": 0.9991845610220168,
+      "recall": 0.862809529397958,
+      "edge_recall": 0.7697878944645629,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 7358,
+      "changed_off_true": 6,
+      "mask_pixels": 7358,
+      "mae_shadow": null,
+      "seconds": 0.12596079600007215,
+      "info": {
+        "copies": 10,
+        "reason": "accepted_repetition",
+        "min_score": 0.7019479870796204,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9408,
+    "control": false,
+    "meta": {
+      "kind": "fractal",
+      "alpha": 0.89,
+      "has_shadow": true,
+      "angle": 7,
+      "font": "liberation/LiberationMono-Bold.ttf"
+    },
+    "r1": {
+      "mae_mask": 10.976375579833984,
+      "mae_outside": 0.06849589198827744,
+      "mae_edge": 12.094629287719727,
+      "psnr": 34.52603405809949,
+      "ssim_mask": 0.7435063735759364,
+      "precision": 0.9849210572999822,
+      "recall": 0.5150278293135436,
+      "edge_recall": 0.8711111111111111,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5637,
+      "changed_off_true": 85,
+      "mask_pixels": 5637,
+      "mae_shadow": 11.134326113116726,
+      "seconds": 0.059677605999695515,
+      "info": {
+        "copies": 8,
+        "reason": "accepted_repetition",
+        "min_score": 0.7509710192680359,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 10.976592063903809,
+      "mae_outside": 0.06849589198827744,
+      "mae_edge": 12.095926284790039,
+      "psnr": 34.525924618474775,
+      "ssim_mask": 0.7434950838952752,
+      "precision": 0.9849210572999822,
+      "recall": 0.5150278293135436,
+      "edge_recall": 0.8711111111111111,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5637,
+      "changed_off_true": 85,
+      "mask_pixels": 5637,
+      "mae_shadow": 11.134326113116726,
+      "seconds": 0.14319415499994648,
+      "info": {
+        "copies": 8,
+        "reason": "accepted_repetition",
+        "min_score": 0.7509710192680359,
+        "saturation": 1,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9409,
+    "control": false,
+    "meta": {
+      "kind": "interface",
+      "alpha": 0.98,
+      "has_shadow": true,
+      "angle": 24,
+      "font": "liberation/LiberationSerif-Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": 11.894843101501465,
+      "mae_outside": 0.03708185628056526,
+      "mae_edge": 6.588120937347412,
+      "psnr": 30.550177837973255,
+      "ssim_mask": 0.6666049467947364,
+      "precision": 0.9837662337662337,
+      "recall": 0.44083414161008727,
+      "edge_recall": 0.8627069133398247,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 3693,
+      "changed_off_true": 60,
+      "mask_pixels": 3696,
+      "mae_shadow": 6.231141754904375,
+      "seconds": 0.07936128899973482,
+      "info": {
+        "copies": 7,
+        "reason": "accepted_repetition",
+        "min_score": 0.7601829171180725,
+        "opaque": 817
+      }
+    },
+    "r2": {
+      "mae_mask": 11.724863052368164,
+      "mae_outside": 0.03708185628056526,
+      "mae_edge": 6.588120937347412,
+      "psnr": 30.714651750734888,
+      "ssim_mask": 0.6671332488166235,
+      "precision": 0.9837662337662337,
+      "recall": 0.44083414161008727,
+      "edge_recall": 0.8627069133398247,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 3693,
+      "changed_off_true": 60,
+      "mask_pixels": 3696,
+      "mae_shadow": 6.231141754904375,
+      "seconds": 0.14270150499987722,
+      "info": {
+        "copies": 7,
+        "reason": "accepted_repetition",
+        "min_score": 0.7601829171180725,
+        "saturation": 211,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9410,
+    "control": false,
+    "meta": {
+      "kind": "wood",
+      "alpha": 0.83,
+      "has_shadow": false,
+      "angle": -31,
+      "font": "liberation/LiberationSans-Regular.ttf"
+    },
+    "r1": {
+      "mae_mask": 5.3401594161987305,
+      "mae_outside": 0.0045408764854073524,
+      "mae_edge": 9.457026481628418,
+      "psnr": 38.84131217977217,
+      "ssim_mask": 0.8993527690528996,
+      "precision": 1.0,
+      "recall": 0.8614696265702977,
+      "edge_recall": 0.809487375669472,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5006,
+      "changed_off_true": 0,
+      "mask_pixels": 5006,
+      "mae_shadow": null,
+      "seconds": 0.0691506200000731,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.9929547309875488,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 5.3401594161987305,
+      "mae_outside": 0.0045408764854073524,
+      "mae_edge": 9.457026481628418,
+      "psnr": 38.84131217977217,
+      "ssim_mask": 0.8993527690528996,
+      "precision": 1.0,
+      "recall": 0.8614696265702977,
+      "edge_recall": 0.809487375669472,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 5006,
+      "changed_off_true": 0,
+      "mask_pixels": 5006,
+      "mae_shadow": null,
+      "seconds": 0.16420027500043943,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.9929547309875488,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9411,
+    "control": false,
+    "meta": {
+      "kind": "lines",
+      "alpha": 0.95,
+      "has_shadow": true,
+      "angle": 14,
+      "font": "artifacts/lato/Lato_700Bold_Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": 23.51735496520996,
+      "mae_outside": 0.02416440285742283,
+      "mae_edge": 26.159500122070312,
+      "psnr": 26.38254188903987,
+      "ssim_mask": 0.44939711702290724,
+      "precision": 0.9986873195064321,
+      "recall": 0.5191756516991948,
+      "edge_recall": 0.7991906929691451,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 7618,
+      "changed_off_true": 10,
+      "mask_pixels": 7618,
+      "mae_shadow": 23.772078823202886,
+      "seconds": 0.07352332299979025,
+      "info": {
+        "copies": 8,
+        "reason": "accepted_repetition",
+        "min_score": 0.6987642645835876,
+        "opaque": 3902
+      }
+    },
+    "r2": {
+      "mae_mask": 20.80148696899414,
+      "mae_outside": 0.024017365649342537,
+      "mae_edge": 23.931377410888672,
+      "psnr": 26.906287322598462,
+      "ssim_mask": 0.39740050701258073,
+      "precision": 0.9986205432937182,
+      "recall": 0.6422137300395796,
+      "edge_recall": 0.8032372281234194,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 9424,
+      "changed_off_true": 13,
+      "mask_pixels": 9424,
+      "mae_shadow": 20.34043852345268,
+      "seconds": 0.18169985900021857,
+      "info": {
+        "copies": 8,
+        "reason": "accepted_repetition",
+        "min_score": 0.6987642645835876,
+        "saturation": 738,
+        "shadow_px": 3883,
+        "shadow_conf": 0.7151017785072327
+      }
+    }
+  },
+  {
+    "seed": 9412,
+    "control": false,
+    "meta": {
+      "kind": "highcontrast",
+      "alpha": 0.78,
+      "has_shadow": true,
+      "angle": 27,
+      "font": "liberation/LiberationMono-Bold.ttf"
+    },
+    "r1": {
+      "mae_mask": 12.494098663330078,
+      "mae_outside": 0.02954050526022911,
+      "mae_edge": 14.60753059387207,
+      "psnr": 30.289250576597308,
+      "ssim_mask": 0.6830567962583158,
+      "precision": 0.9947675588649628,
+      "recall": 0.4581942899517983,
+      "edge_recall": 0.7248787248787248,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 4969,
+      "changed_off_true": 26,
+      "mask_pixels": 4969,
+      "mae_shadow": 7.722987067167293,
+      "seconds": 0.08032760800006145,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.8154217004776001,
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": 12.494098663330078,
+      "mae_outside": 0.02954050526022911,
+      "mae_edge": 14.60753059387207,
+      "psnr": 30.289250576597308,
+      "ssim_mask": 0.6830567962583158,
+      "precision": 0.9947675588649628,
+      "recall": 0.4581942899517983,
+      "edge_recall": 0.7248787248787248,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 4969,
+      "changed_off_true": 26,
+      "mask_pixels": 4969,
+      "mae_shadow": 7.722987067167293,
+      "seconds": 0.15566250800020498,
+      "info": {
+        "copies": 6,
+        "reason": "accepted_repetition",
+        "min_score": 0.8154217004776001,
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9501,
+    "control": true,
+    "meta": {
+      "kind": "gradient",
+      "alpha": 0.72,
+      "has_shadow": false,
+      "angle": -19,
+      "font": "liberation/LiberationSerif-Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.007808500999999524,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.008237698999892018,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9502,
+    "control": true,
+    "meta": {
+      "kind": "fractal",
+      "alpha": 0.89,
+      "has_shadow": false,
+      "angle": 7,
+      "font": "liberation/LiberationSans-Regular.ttf"
+    },
+    "r1": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.008243748000040796,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.008281775999876118,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9503,
+    "control": true,
+    "meta": {
+      "kind": "interface",
+      "alpha": 0.98,
+      "has_shadow": false,
+      "angle": 24,
+      "font": "artifacts/lato/Lato_700Bold_Italic.ttf"
+    },
+    "r1": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.007920340000055148,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.008259171999725368,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  },
+  {
+    "seed": 9504,
+    "control": true,
+    "meta": {
+      "kind": "wood",
+      "alpha": 0.83,
+      "has_shadow": false,
+      "angle": -31,
+      "font": "liberation/LiberationMono-Bold.ttf"
+    },
+    "r1": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.00820883500000491,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "opaque": 0
+      }
+    },
+    "r2": {
+      "mae_mask": null,
+      "mae_outside": 0.0,
+      "mae_edge": null,
+      "psnr": 168.13080360867912,
+      "ssim_mask": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "edge_recall": 0.0,
+      "protected_changed": 0,
+      "outside_display_mask_changed": 0,
+      "changed": 0,
+      "changed_off_true": 0,
+      "mask_pixels": 0,
+      "mae_shadow": null,
+      "seconds": 0.008634728999822983,
+      "info": {
+        "copies": 0,
+        "reason": "no_seed_support",
+        "saturation": 0,
+        "shadow_px": 0,
+        "shadow_conf": 0.0
+      }
+    }
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "r1": {
+    "mae_mask": 11.706677635510763,
+    "mae_shadow": 12.152686194046687,
+    "ssim_mask": 0.7268619146185872,
+    "precision": 0.9960524298868965,
+    "recall": 0.5983035056815142,
+    "mae_outside": 0.021704123297240585,
+    "psnr": 32.965967358435655,
+    "changed_off_true": 19.0,
+    "seconds": 0.06889334191657781
+  },
+  "r2": {
+    "mae_mask": 11.205581386884054,
+    "mae_shadow": 11.242787322118453,
+    "ssim_mask": 0.7189178142537713,
+    "precision": 0.9957771313426843,
+    "recall": 0.6223116027560311,
+    "mae_outside": 0.021727756694114458,
+    "psnr": 33.05607855474607,
+    "changed_off_true": 22.0,
+    "seconds": 0.13979235333340512
+  },
+  "checks": {
+    "mae_gain": false,
+    "shadow_gain": false,
+    "ssim_no_regression": false,
+    "no_shadow_nonregression": true,
+    "precision": true,
+    "recall": true,
+    "protected_exact": true,
+    "outside_predicted_mask_exact": true,
+    "clean_controls": true
+  },
+  "passed": false,
+  "no_shadow_mean": {
+    "r1": 5.381349205970764,
+    "r2": 5.381349205970764
+  },
+  "shadow_selected_cases": 2,
+  "saturation_cases": 5
+}

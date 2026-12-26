@@ -1,0 +1,31 @@
+{
+  "commit": "9ce3f8a7a2952070e3f766a3583736d5a195f8f7",
+  "blob_pins": {
+    "marca_dagua.py": "93fe5885f7d24c30b5556db66145ec04ae5641fa",
+    "marca_grade.py": "4cc46cb80b5c92067e355806f04ca791a0e16d2d",
+    "carimbo.py": "891e6a5aaf8c31b285862370a30f0acffed70987",
+    "restaurador.py": "d2f42b327bdc6c6d09ad269c165e318980dcd1d3",
+    "restaurar_cena.py": "2401b6f8bd5a43c75fd37371a11e52b94021a91a",
+    "retoque_marca.py": "8ac163c9cfe2f81238a8b8c363f79b31a2b98b05",
+    "risquinho_marca.py": "6184745444f70c3bb6bd264baa84eef10dd2c17c",
+    "rede_copias.py": "6f921f14ab28542497f9f05e5f3457d819ebce2e",
+    "variaveis_marca.py": "8bcc6a454a8ff799072f527657eb84f795796d66",
+    "testar_marca_dagua.py": "a7b68e3e89cf4461f0541ba33ff8e6ac91732d38",
+    "receitas_marca.py": "eb4f8b5876995af5b05bcce5684cf4104bf6943a",
+    "servidor.py": "f1a9c83478ab6c7954c5a0271d900654997e1a02",
+    "cena.py": "766e9918ccf0c9fcda3c216d774e01b7516d947a",
+    "marca_api.py": "84fa836a9ac340840c7f0a9ec77eb6a389d241de",
+    "caminhos_cis.py": "d76ab85859c545f9ca9a3185663829684851129a",
+    "web/marca.js": "b1e74f678a1bae73ceee2c7d884240de8d8ccb41",
+    "web/index.html": "bea0191f23f6e74ae3bdb385fdfaaa04a78daa82",
+    "oficina_marca.py": "3945aeb5d43ab709aa19300f3340694069df8ef5",
+    "biblioteca_carimbos.py": "e8c95e741ac8fd946c309e233158df1f00d29eef",
+    "imagem_robusta.py": "507b447a9e5d30c735532049bd1ad6a5cce5481c"
+  },
+  "runtime": {
+    "opencv": "4.13.0.92",
+    "python": "3.12",
+    "numpy": "2.3.5"
+  },
+  "no_real_data": true
+}

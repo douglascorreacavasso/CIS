@@ -99,6 +99,9 @@ A.innerHTML = `<div class="ma-top"><b>Remoção de marca d'água</b>
   <div class="bloco" data-b="scan"><h3>1 · Marca encontrada</h3><div class="dica">Pinte por cima da marca. As partes aparecem aqui: clique para desligar o que não é marca.</div></div>
   <div class="bloco" data-b="rem"><h3>2 · Remover</h3><label class="dica"><input type="checkbox" data-a="repetir" checked> procurar a mesma marca no resto da foto</label><br>
     <button data-a="remover" class="prim" disabled style="margin-top:8px;width:100%">Remover marca desta foto</button>
+    <div style="border:1px solid #40397a;border-radius:8px;padding:8px;margin-top:8px"><label class="dica"><input type="checkbox" data-a="marca-propria-r1"> A imagem e a marca são minhas ou tenho autorização.</label>
+    <button data-a="previa-branco-r1" style="width:100%;margin-top:6px">Prévia experimental · marca branca repetida</button>
+    <div class="dica">Pincele uma cópia com folga. Não modifica nem substitui o resultado atual; compare a prévia e a máscara.</div><div data-b="previa-branco-r1"></div></div>
     <div class="dica" style="margin-top:4px">Com a logo achada (carimbo), sai só a logo. <a href="#" data-a="antigos" style="color:#b48aff">Comparar com os motores antigos</a> · <a href="#" data-a="recomecar" style="color:#b48aff">Recomeçar desta foto do zero</a></div><div class="res"></div></div>
   <div class="bloco" data-b="cands" hidden><h3>3 · Resultados dos motores</h3><div class="dica">O seletor sugeriu um resultado. Compare antes de aprovar; clique em outro para trocar; 👍 ensina que ele foi o melhor, 👎 que ficou ruim.</div><div class="cands" style="margin-top:8px"></div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button data-a="outras" class="prim" title="ficou errado: a oficina monta combinações novas (outra ordem dos motores e outras variáveis) para esta foto; o que você aprovar vira receita">👎 Tá errado: outras combinações</button><button data-a="ajustar" title="nenhum ficou bom: roda a camada com outras variáveis (borda, textura, quanto pega) e o que você aprovar vira receita">👎 Tentar com ajustes</button>
@@ -258,6 +261,15 @@ function painelScan(){ const b = $('[data-b=scan]', A), f = F(); const rem = $('
   b.querySelectorAll('.partes span').forEach(s => s.onclick = () => alternar(+s.dataset.id)); rem.disabled = !lig && !(cb && !cb.erro);
   const em = $('.esboco-min', b); if (em) em.onclick = () => window.open(em.src, '_blank'); }
 
+async function previaBrancoR1(){ const f=F(), box=$('[data-b=previa-branco-r1]',A); if(!f)return aviso('Envie uma foto própria.'); if(!$('[data-a=marca-propria-r1]',A).checked)return aviso('Confirme que é material próprio ou autorizado.'); box.textContent='Calculando prévia…'; carga(true);
+  try{const j=await api('previa_branco_r1',{idx:f.idx,marca_propria:true,pincel:f.pincel.toDataURL('image/png'),proteger:f.prot.toDataURL('image/png')});
+  if(F()!==f){box.replaceChildren();return;} box.replaceChildren();
+  if(j.abstencao){box.textContent='Sem evidência suficiente para restaurar. Nada foi modificado.';return;}
+  const txt=document.createElement('p');txt.textContent=j.copias+' cópias · '+j.pixels+' pixels estimados · '+j.opacos+' opacos/preenchidos';box.append(txt);
+  for(const [label,url] of [['Prévia',j.previa],['Máscara',j.mascara]]){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label;a.style.cssText='display:inline-block;margin:4px 8px 4px 0;color:#b48aff';box.append(a);}
+  const img=document.createElement('img');img.src=j.previa;img.alt='Prévia experimental estimada';img.style.cssText='max-width:100%;border-radius:6px';box.append(img);
+  const dl=document.createElement('a');dl.href=j.previa.split('?')[0];dl.download='previa-marca-propria-r1.png';dl.textContent='Baixar prévia sem substituir original';dl.style.color='#b48aff';box.append(dl);
+  }catch(e){box.textContent='Prévia não gerada: '+e.message;}finally{carga(false);} }
 async function remover(antigos){ const f = F(); if (!f) return; carga(true);
   try { const j = await api('remover', {motor: antigos === true ? 'todos' : 'carimbo', idx: f.idx, proteger: f.prot.toDataURL('image/png'), defeito: f.temDefeito ? f.defeito.toDataURL('image/png') : '', repetir: $('[data-a=repetir]', A).checked, aumentar: S.aum, recomecar: !!f.recomecar});
     f.recomecar = false;
@@ -457,6 +469,7 @@ A.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-t]
   if (b.dataset.t) { S.ferr = b.dataset.t; A.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); if (S.ver !== 'antes') { S.ver = 'antes'; marcarVer(); desenhar(); } return; }
   if (b.dataset.v) { S.ver = b.dataset.v; marcarVer(); return desenhar(); }
   const a = b.dataset.a;
+  if (a === 'previa-branco-r1') return previaBrancoR1();
   if (a === 'acabamento') return acabamento();
   if (a === 'qualidade') return qualidade();
   if (a === 'residual') return residual();

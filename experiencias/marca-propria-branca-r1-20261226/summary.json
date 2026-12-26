@@ -1,0 +1,86 @@
+{
+  "marked": {
+    "mae_mask": 52.35017236073812,
+    "mae_outside": 0.0055672042653895915,
+    "mae_edge": 55.44209575653076,
+    "psnr": 25.466196850193043,
+    "ssim_mask": 0.14271032452279078,
+    "precision": 1.0,
+    "recall": 1.0,
+    "edge_recall": 1.0,
+    "changed_off_true": 0.0
+  },
+  "native": {
+    "mae_mask": 40.02275741100311,
+    "mae_outside": 0.03229015553370118,
+    "mae_edge": 49.30725469191869,
+    "psnr": 28.231105583222657,
+    "ssim_mask": 0.3072663178579796,
+    "precision": 0.6955141256029987,
+    "recall": 0.2730651706979776,
+    "edge_recall": 0.16666666666666666,
+    "changed_off_true": 579.1666666666666
+  },
+  "candidate": {
+    "mae_mask": 7.589166343212128,
+    "mae_outside": 0.01894361733381326,
+    "mae_edge": 10.62222749988238,
+    "psnr": 40.002780510844744,
+    "ssim_mask": 0.7967658826167224,
+    "precision": 0.9893091098810851,
+    "recall": 0.8477475953428836,
+    "edge_recall": 0.8033989722047435,
+    "changed_off_true": 58.083333333333336
+  },
+  "oracle": {
+    "mae_mask": 1.391489998747905,
+    "mae_outside": 0.0055672042653895915,
+    "mae_edge": 1.2573115800817807,
+    "psnr": 59.52714479753738,
+    "ssim_mask": 0.9715181158541989,
+    "precision": 1.0,
+    "recall": 0.9636002886002886,
+    "edge_recall": 1.0,
+    "changed_off_true": 0.0
+  },
+  "timing_p50": {
+    "native": 0.7280506765002883,
+    "candidate": 0.06681151900011173
+  },
+  "native_errors": [],
+  "gates": {
+    "mae_gain": true,
+    "ssim_no_regression": true,
+    "precision": true,
+    "recall": true,
+    "edge_recall": true,
+    "protected_exact": true,
+    "clean_abstention": true,
+    "mask_exact_invariance": true,
+    "timing": true,
+    "native_complete": true
+  },
+  "passed": true,
+  "control_changes": [
+    {
+      "seed": 9301,
+      "native": 0,
+      "candidate": 0
+    },
+    {
+      "seed": 9302,
+      "native": 2175,
+      "candidate": 0
+    },
+    {
+      "seed": 9303,
+      "native": 3849,
+      "candidate": 0
+    },
+    {
+      "seed": 9304,
+      "native": 64931,
+      "candidate": 0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "api_original_restorable": true,
+  "ui_original_restorable": true,
+  "default_routes_unchanged": true,
+  "explicit_preview_only": true,
+  "source_sha": {
+    "marca_api.py": "55770959ec5f30611fa2bbdf52e1106b27366c0a2a40c00778ef508185446b4f",
+    "web/marca.js": "5fdfc22acca41505a53be3fb89d5723e458c5349f4110f712d8443abe3bfcfa9",
+    "candidate_white.py": "1dbea0d05ec798852a2f7a2bd8ae11fa2c247f909169ce387642eaba2ba07e52"
+  }
+}

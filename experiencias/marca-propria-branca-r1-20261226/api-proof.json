@@ -1,0 +1,20 @@
+{
+  "upload_native": true,
+  "scan_native": true,
+  "rights_reject": true,
+  "preview_success": true,
+  "copy_count": 7,
+  "preview_pixels": 4783,
+  "output_shape": true,
+  "original_hash_exact": true,
+  "protected_exact": true,
+  "outside_mask_exact": true,
+  "reported_changes_exact": true,
+  "idempotent_path": true,
+  "preview_not_accepted": true,
+  "no_result_history": true,
+  "abstention_blank": true,
+  "no_office_worker": true,
+  "source_unchanged": true,
+  "only_synthetic": true
+}
