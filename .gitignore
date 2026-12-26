@@ -51,3 +51,8 @@ desktop.ini
 # --- fim do bloco ---
 instalador_gerado/
 _build_instalador/
+/janela_nativa/CIS-JANELA.exe
+/janela_nativa/Microsoft.Web.WebView2.Core.dll
+/janela_nativa/Microsoft.Web.WebView2.WinForms.dll
+/janela_nativa/WebView2Loader.dll
+/config/site-study-runtime.json

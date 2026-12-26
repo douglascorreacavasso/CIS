@@ -1013,6 +1013,11 @@ def _vigia_janela():
         if _ULTIMO_PING is None:
             continue
         espera = 12 if _SAINDO else 120
+        # The new site-study task is asynchronous; closing its window must not kill its work.
+        try:
+            import site_study as SS
+            if SS.ACTIVE is not None:continue
+        except ImportError:pass
         if time.time() - _ULTIMO_PING > espera and _EM_USO == 0:
             print("Janela do CIS fechada: encerrando.")
             os._exit(0)

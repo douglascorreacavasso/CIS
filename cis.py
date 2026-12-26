@@ -69,6 +69,7 @@ def falta_algo(com_pil=False):
 
 def main():
     import plataforma as PLAT
+    if "--sem-janela" not in sys.argv and not PLAT.janela_nativa_disponivel():return 3
     if falta_algo(com_pil=True) or not os.path.isfile(os.path.join(RAIZ, "verificacao.json")):
         print("Primeira vez (ou faltando algo): verificando e instalando o que o CIS precisa...")
         subprocess.call([sys.executable, os.path.join(RAIZ, "verificar.py"), "--auto"])
@@ -83,7 +84,7 @@ def main():
         if versao_aberta() is not None and versao_aberta() == versao_disco():
             print("O CIS já está aberto; abrindo outra janela.")
             if "--sem-janela" not in sys.argv:
-                PLAT.abrir_janela(URL)
+                if not PLAT.abrir_janela(URL) and PLAT.janela_nativa_obrigatoria():return 3
             return 0
         # (12/11) o que está aberto é de uma versão antiga do código: fecha e abre o novo (senão as telas novas
         # aparecem, mas as rotas novas não existem no servidor velho)
@@ -104,7 +105,10 @@ def main():
     if srv.poll() is not None:
         print("O servidor não abriu (veja a mensagem acima)."); return srv.returncode or 1
     if "--sem-janela" not in sys.argv:
-        PLAT.abrir_janela(URL)
+        if not PLAT.abrir_janela(URL) and PLAT.janela_nativa_obrigatoria():
+            # Only the server child just started by this launcher; never an occupied port/process.
+            if srv.poll() is None:srv.terminate();srv.wait(timeout=8)
+            return 3
     print("CIS aberto em %s  (feche esta janela ou Ctrl+C para parar)" % URL)
     try:
         return srv.wait()

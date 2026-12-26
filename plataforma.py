@@ -67,8 +67,47 @@ def abrir_pasta(p):
         pass
 
 
+def _native_settings():
+    import json
+    try:
+        with open(os.path.join(RAIZ,"config","site-study-runtime.json"),encoding="utf8") as f:return json.load(f)
+    except (OSError,ValueError):return {}
+
+def janela_nativa_obrigatoria():
+    return SO=="windows" and _native_settings().get("CIS_NATIVE_SHELL") is True
+
+def _native_checked():
+    import hashlib
+    cfg=_native_settings(); base=os.path.join(RAIZ,"janela_nativa")
+    assets=cfg.get("CIS_NATIVE_ASSETS",{})
+    expected=("CIS-JANELA.exe","Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll")
+    if set(assets)!=set(expected):raise RuntimeError("Manifesto de host nativo incompleto")
+    for nome in expected:
+        p=os.path.join(base,nome)
+        with open(p,"rb") as f:actual=hashlib.sha256(f.read()).hexdigest()
+        if actual!=assets[nome]:raise RuntimeError("Host nativo com SHA divergente: "+nome)
+    profile=cfg.get("CIS_NATIVE_PROFILE")
+    if not isinstance(profile,str) or not os.path.isabs(profile) or not os.path.isdir(os.path.dirname(profile)):raise RuntimeError("Perfil local WebView2 inválido")
+    return os.path.join(base,"CIS-JANELA.exe"),profile
+
+def janela_nativa_disponivel():
+    if not janela_nativa_obrigatoria():return True
+    try:_native_checked();return True
+    except (OSError,RuntimeError) as ex:print("CIS: "+str(ex));return False
+
 def abrir_janela(url):
     """Abre o CIS como aplicativo (janela própria, sem barra do navegador); sem Edge/Chrome, abre no navegador padrão."""
+    if janela_nativa_obrigatoria():
+        try:
+            exe,profile=_native_checked()
+            args=[exe,url.rstrip("/")+"/",profile]
+            qa=os.environ.get("CIS_NATIVE_SHELL_SELFTEST")
+            if qa:args.extend(["--self-test",qa])
+            subprocess.Popen(args,cwd=os.path.dirname(exe))
+            return True
+        except (OSError,RuntimeError) as ex:
+            print("CIS: não abriu a janela nativa: "+str(ex))
+            return False  # Never fall back to a wrong browser titlebar after explicit opt-in.
     nav = navegador()
     if nav:
         try:
