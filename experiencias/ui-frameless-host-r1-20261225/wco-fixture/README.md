@@ -1,0 +1,9 @@
+# R2 — Window Controls Overlay, alternativa sem migrar perfil
+
+Fonte oficial: [Microsoft Edge — Window Controls Overlay](https://learn.microsoft.com/pt-br/microsoft-edge/progressive-web-apps/how-to/window-controls-overlay), [Edge 151: overlay por padrão em PWA instalado](https://learn.microsoft.com/en-us/microsoft-edge/web-platform/release-notes/151), [instalação de PWA](https://learn.microsoft.com/microsoft-edge/progressive-web-apps/ux).
+
+Edge local 159.0.4402.78. O manifesto com display_override window-controls-overlay e CSS região de arraste só é suficiente para uma PWA registrada/instalada. O CIS instalado não tem manifesto no index e abre via --app, sem registro PWA. Nenhuma mudança efetuada.
+
+Prova sintética em novo perfil independente, sem projeto real: Edge --app, loopback temporário, manifesto servido e API WCO exposta; overlay invisível e modo standalone em dois lançamentos. Primeiro teste encerrado forçado não preservou armazenamento, portanto não é evidência válida de perda. Segundo teste usa WM_CLOSE do exato HWND/PID sintético, ambos executáveis encerraram normalmente; localStorage sintético persistiu ao reabrir a mesma origem e perfil. Nenhum registro PWA efetuado porque instalação pode gerar app/atalhos no Windows; não há prova de isolamento da integração SO. Nenhum perfil real, arquivo ou permissão acessado. A opção de janela R1 permanece candidata; atalho normal intacto.
+
+Próximo passo com autorização: preparar manifesto/CSS no candidato CIS próprio, mantendo a mesma origem localhost/porta e perfil browser atual; instalar como aplicativo via Edge no próprio perfil; testar overlay, botões nativos, geometria, resize, drag, projeto sintético e continuidade das configurações, sem migrar perfil; manter o atalho antigo de fallback. Cantos arredondados e paridade real dependem da versão/tema do navegador e do Windows, não estão comprovados.

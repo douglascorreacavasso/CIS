@@ -1,0 +1,41 @@
+{
+  "schema": "cis.wco.fixture.r2",
+  "receipts": [
+    {
+      "overlay_api": true,
+      "overlay_visible": false,
+      "display_overlay": false,
+      "display_standalone": true,
+      "manifest_override": "window-controls-overlay",
+      "previous_fixture": null,
+      "persisted_fixture": "synthetic-only",
+      "secure_context": true,
+      "drag_style": "drag",
+      "controls_not_drag": true
+    },
+    {
+      "overlay_api": true,
+      "overlay_visible": false,
+      "display_overlay": false,
+      "display_standalone": true,
+      "manifest_override": "window-controls-overlay",
+      "previous_fixture": "synthetic-only",
+      "persisted_fixture": "synthetic-only",
+      "secure_context": true,
+      "drag_style": "drag",
+      "controls_not_drag": true
+    }
+  ],
+  "graceful_close": [
+    true,
+    true
+  ],
+  "same_isolated_origin_and_profile": true,
+  "no_real_registration": true,
+  "no_actual_profile_read": true,
+  "no_actual_cis_backend": true,
+  "persisted_after_restart": true,
+  "manifest_overlay_requested": true,
+  "api_exposed": true,
+  "overlay_active_uninstalled": false
+}
