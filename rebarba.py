@@ -103,7 +103,9 @@ def _registrar(resumo):
     json.dump(hist, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
-def verificar_e_corrigir(pasta, base_url="http://127.0.0.1:8765", voltas=3, fotografar=None, log=print, so=None):
+from caminhos_cis import url_local as _cis_url_local
+
+def verificar_e_corrigir(pasta, base_url=_cis_url_local(), voltas=3, fotografar=None, log=print, so=None):
     """Laço automático: foto → verifica a borda de cada esfera → costura nos setores ruins → foto de novo."""
     an = json.load(open(os.path.join(pasta, "analise.json"), encoding="utf-8"))["analise"]
     import glob

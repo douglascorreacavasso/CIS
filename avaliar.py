@@ -274,7 +274,9 @@ def avaliar(orig, site, analise=None, ocr_fn=None, mapa_saida=None, largura=1280
     return res
 
 
-def fotografar_pasta(pasta, base_url="http://127.0.0.1:8765", extra=""):
+from caminhos_cis import url_local as _cis_url_local
+
+def fotografar_pasta(pasta, base_url=_cis_url_local(), extra=""):
     import glob
     import calibrar as CAL
     import analisador as A
@@ -298,7 +300,7 @@ def fotografar_pasta(pasta, base_url="http://127.0.0.1:8765", extra=""):
     return an, orig, site
 
 
-def avaliar_pasta(pasta, base_url="http://127.0.0.1:8765", log=print):
+def avaliar_pasta(pasta, base_url=_cis_url_local(), log=print):
     """Fotografa o site da pasta, avalia contra a entrada e grava avaliacao.json + avaliacao_mapa.jpg."""
     import analisador as A
     pasta = os.path.abspath(pasta)

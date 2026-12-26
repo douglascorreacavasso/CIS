@@ -250,13 +250,15 @@ def _pedir_treino_catalogo():
     th.start()
 
 
+from caminhos_cis import url_local as _cis_url_local
+
 def _aprender_caixas(trabalho, caixas, base_url):
     """As caixas do doug entram no modelo de erros do CIS (o mesmo do 'marcar erro no site')."""
     try:
         import aprendiz_erros as AE
         import avaliar as AV
         pasta = os.path.join(SAIDAS, trabalho)
-        an, orig, site = AV.fotografar_pasta(pasta, base_url or "http://127.0.0.1:8765")
+        an, orig, site = AV.fotografar_pasta(pasta, base_url or _cis_url_local())
         if site is None:
             return dict(erro="não consegui fotografar o site")
         X = AE.caracteristicas(orig, site, an)

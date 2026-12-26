@@ -31,3 +31,17 @@ def fontes_sites():
         )
     return grupos
 
+
+def porta_local():
+    """One local CIS port. Default kept for existing installations; explicit local config overrides it."""
+    import json
+    try:
+        with open(os.path.join(RAIZ_PROJETO,"config","site-study-runtime.json"),encoding="utf8") as f:
+            cfg=json.load(f)
+    except (OSError,ValueError):cfg={}
+    port=int(os.environ.get("PORTA_IMAGEM_SITE",cfg.get("CIS_PORT",8765)))
+    if not 1024<=port<=65535:raise ValueError("Porta CIS inválida")
+    return port
+
+def url_local():
+    return "http://127.0.0.1:%d" % porta_local()

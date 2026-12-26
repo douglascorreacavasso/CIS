@@ -248,11 +248,12 @@ def ver_pastas_e_teste():
             diga(False, "Pasta " + nome, "sem permissão para gravar: %s" % ex); ok = False
     if ok:
         diga(True, "Pastas", "saídas externas e aprendizado/ graváveis")
-    s = socket.socket()
+    from caminhos_cis import porta_local
+    porta=porta_local(); s = socket.socket()
     try:
-        s.bind(("127.0.0.1", 8765)); diga(True, "Porta 8765", "livre")
+        s.bind(("127.0.0.1", porta)); diga(True, "Porta CIS %d" % porta, "livre")
     except OSError:
-        diga(None, "Porta 8765", "em uso (o CIS já está aberto? então está tudo certo)")
+        diga(None, "Porta CIS %d" % porta, "em uso; confirme identidade, não encerre outro programa")
     finally:
         s.close()
     o, r = rodar([sys.executable, "-c", "import sys;sys.path.insert(0,%r);import plataforma as P;P.ajustar();import numpy,cv2;"

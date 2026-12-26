@@ -23,12 +23,12 @@ import versao_codigo as _VC
 import preservar as PRES
 import cerebro_cis as CER
 import componentes as COMP
-from caminhos_cis import SAIDAS
+from caminhos_cis import SAIDAS, porta_local
 VERSAO = _VC.atual()      # (12/11) o cis.py compara com o código no disco
 PLAT.ajustar()   # (12/11) Windows / Mac / Linux: Tesseract, navegador e janelas do sistema certo
 
 WEB = os.path.join(RAIZ, "web")
-PORTA = int(os.environ.get("PORTA_IMAGEM_SITE", "8765"))
+PORTA = porta_local()
 PASTAS_EXEMPLO = [
     r"D:\PROGRAMAS\MY_AI\03_JOGOS_SIMULACOES_E_EXPERIMENTOS_VISUAIS\JOGO ESFERAS NERAEL",
     r"D:\PROGRAMAS\MY_AI\03_JOGOS_SIMULACOES_E_EXPERIMENTOS_VISUAIS\JOGO ESFERAS NERAEL\imagens site  JOGO NERAEL",
@@ -182,7 +182,7 @@ class Tratador(BaseHTTPRequestHandler):
             import dispositivo as DEV
             return self._json(DEV.info())
         if rota == "/api/status":
-            return self._json(dict(versao=VERSAO, ollama=A.ollama_disponivel(), tesseract=os.path.isfile(A.TESSERACT), aprendizado=AP.total(),
+            return self._json(dict(app_identity="cis-clone-imagem-site/1", versao=VERSAO, ollama=A.ollama_disponivel(), tesseract=os.path.isfile(A.TESSERACT), aprendizado=AP.total(),
                                    pasta_saidas=SAIDAS, exemplos=[os.path.basename(f) for f in exemplos()]))
         if rota == "/api/exemplo":
             lst = exemplos()

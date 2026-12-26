@@ -184,7 +184,9 @@ def energia_concentrada(im, cx, cy, R, n=36):
     return np.array(out)
 
 
-def calibrar(pasta, base_url="http://127.0.0.1:8765", voltas=2, log=print, so=None):
+from caminhos_cis import url_local as _cis_url_local
+
+def calibrar(pasta, base_url=_cis_url_local(), voltas=2, log=print, so=None):
     """Laço: foto → compara → corrige mapas. Devolve lista de resumos por volta e esfera."""
     with open(os.path.join(pasta, "analise.json"), encoding="utf-8") as fh:
         an = json.load(fh)["analise"]
