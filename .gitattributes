@@ -25,3 +25,6 @@
 *.docx binary
 *.xlsx binary
 # --- fim do bloco ---
+
+cain24/** -text
+receiver-neural.cjs -text

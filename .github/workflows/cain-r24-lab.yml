@@ -1,0 +1,22 @@
+name: CIS CAIN R24 synthetic research
+on:
+  push:
+    branches: [candidate/cain-r24-restauro-lab]
+  pull_request:
+    paths: [cain_restauro_lab.py, cain_restauro_profile.cjs, receiver-neural.cjs, 'cain24/**', testes/test_cain_restauro_lab.py, '.github/workflows/cain-r24-lab.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy==2.3.5 opencv-python-headless==4.13.0.92
+      - run: python -m unittest discover -s testes -p test_cain_restauro_lab.py -v
