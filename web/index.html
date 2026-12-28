@@ -264,6 +264,7 @@ span.nm{letter-spacing:-.25px;font-size:9px!important}
   <button id="btn-escolher" class="roxo" title="Escolher a imagem desta página (ou arraste a imagem para a tela da esquerda)"><span class="ic">🖼</span> Escolher imagem</button>
   <button id="btn-site-study" title="Aprender design e efeitos CSS ou espelhar HTML autorizado">Aprender com site</button><button id="btn-importar-site" title="Importar a PASTA de um site pronto (com o index.html): o CIS tira a foto da página e mede os botões, links, campos e títulos de verdade, e você edita tudo aqui"><span class="ic">📂</span> Importar site</button><input type="file" id="arq-site" webkitdirectory directory multiple hidden>
   <button class="prim roxo" id="btn-analisar" disabled title="Lê a imagem DO ZERO (use na primeira vez ou quando trocar de imagem). Suas marcações manuais desta imagem voltam sozinhas."><span class="ic">⚙</span> Analisar imagem</button>
+  <button id="btn-cain-r23" title="Explorar variações verificáveis do catálogo, sem aplicar">✧ Criar com CAIN</button>
   <button id="btn-regerar" disabled title="Gera o site de novo APLICANDO os seus ajustes (marcações, percursos, efeitos, opções), sem reanalisar a imagem. Pulsa quando tem ajuste seu ainda não aplicado."><span class="ic">✓</span> Atualizar <small>(só o que mudou)</small></button>
   <span class="sep"></span>
   <button id="btn-imp-marcas" title="Importar projeto/marcações de um arquivo exportado (na imagem aberta)"><span class="ic">📥</span> Importar projeto</button>
@@ -824,6 +825,7 @@ async function atualizarSite(){ if (!atual || atual.rascunho) return false; cons
     if (j.geracao && j.geracao.nada_mudou) { aviso('Nada mudou desde a última vez: o site já está atualizado.'); $('#btn-regerar').classList.remove('prim'); return true; }
     receber(j); aviso(j.mudou && j.mudou.length ? `Atualizado: ${j.mudou.length} mudança(s)${j.atingidos && j.atingidos.length > j.mudou.length ? ` + ${j.atingidos.length - j.mudou.length} vizinho(s) refeito(s) junto (dominó)` : ''}${j.geracao && j.geracao.esferas_mantidas ? `; ${j.geracao.esferas_mantidas} esfera(s) sem mudança mantiveram a calibração` : ''}.` : 'Site atualizado.'); return true; }
   catch(e){ aviso('Erro: ' + e.message, true); return false; } }
+$('#btn-cain-r23').onclick=()=>window.CIS_CAIN_R23.open(atual && atual.id);
 $('#btn-regerar').onclick = atualizarSite; window.CIS_atualizarSite = atualizarSite;
 // (10/11) ver em: simula telas de outros formatos (o iframe ganha o tamanho da tela e é reduzido para caber no painel)
 let VER_K = 1;
@@ -1052,5 +1054,5 @@ $('#btn-gaveta').onclick = () => { $('#gaveta').classList.toggle('fechada'); $('
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="/web/site-study.css"><script src="/web/site-study.js"></script></body>
+<link rel="stylesheet" href="/web/site-study.css"><script src="/web/site-study.js"></script><link rel="stylesheet" href="/web/cain-r23.css"><script src="/web/cain-r23.js"></script></body>
 </html>

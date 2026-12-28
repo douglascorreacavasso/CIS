@@ -263,7 +263,8 @@ const esp = document.createElement('span'); esp.className = 'esp';
 bp.append(bInicio, bProj, sp(), abas, bNovaPg, sp(), modo, ver, esp, bEntrada, bAnalisar, bRegerar, bDesf, sp(), bSalvar);
 const chipSalvo = $('#chip-salvo'); if (chipSalvo) bp.appendChild(chipSalvo);
 const bStudy=mk('', 'site', 'Aprender design', 'Aprender efeitos CSS ou extrair HTML'); bStudy.id='bp-study'; bStudy.onclick=()=>document.getElementById('btn-site-study')?.click();
-bp.append(bExport,bFonte,bStudy,sp(),resp);
+const bCAIN=mk('',null,'✧ CAIN','Criar e explorar propostas CAIN sem aplicar ao projeto'); bCAIN.id='bp-cain-r23'; bCAIN.onclick=()=>document.getElementById('btn-cain-r23')?.click();
+bp.append(bExport,bFonte,bStudy,bCAIN,sp(),resp);
 [bInicio, bEntrada].forEach(b => b.classList.add('so-ic')); [bRegerar, bSalvar, bExport].forEach(b => b.classList.add('so-ic3'));
 // o zoom da imagem vira uma peça do grupo Seleção e navegação
 { zoomBox.className = 'bt-zoom'; zoomBox.title = 'zoom da imagem (Ctrl + rodinha; Ctrl+0 cabe na tela)'; const z = s => $(`[data-zoom="${s}"]`); const l = document.createElement('div'); l.className = 'zl';

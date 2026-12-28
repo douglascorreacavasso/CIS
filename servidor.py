@@ -104,6 +104,11 @@ class Tratador(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         rota = unquote(u.path)
+        if rota == "/api/cain-r23/status":
+            import cain_cis_r23 as C23
+            expected="127.0.0.1:"+str(self.server.server_address[1])
+            if self.headers.get("Host")!=expected:return self._json({"erro":"Host inválido"},403)
+            return self._json({"token":C23.TOKEN,"scope":"propostas isoladas"})
         if rota.startswith("/api/site-study/"):
             import site_study as SS
             try:
@@ -329,6 +334,23 @@ class Tratador(BaseHTTPRequestHandler):
 
     def _do_post(self):
         rota = urlparse(self.path).path
+        if rota.startswith("/api/cain-r23/"):
+            import cain_cis_r23 as C23
+            expected="127.0.0.1:"+str(self.server.server_address[1])
+            if self.headers.get("Host")!=expected or self.headers.get("Origin")!="http://"+expected or self.headers.get("X-CIS-CAIN-CSRF")!=C23.TOKEN:
+                return self._json({"erro":"Origem/token inválidos"},403)
+            if self.headers.get("Content-Type","").split(";")[0]!="application/json":
+                return self._json({"erro":"JSON necessário"},415)
+            try:
+                n=int(self.headers.get("Content-Length","0"))
+                if not 0<n<=8192 or self.headers.get("Transfer-Encoding"):
+                    self.close_connection=True
+                    return self._json({"erro":"Entrada limitada"},413)
+                if rota not in ("/api/cain-r23/explorar","/api/cain-r23/feedback","/api/cain-r23/export"):
+                    return self._json({"erro":"Rota desconhecida"},404)
+                return self._json(C23.dispatch(rota,self._corpo()))
+            except Exception as ex:
+                return self._json({"erro":str(ex)[:200]},400)
         if rota.startswith("/api/site-study/"):
             import site_study as SS
             try:

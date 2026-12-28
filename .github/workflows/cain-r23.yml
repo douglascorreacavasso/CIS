@@ -1,0 +1,26 @@
+name: CIS - CAIN Studio R23
+on:
+  push:
+    branches: [main, aprender-site-rip-r1]
+    paths: [cain_cis_r23.py, 'cain_r23/**', web/cain-r23.js, web/cain-r23.css, web/ui_nova.js, web/index.html, servidor.py, testes/test_cain_r23.py, '.github/workflows/cain-r23.yml']
+  pull_request:
+    paths: [cain_cis_r23.py, 'cain_r23/**', web/cain-r23.js, web/cain-r23.css, web/ui_nova.js, web/index.html, servidor.py, testes/test_cain_r23.py, '.github/workflows/cain-r23.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  creative-brief-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check web/cain-r23.js && node --check web/ui_nova.js
+      - run: python -m py_compile servidor.py cain_cis_r23.py
+      - run: python testes/test_cain_r23.py
+
