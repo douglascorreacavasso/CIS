@@ -1,7 +1,7 @@
 {
   "app_id": "DouglasCorreaCavasso.CIS",
   "nome": "CIS",
-  "versao": "0.1.0",
+  "versao": "0.1.1",
   "modo": "pronto",
   "executavel": "CIS.exe",
   "pronto": {

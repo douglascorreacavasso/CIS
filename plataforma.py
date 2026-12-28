@@ -86,7 +86,7 @@ def _native_checked():
         p=os.path.join(base,nome)
         with open(p,"rb") as f:actual=hashlib.sha256(f.read()).hexdigest()
         if actual!=assets[nome]:raise RuntimeError("Host nativo com SHA divergente: "+nome)
-    profile=cfg.get("CIS_NATIVE_PROFILE")
+    profile=os.environ.get("CIS_NATIVE_PROFILE") or cfg.get("CIS_NATIVE_PROFILE") or os.path.join(RAIZ,"runtime","webview2-profile")
     if not isinstance(profile,str) or not os.path.isabs(profile) or not os.path.isdir(os.path.dirname(profile)):raise RuntimeError("Perfil local WebView2 inválido")
     return os.path.join(base,"CIS-JANELA.exe"),profile
 

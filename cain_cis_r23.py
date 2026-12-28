@@ -68,7 +68,11 @@ def work(id):
  return identity,refs,brief
 def node(payload):
  p=BASE/'cain_r23'/'creative_briefs.js';check(hash_file(p)==ENGINE_SHA,'módulo CAIN divergente')
- exe=shutil.which('node');check(exe,'CAIN indisponível: Node.js local não encontrado')
+ bundled=BASE/'runtime'/'node'/'node.exe'
+ if bundled.is_file():
+  check(hash_file(bundled)=='c6335d08331c23d68b9f2b18adb102002d76ef150b47248e954c507e0d033664','runtime Node divergente');exe=str(bundled)
+ else:exe=shutil.which('node')
+ check(exe,'CAIN indisponível: Node.js local não encontrado')
  r=subprocess.run([exe,str(BASE/'cain_r23'/'bridge.cjs')],input=canonical(payload),text=True,encoding='utf8',capture_output=True,timeout=8,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
  check(r.returncode==0 and len(r.stdout)<=262144,'CAIN não respondeu com recibo válido');return json.loads(r.stdout)
 def folder(identity):

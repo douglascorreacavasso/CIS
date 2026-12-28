@@ -1,0 +1,87 @@
+#define Version "0.1.1"
+[Setup]
+AppId={code:AppIdentity}
+AppName=CIS
+AppVersion={#Version}
+AppVerName=CIS {#Version}
+VersionInfoVersion={#Version}
+AppPublisher=Douglas Correa Cavasso
+AppPublisherURL=https://github.com/douglascorreacavasso/CIS
+AppSupportURL=https://github.com/douglascorreacavasso/CIS/issues
+DefaultDirName={code:DefaultDir}
+DefaultGroupName=CIS
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+UsePreviousAppDir=yes
+UsePreviousTasks=no
+UsePreviousLanguage=no
+CloseApplications=no
+RestartApplications=no
+WizardStyle=modern
+Compression=zip
+SolidCompression=no
+SetupLogging=yes
+UninstallDisplayIcon={app}\CIS.exe
+UninstallDisplayName=CIS
+OutputDir=@OUTPUT@
+OutputBaseFilename=CIS-Setup-0.1.1
+SetupIconFile=@PAYLOAD@\assets\cis.ico
+[Languages]
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+[Tasks]
+Name: "desktopicon"; Description: "Criar atalho na área de trabalho"; Flags: unchecked
+[Files]
+Source: "@PAYLOAD@\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pyc,*\__pycache__\*,config\site-study-runtime.json"
+Source: "@PAYLOAD@\config\site-study-runtime.json"; DestDir: "{app}\config"; Flags: onlyifdoesntexist uninsneveruninstall
+[Dirs]
+Name: "{app}\aprendizado"; Flags: uninsneveruninstall
+Name: "{app}\runtime"; Flags: uninsneveruninstall
+[Icons]
+Name: "{autoprograms}\CIS"; Filename: "{app}\CIS.exe"; WorkingDir: "{app}"; Check: IsProduction
+Name: "{autodesktop}\CIS"; Filename: "{app}\CIS.exe"; WorkingDir: "{app}"; Tasks: desktopicon; Check: IsProduction
+[Run]
+Filename: "{app}\CIS.exe"; Description: "Abrir CIS"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent; Check: IsProduction
+[Code]
+function QaId(): String;
+begin
+  Result := ExpandConstant('{param:QA|}');
+  if (Result <> 'clean') and (Result <> 'upgrade') then Result := '';
+end;
+function IsProduction(): Boolean;
+begin Result := QaId() = ''; end;
+function AppIdentity(Param: String): String;
+begin
+  Result := 'DouglasCorreaCavasso.CIS';
+  if not IsProduction() then Result := Result + '.R23.QA.' + QaId();
+end;
+function DefaultDir(Param: String): String;
+begin
+ Result := ExpandConstant('{localappdata}\Programs\CIS');
+ if not IsProduction() then Result := ExpandConstant('{localappdata}\Programs\CIS-R23-QA-') + QaId();
+end;
+function CheckVersion(V: String): Boolean;
+var S, T: String; I, J, N: Integer; Parts: array[0..2] of Integer;
+begin
+ Result := False; S := V;
+ for I := 0 to 2 do begin
+   J := Pos('.', S);
+   if I < 2 then begin if J < 2 then Exit; T := Copy(S,1,J-1); Delete(S,1,J); end
+   else begin if J <> 0 then Exit; T := S; end;
+   N := StrToIntDef(T,-1); if N < 0 then Exit; Parts[I] := N;
+ end;
+ Result := (Parts[0]>0) or ((Parts[0]=0) and ((Parts[1]>1) or ((Parts[1]=1) and (Parts[2]>1))));
+end;
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var Old: String;
+begin
+ Result := '';
+ if not IsProduction() and (CompareText(ExtractFileName(WizardDirValue()), 'CIS-R23-QA-'+QaId()) <> 0) then begin Result := 'Destino de teste invalido. Nenhum arquivo foi alterado.'; Exit; end;
+ if RegQueryStringValue(HKCU,'Software\Microsoft\Windows\CurrentVersion\Uninstall\'+AppIdentity('')+'_is1','DisplayVersion',Old) and CheckVersion(Old) then
+  Result := 'Uma versao mais nova ja esta registrada. Downgrade recusado.';
+end;
+
+
+
