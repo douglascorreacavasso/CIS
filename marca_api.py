@@ -375,6 +375,10 @@ def tratar_serializado(rota, d):
 def tratar(rota, d):
     global _AQUECIDO
     acao = rota.rsplit("/", 1)[-1]
+    if acao in ("r22-enviar","r22-preview","r22-export"):
+        import restauro_api_r22
+        import sys
+        return restauro_api_r22.handle(sys.modules[__name__], acao, d)
     if acao not in ("oficina", "aprendizado"):
         OF.avisar_uso()                    # você está usando: a oficina interna espera
     OF.iniciar()                           # a oficina interna começa (ou continua) quando a área é usada

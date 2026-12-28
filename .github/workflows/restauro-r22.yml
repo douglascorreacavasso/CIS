@@ -1,0 +1,24 @@
+name: CIS - regressao R22 por mascara
+on:
+  push:
+    branches: [main, aprender-site-rip-r1]
+    paths: [restauro_r22.py, restauro_api_r22.py, marca_api.py, web/marca.js, testes/test_restauro_r22.py, '.github/workflows/restauro-r22.yml']
+  pull_request:
+    paths: [restauro_r22.py, restauro_api_r22.py, marca_api.py, web/marca.js, testes/test_restauro_r22.py, '.github/workflows/restauro-r22.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5 opencv-python-headless==4.13.0.92 Pillow
+      - run: python -m py_compile restauro_r22.py restauro_api_r22.py marca_api.py
+      - run: node --check web/marca.js
+      - run: python testes/test_restauro_r22.py
+

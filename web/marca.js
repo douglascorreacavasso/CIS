@@ -96,6 +96,11 @@ A.innerHTML = `<div class="ma-top"><b>Remoção de marca d'água</b>
   <div class="ma-vazio">Envie uma foto ou uma galeria inteira.<br><br><span class="dica">Solte as fotos em qualquer lugar desta tela (pode ser uma pasta inteira ou uma imagem arrastada do navegador), use ＋ Fotos ou cole com Ctrl+V.<br>Depois passe o pincel por cima da marca d'água ou do logotipo: ele escaneia sozinho e mostra o que achou.</span></div>
   <div class="carga" hidden>Trabalhando…</div></div>
 <div class="ma-lado">
+  <div class="bloco" data-b="r22"><h3>R22 · Restauração por máscara explícita</h3><div class="dica">Apenas imagens locais próprias/autorizadas. Pinte somente o defeito ou a marca que pode editar. Resultado estimado; não prova recuperação do conteúdo oculto. Originais intactos.</div>
+<label class="dica"><input type="checkbox" data-r22="auth"> Confirmo ter direito de editar este material.</label>
+<button data-r22="upload" style="width:100%">Importar arquivo autorizado R22</button><input type="file" data-r22="file" accept="image/png,image/jpeg,image/webp,image/tiff" hidden>
+<select data-r22="method" style="width:100%;margin:6px 0"><option value="r22_harmonico">Harmônico (continuidade suave)</option><option value="r22_curvatura">Curvatura mínima (superfície)</option><option value="r22_quadratico">Quadrático robusto (iluminação)</option></select>
+<button data-r22="preview" class="prim" style="width:100%" disabled>Gerar prévia da máscara</button><div style="display:flex;gap:6px;margin-top:6px"><button data-r22="undo" disabled>Desfazer prévia</button><button data-r22="export" disabled>Exportar nova imagem</button></div><p data-r22="status" role="status" class="dica">Importe um arquivo autorizado pelo botão acima.</p><div data-r22="links"></div></div>
   <div class="bloco" data-b="scan"><h3>1 · Marca encontrada</h3><div class="dica">Pinte por cima da marca. As partes aparecem aqui: clique para desligar o que não é marca.</div></div>
   <div class="bloco" data-b="rem"><h3>2 · Remover</h3><label class="dica"><input type="checkbox" data-a="repetir" checked> procurar a mesma marca no resto da foto</label><br>
     <button data-a="remover" class="prim" disabled style="margin-top:8px;width:100%">Remover marca desta foto</button>
@@ -183,10 +188,10 @@ function desenharGal(){ const g = $('.ma-gal', A); g.innerHTML = '';
     d.style.backgroundImage = `url('${f.limpa || f.url}')`; d.innerHTML = `<i class="${f.estado}"></i>`; d.onclick = () => selecionar(k); g.appendChild(d); });
   const s = document.createElement('div'); s.className = 'soltar'; s.innerHTML = '＋ mais fotos'; s.onclick = () => inp.click(); g.appendChild(s);
   const tem = S.fotos.length > 0; $('.ma-vazio', A).hidden = tem; $('.ma-ferr', A).hidden = !tem;
-  $('[data-a=galeria]', A).disabled = !(S.fotos.length > 1 && S.fotos.some(f => f.partes.length));
+  $('[data-a=galeria]', A).disabled = S.fotos.some(f=>f.r22) || !(S.fotos.length > 1 && S.fotos.some(f => f.partes.length));
   $('[data-a=baixartodas]', A).disabled = !S.fotos.some(f => f.limpa); }
 
-function selecionar(k){ S.i = k; S.zoom = 0; S.ver = F().limpa ? 'depois' : 'antes'; marcarVer(); desenharGal(); painelScan(); painelRes(); ajustar(); }
+function selecionar(k){ S.i = k; S.zoom = 0; S.ver = (F().limpa || F().r22Preview) ? 'depois' : 'antes'; marcarVer(); desenharGal(); painelScan(); painelRes(); ajustar(); r22Sync(); }
 function ajustar(){ const r = meio.getBoundingClientRect(); cv.width = r.width; cv.height = r.height; const f = F();
   if (f && !S.zoom) { S.zoom = Math.min(r.width / f.w, r.height / f.h) * 0.94; S.ox = (r.width - f.w * S.zoom) / 2; S.oy = (r.height - f.h * S.zoom) / 2; }
   desenhar(); }
@@ -194,7 +199,7 @@ addEventListener('resize', () => { if (!A.hidden) { S.zoom = 0; ajustar(); } });
 
 function desenhar(){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); const f = F(); if (!f) return;
   ctx.setTransform(S.zoom, 0, 0, S.zoom, S.ox, S.oy); ctx.imageSmoothingEnabled = S.zoom < 2;
-  let im = f.img; if (!S.comparar) { if (S.ver === 'depois' && f.imgLimpa) im = f.imgLimpa; else if (S.ver === 'conf' && f.imgConf) im = f.imgConf; else if (S.ver === 'antes' && f.imgCamada) im = f.imgCamada; }
+  let im = f.img; if (!S.comparar) { if (S.ver === 'depois' && f.r22Preview) im = f.r22Preview.image; else if (S.ver === 'depois' && f.imgLimpa) im = f.imgLimpa; else if (S.ver === 'conf' && f.imgConf) im = f.imgConf; else if (S.ver === 'antes' && f.imgCamada) im = f.imgCamada; }
   ctx.drawImage(im, 0, 0, f.w, f.h);
   if (S.ver === 'antes' && !S.comparar) { ctx.globalAlpha = f.imgCamada ? 0.22 : 0.42; tingir(f.pincel, '#ff3b3b'); ctx.globalAlpha = 1; }
   ctx.globalAlpha = 0.38; tingir(f.prot, '#3b8bff'); if (f.defeito && !(S.ver === 'depois' && !S.comparar)) { ctx.globalAlpha = 0.4; tingir(f.defeito, '#ffd23b'); } ctx.globalAlpha = 1;
@@ -224,7 +229,7 @@ cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); 
 cv.addEventListener('pointerleave', () => { S.cursor = null; desenhar(); });
 cv.addEventListener('pointerup', e => { if (arrasto) { arrasto = null; return; } if (!pintando) return; const p = pintando; pintando = null;
   if (!p.moveu && S.ferr === 'pincel' && clicouParte(p.pts[0])) return;
-  if (p.alvo === F().pincel || S.ferr === 'proteger') escanearDepois(); });
+  if (F().r22) { F().r22Preview=null; r22Sync(); return; } if (p.alvo === F().pincel || S.ferr === 'proteger') escanearDepois(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   const z = Math.max(0.05, Math.min(16, S.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); S.ox = mx - (mx - S.ox) * z / S.zoom; S.oy = my - (my - S.oy) * z / S.zoom; S.zoom = z; desenhar(); }, {passive: false});
@@ -258,7 +263,7 @@ function painelScan(){ const b = $('[data-b=scan]', A), f = F(); const rem = $('
   b.querySelectorAll('.partes span').forEach(s => s.onclick = () => alternar(+s.dataset.id)); rem.disabled = !lig && !(cb && !cb.erro);
   const em = $('.esboco-min', b); if (em) em.onclick = () => window.open(em.src, '_blank'); }
 
-async function remover(antigos){ const f = F(); if (!f) return; carga(true);
+async function remover(antigos){ const f = F(); if (!f) return; if(f.r22) return aviso('Use somente o painel R22 para esta importação.',true); carga(true);
   try { const j = await api('remover', {motor: antigos === true ? 'todos' : 'carimbo', idx: f.idx, proteger: f.prot.toDataURL('image/png'), defeito: f.temDefeito ? f.defeito.toDataURL('image/png') : '', repetir: $('[data-a=repetir]', A).checked, aumentar: S.aum, recomecar: !!f.recomecar});
     f.recomecar = false;
     await aplicarResultado(f, j.resultado, j.candidatos, j.relatorio, j.repeticoes); }
@@ -432,7 +437,7 @@ async function aprendizado(){ let j; try { j = await api('aprendizado', {}); } c
   const ligaOf = () => box.querySelectorAll('[data-of]').forEach(b => b.onclick = async () => { try { const o = await api('oficina', {ligar: b.dataset.of === '1'}); box.querySelector('.ma-of').innerHTML = oficinaHtml(o); ligaOf(); } catch (e) { aviso(e.message); } });
   ligaOf(); }
 
-async function galeria(){ const f = F(); if (!f || !f.partes.length) return aviso('Escaneie a marca numa foto primeiro: ela serve de exemplo para as outras.');
+async function galeria(){ if(S.fotos.some(x=>x.r22))return aviso('Arquivos R22 não entram no processamento automático em galeria.',true); const f = F(); if (!f || !f.partes.length) return aviso('Escaneie a marca numa foto primeiro: ela serve de exemplo para as outras.');
   carga(true); $('.carga', A).textContent = `Limpando ${S.fotos.length} fotos…`;
   try { const j = await api('galeria', {idx: f.idx, proteger: f.prot.toDataURL('image/png'), aumentar: S.aum});
     let n = 0; for (const r of j.fotos) { const g = S.fotos.find(x => x.idx === r.idx); if (!g) continue;
@@ -451,6 +456,15 @@ function baixar(f){ const a = document.createElement('a'); a.href = f.limpa.spli
 async function usar(){ const f = F(); if (!f || !f.limpa) return; const b = await (await fetch(f.limpa)).blob();
   const arq = new File([b], (f.nome || 'foto').replace(/\.[^.]+$/, '') + '_limpa.png', {type: 'image/png'}); fechar();
   if (window.lerArquivo) window.lerArquivo(arq); }
+
+const r22Style=document.createElement('style');r22Style.textContent='#marca-area.r22-active .ma-lado .bloco:not([data-b=r22]){display:none}';document.head.appendChild(r22Style);
+const R22 = key => A.querySelector('[data-r22="'+key+'"]');
+function r22Sync(){ const f=F(),ok=!!(f&&f.r22); A.classList.toggle('r22-active',ok); R22('preview').disabled=!ok; R22('undo').disabled=!(ok&&f.r22Preview); R22('export').disabled=!(ok&&f.r22Preview); R22('links').replaceChildren(); R22('status').textContent=ok?(f.r22Preview?'Prévia estimada · '+f.r22Preview.receipt.quality.pixels+' pixels · fora da máscara intacto.':'Pinte a máscara com Marca e a área de veto com Proteger.'): 'Importe um arquivo autorizado pelo botão acima.'; }
+R22('upload').onclick=()=>{if(!R22('auth').checked)return aviso('É necessária autorização explícita.',true);R22('file').click();};
+R22('file').onchange=async()=>{const file=R22('file').files[0];if(!file||!R22('auth').checked)return; carga(true);try{const j=await api('r22-enviar',{autorizado:true,nome:file.name,imagem:await lerDataURL(file)});const im=await carregarImg(j.url);if(!im)throw Error('imagem não abriu');const f={idx:j.idx,nome:j.nome,url:j.url,img:im,w:j.w,h:j.h,pincel:novaMasc(j.w,j.h),prot:novaMasc(j.w,j.h),defeito:novaMasc(j.w,j.h),desl:[],partes:[],estado:'',r22:true};S.fotos.push(f);selecionar(S.fotos.length-1);$('.ma-ferr',A).hidden=false;$('.ma-vazio',A).hidden=true;}catch(e){aviso('R22: '+e.message,true);}finally{carga(false);R22('file').value='';}};
+R22('preview').onclick=async()=>{const f=F();if(!f||!f.r22||!R22('auth').checked)return aviso('Selecione arquivo R22 autorizado.',true);R22('preview').disabled=true;carga(true);try{const j=await api('r22-preview',{autorizado:true,idx:f.idx,metodo:R22('method').value,mascara:f.pincel.toDataURL('image/png'),proteger:f.prot.toDataURL('image/png')});const im=await carregarImg(j.preview);if(!im)throw Error('prévia ilegível');f.r22Preview={image:im,receipt:j.receipt};if(F()===f){S.ver='depois';marcarVer();desenhar();r22Sync();}}catch(e){R22('status').textContent='Não gerado: '+e.message;aviso(e.message,true);}finally{carga(false);R22('preview').disabled=!(F()&&F().r22);}};
+R22('undo').onclick=()=>{const f=F();if(!f||!f.r22)return;f.r22Preview=null;S.ver='antes';marcarVer();desenhar();r22Sync();};
+R22('export').onclick=async()=>{const f=F();if(!f||!f.r22Preview||!R22('auth').checked)return;try{const j=await api('r22-export',{autorizado:true,idx:f.idx,id:f.r22Preview.receipt.id});if(F()!==f)return;const links=R22('links');links.replaceChildren();for(const [url,name,filename] of [[j.image,'Baixar nova PNG','restauro-r22.png'],[j.provenance,'Recibo JSON','restauro-r22.json'],[j.mask,'Máscara PNG','restauro-r22-mascara.png']]){const a=document.createElement('a');a.href=url;a.download=filename;a.textContent=name;a.style.display='block';links.appendChild(a);}R22('status').textContent='Exportação disponível em arquivo novo; original preservado.';}catch(e){aviso(e.message,true);}};
 
 function marcarVer(){ A.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.ver)); }
 A.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-t],[data-v]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'LABEL') return;
@@ -639,7 +653,7 @@ addEventListener('keyup', e => { if (e.key === ' ' && S.comparar) { S.comparar =
   }
   const NOME_VAR = {lados: 'reconstruir pelos lados (continua o padrão)', lados_liso: 'ligar as cores dos lados', entorno: 'preencher pelo entorno', plano: 'reconstruir iluminação em superfície lisa'};
   const novoTexto = () => { const r = PP.rect || [0, 0, f_().w, f_().h]; return {str: '', px: Math.max(8, r[3] * 0.35), x: r[0] + r[2] * 0.3, y: r[1] + r[3] * 0.7}; };
-  async function iniciar() { const f = f_(); if (!f || f.limpa || f.carimbo) { box.hidden = true; PP.passo = -1; etapa(null); return; }
+  async function iniciar() { const f = f_(); if (!f || f.r22 || f.limpa || f.carimbo) { box.hidden = true; PP.passo = -1; etapa(null); return; }
     PP.rect = null; PP.texto = null; PP.temLetras = null; PP.ultimaVar = null; PP.bib = []; PP.reforco = false; ir(0); ET.voltas = 0; etapa('identifique');
     try { const j = await api('biblioteca_procurar', {idx: f.idx}); PP.bib = j.achados || []; } catch (e) { PP.bib = []; }
     if (f_() !== f || PP.passo !== 0) return; if (!PP.bib.length) ir(1); else mostrar(); }
