@@ -1,0 +1,1 @@
+"""MOTRIZ visual candidate."""

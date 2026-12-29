@@ -624,6 +624,7 @@ def gerar_site(img_original, analise, pasta, opcoes=None):
             img = cv2.resize(img_original, None, fx=fa, fy=fa, interpolation=cv2.INTER_AREA) if fa < 1 else img_original
             V = img.max(axis=2); vb = float(np.percentile(V, 40))
         except Exception:
+            if any(e.get("tipo") == "paleta" and not e.get("ignorar") and (e.get("paleta") or {}).get("fonte") == "motriz" for e in els): raise
             import traceback; traceback.print_exc()
         els = [e for e in els if e.get("tipo") != "paleta"]
     # (11/11) pincel mágico "sumir objeto": o lugar pintado é refeito com a textura da vizinhança ANTES de tudo

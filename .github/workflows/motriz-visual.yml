@@ -1,0 +1,22 @@
+name: MOTRIZ visual native palette
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  palette:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy opencv-python-headless Pillow scipy
+      - run: node --check web/editor.js
+      - run: python -B -m testes.test_motriz_visual
+      - run: python -B -m unittest testes.test_calibrar_cores testes.test_correspondencia_ui testes.test_correspondencia_visual

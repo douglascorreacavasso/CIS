@@ -1,0 +1,10 @@
+{
+  "identity.py": {
+    "motor": "identidade-visual",
+    "sha256": "42b6cce6fb626e6cc994ad8a4358a7f41fbbbe218024bc4430133fcda77fa378"
+  },
+  "interop.py": {
+    "motor": "interoperabilidade-visual",
+    "sha256": "83b719159c6ebe6bbcefbec83fbd1e3fba4ffdd96a74c1bdb803b43bc2d02dad"
+  }
+}
