@@ -129,7 +129,11 @@ def aplicar_um(img, el, pasta):
     out = img
     fonte = P.get("fonte") or "preset"
     ref = None
-    if fonte == "imagem" and P.get("img"):
+    locks = []
+    if fonte == "motriz":
+        from motriz_visual.bridge import referencia
+        ref, locks, _ = referencia(P, el, W, H)
+    elif fonte == "imagem" and P.get("img"):
         ref = cv2.imread(os.path.join(pasta, "assets", os.path.basename(str(P["img"]))))
     elif fonte == "cor":
         c = np.array(_rgb2bgr(P.get("cor") or "#ff5ad1"), np.float32)
@@ -151,6 +155,11 @@ def aplicar_um(img, el, pasta):
             o = out.astype(np.float32)
             scr = 255 - (255 - o) * (1 - cor / 255.0)                  # padrão claro por cima (screen), mantém o desenho
             out = np.clip(o * (1 - a) + scr * a, 0, 255).astype(np.uint8)
+    if locks:
+        locked = np.zeros((H, W), dtype=bool)
+        for token in locks:
+            locked |= np.all(img == np.array(_rgb2bgr(token), dtype=np.uint8), axis=2)
+        out = out.copy(); out[locked] = img[locked]
     return out
 
 
@@ -160,6 +169,7 @@ def aplicar(els, img, pasta):
             try:
                 img = aplicar_um(img, el, pasta)
             except Exception:
+                if (el.get("paleta") or {}).get("fonte") == "motriz": raise
                 import traceback; traceback.print_exc()
     return img
 
