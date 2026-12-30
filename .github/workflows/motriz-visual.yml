@@ -20,3 +20,6 @@ jobs:
       - run: node --check web/editor.js
       - run: python -B -m testes.test_motriz_visual
       - run: python -B -m unittest testes.test_calibrar_cores testes.test_correspondencia_ui testes.test_correspondencia_visual
+
+      - run: node --check web/marca.js
+      - run: python -B -m unittest testes.test_realce_detalhes
