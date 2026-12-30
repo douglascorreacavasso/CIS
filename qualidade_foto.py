@@ -17,7 +17,7 @@ def melhorar(img, fator=2, proteger=None, modo="classico", intensidade=None):
         raise ValueError("imagem inválida")
     if isinstance(fator, (bool, np.bool_)) or not isinstance(fator, (int, np.integer)) or fator not in (1, 2, 4):
         raise ValueError("fator deve ser 1, 2 ou 4")
-    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos", "realce_detalhes", "cinema_float32", "cinema_neon"):
+    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos", "realce_detalhes", "cinema_float32", "cinema_neon", "geometria_evidenciada"):
         raise ValueError("modo de qualidade inválido")
     fator = int(fator)
     h, w = img.shape[:2]
@@ -31,6 +31,17 @@ def melhorar(img, fator=2, proteger=None, modo="classico", intensidade=None):
         if proteger.dtype.kind not in "buif" or not np.isfinite(proteger).all() or (proteger < 0).any():
             raise ValueError("máscara de proteção inválida")
         prot = proteger > 0
+    if modo == "geometria_evidenciada":
+        if fator != 1:raise ValueError("Retificação geométrica exige sem ampliação (1×)")
+        from geometria_evidenciada import corrigir
+        rgb=cv2.cvtColor(img,cv2.COLOR_BGR2RGB)
+        out,meta=corrigir(rgb,intensidade=1.0 if intensidade is None else intensidade,proteger=prot)
+        return cv2.cvtColor(out,cv2.COLOR_RGB2BGR),dict(fator=1,largura=w,altura=h,
+            pixels_isolados_corrigidos=0,pixels_geometria=int(meta["pixels_alterados"]),
+            linhas_aceitas=int(meta["linhas_aceitas"]),cantos=int(meta["cantos"]),
+            linhas_reprovadas_gate=int(meta.get("linhas_reprovadas_gate",0)),modo=modo,
+            metodo="Retificação seletiva de linhas/cantos com evidência",pixels_limitados_contornos=0,
+            pixels_isolados_detectados=0,correcao_isolados_ativa=False,detalhe_optico_recuperado=False)
     if modo in ("cinema_float32", "cinema_neon"):
         if fator != 1:raise ValueError("Cinema float32 exige sem ampliação (1×)")
         from cinematografico import tratar
