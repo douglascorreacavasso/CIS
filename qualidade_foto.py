@@ -17,7 +17,7 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
         raise ValueError("imagem inválida")
     if isinstance(fator, (bool, np.bool_)) or not isinstance(fator, (int, np.integer)) or fator not in (1, 2, 4):
         raise ValueError("fator deve ser 1, 2 ou 4")
-    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos"):
+    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos", "realce_detalhes"):
         raise ValueError("modo de qualidade inválido")
     fator = int(fator)
     h, w = img.shape[:2]
@@ -31,6 +31,14 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
         if proteger.dtype.kind not in "buif" or not np.isfinite(proteger).all() or (proteger < 0).any():
             raise ValueError("máscara de proteção inválida")
         prot = proteger > 0
+    if modo == "realce_detalhes":
+        if fator != 1:raise ValueError("Realce de detalhes exige sem ampliação (1×)")
+        from realce_detalhes import realcar
+        out=realcar(img, proteger=prot)
+        return out, dict(fator=1, largura=w, altura=h, pixels_isolados_corrigidos=0,
+            pixels_realce_detalhes=int(np.any(out!=img,axis=2).sum()),
+            metodo="Realce seletivo de detalhes existentes", modo=modo, pixels_limitados_contornos=0,
+            pixels_isolados_detectados=0, correcao_isolados_ativa=False, detalhe_optico_recuperado=False)
     # A mediana apenas fornece a referência. Nunca é aplicada à foto inteira.
     med = cv2.medianBlur(img, 3)
     delta = np.abs(img.astype(np.int16)-med.astype(np.int16)).max(2)
