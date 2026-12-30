@@ -12,12 +12,12 @@ MAX_PIXELS = 36_000_000
 MAX_LADO = 12000
 
 
-def melhorar(img, fator=2, proteger=None, modo="classico"):
+def melhorar(img, fator=2, proteger=None, modo="classico", intensidade=None):
     if not isinstance(img, np.ndarray) or img.dtype != np.uint8 or img.ndim != 3 or img.shape[2] != 3 or not img.size:
         raise ValueError("imagem inválida")
     if isinstance(fator, (bool, np.bool_)) or not isinstance(fator, (int, np.integer)) or fator not in (1, 2, 4):
         raise ValueError("fator deve ser 1, 2 ou 4")
-    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos", "realce_detalhes"):
+    if modo not in ("classico", "contornos", "ampliar", "ampliar_contornos", "realce_detalhes", "cinema_float32"):
         raise ValueError("modo de qualidade inválido")
     fator = int(fator)
     h, w = img.shape[:2]
@@ -31,6 +31,15 @@ def melhorar(img, fator=2, proteger=None, modo="classico"):
         if proteger.dtype.kind not in "buif" or not np.isfinite(proteger).all() or (proteger < 0).any():
             raise ValueError("máscara de proteção inválida")
         prot = proteger > 0
+    if modo == "cinema_float32":
+        if fator != 1:raise ValueError("Cinema float32 exige sem ampliação (1×)")
+        from cinematografico import tratar
+        out,meta=tratar(img, intensidade=.5 if intensidade is None else intensidade, proteger=prot)
+        return out, dict(fator=1, largura=w, altura=h, pixels_isolados_corrigidos=0,
+            pixels_cinema=meta["pixels_alterados"], metodo=meta["metodo"], modo=modo,
+            intensidade=meta.get("intensidade",0), tone_map=meta.get("tone_map"),
+            pixels_limitados_contornos=0,pixels_isolados_detectados=0,correcao_isolados_ativa=False,
+            detalhe_optico_recuperado=False, transformacao_estetica=True)
     if modo == "realce_detalhes":
         if fator != 1:raise ValueError("Realce de detalhes exige sem ampliação (1×)")
         from realce_detalhes import realcar
