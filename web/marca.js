@@ -111,9 +111,9 @@ A.innerHTML = `<div class="ma-top"><b>Remoção de marca d'água</b>
   <div class="bloco"><h3>4 · Segunda receita (acabamento)</h3><div class="dica">Trabalha na imagem já restaurada. A primeira versão permanece intacta até você aceitar uma prévia. Use a caneta Defeito para indicar regiões específicas, ou teste o acabamento conservador na seleção anterior.</div>
     <select data-a="acabamento_modo" style="width:100%;margin:6px 0"><option value="anterior">Seleção anterior · superfícies lisas</option><option value="marcado">Defeitos marcados · comparar variantes</option></select>
     <button data-a="acabamento" style="width:100%">Gerar segunda receita</button><div data-b="acabamento" hidden></div></div>
-  <div class="bloco"><h3>5 · Terceira receita (qualidade)</h3><div class="dica">Depois do acabamento: corrige pixels isolados, conserva bordas e amplia com contenção de halos. A ampliação não recupera detalhe óptico perdido. Confira a prévia antes de aceitar.</div>
+  <div class="bloco"><h3>5 · Terceira receita (qualidade)</h3><div class="dica">Depois do acabamento (ou use o realce seletivo diretamente na foto): corrige pixels isolados, conserva bordas e amplia com contenção de halos. A ampliação não recupera detalhe óptico perdido. Confira a prévia antes de aceitar.</div>
     <select data-a="qualidade_fator" style="width:100%;margin:6px 0"><option value="2">2× resolução</option><option value="1">Sem ampliação</option><option value="4">4× resolução</option></select>
-    <select data-a="qualidade_modo" style="width:100%;margin:6px 0"><option value="classico">Ampliação clássica</option><option value="contornos">Contornos seguros (experimental)</option><option value="ampliar">Somente ampliar · preservar detalhes</option><option value="ampliar_contornos">Preservar detalhes + contornos seguros</option><option value="realce_detalhes">Realce seletivo de detalhes · sem ampliação</option></select><button data-a="qualidade" style="width:100%">Gerar qualidade final</button><div data-b="qualidade" hidden></div></div>
+    <select data-a="qualidade_modo" style="width:100%;margin:6px 0"><option value="classico">Ampliação clássica</option><option value="contornos">Contornos seguros (experimental)</option><option value="ampliar">Somente ampliar · preservar detalhes</option><option value="ampliar_contornos">Preservar detalhes + contornos seguros</option><option value="realce_detalhes">Realce seletivo de detalhes · sem ampliação</option><option value="cinema_float32">Cinema linear float32 · estética, sem reconstrução</option></select><label class="dica">Intensidade cinema <input type="range" data-a="qualidade_cinema" min="0" max="1" step="0.05" value="0.5" disabled></label><button data-a="qualidade" style="width:100%">Gerar qualidade final</button><div data-b="qualidade" hidden></div></div>
   <div class="bloco"><h3>6 · Quarta receita (resíduos)</h3><div class="dica">Após a qualidade final, tenta corrigir pequenos artefatos nas áreas já restauradas. Compare antes de aceitar.</div><select data-a="residual_modo" style="width:100%;margin:6px 0"><option value="validado">Validado (conservador)</option><option value="curvo">Validado · superfícies curvas (experimental)</option><option value="legado">Método anterior (comparação)</option></select><button data-a="residual" style="width:100%">Gerar acabamento residual</button><div data-b="residual" hidden></div></div>
   <div class="bloco"><h3>Histórico de resultados</h3><div class="dica">Cada resultado anterior é guardado localmente. Compare e recupere uma versão sem treinar os motores.</div><button data-a="historico" style="width:100%;margin-top:6px">Ver versões anteriores</button><div data-b="historico" hidden></div></div>
   <div class="bloco"><h3>Resolução</h3><label class="dica">Como aumentar <select data-a="srmodo" style="width:100%;margin:4px 0 8px"><option value="rede">Rede FSRCNN (mais fiel na média)</option><option value="bordas">4 em 1 pelas bordas (linhas retas, sem escada)</option><option value="bordas+rede">As duas juntas</option></select></label>
@@ -298,15 +298,14 @@ async function acabamento(){ const f=F(); if(!f || !f.limpa)return aviso('Execut
     }
   }catch(e){box.textContent=e.message;aviso(e.message,true)}finally{carga(false)}
 }
-async function qualidade(){const f=F();if(!f || !f.limpa)return aviso('Execute a restauração primeiro.');
+async function qualidade(){const f=F(),modo=$('[data-a=qualidade_modo]',A).value,direto=['realce_detalhes','cinema_float32'].includes(modo);if(!f || (!f.limpa && !direto))return aviso('Execute a restauração primeiro, ou escolha um tratamento direto.');
   const box=$('[data-b=qualidade]',A);box.hidden=false;box.textContent='Gerando qualidade final…';carga(true);
   try{
-    const modo=$('[data-a=qualidade_modo]',A).value;
-    const fator=modo==='realce_detalhes'?1:Number($('[data-a=qualidade_fator]',A).value);
-    const j=await api('qualidade',{idx:f.idx,fator,modo:$('[data-a=qualidade_modo]',A).value,proteger:f.prot.toDataURL('image/png')});
+    const fator=direto?1:Number($('[data-a=qualidade_fator]',A).value);
+    const j=await api('qualidade',{idx:f.idx,fator,modo,intensidade:modo==='cinema_float32'?Number($('[data-a=qualidade_cinema]',A).value):null,proteger:f.prot.toDataURL('image/png')});
     if(F()!==f){box.hidden=true;return;}
     box.replaceChildren();
-    const p=document.createElement('p');p.textContent=j.info.largura+' × '+j.info.altura+' · '+(j.info.modo==='realce_detalhes'?j.info.pixels_realce_detalhes+' pixels realçados. Sem ampliação ou reconstrução óptica.':j.info.pixels_isolados_corrigidos+' pixels isolados corrigidos. Ampliação interpolada.');box.append(p);
+    const p=document.createElement('p');p.textContent=j.info.largura+' × '+j.info.altura+' · '+(j.info.modo==='realce_detalhes'?j.info.pixels_realce_detalhes+' pixels realçados. Sem ampliação ou reconstrução óptica.':j.info.modo==='cinema_float32'?j.info.pixels_cinema+' pixels tratados. Estética float32, sem reconstrução óptica.':j.info.pixels_isolados_corrigidos+' pixels isolados corrigidos. Ampliação interpolada.');box.append(p);
     for(const [nome,url] of [['Etapa anterior',j.base],['Prévia final',j.previa]]){
       const b=document.createElement('button');b.textContent=nome;b.onclick=()=>window.open(url,'_blank');box.append(b);
     }
@@ -315,7 +314,7 @@ async function qualidade(){const f=F();if(!f || !f.limpa)return aviso('Execute a
       carga(true);try{
         const x=await api('aceitar_qualidade',{idx:f.idx,base_sha:j.base_sha,sha:j.sha});
         await aplicarResultado(f,x.resultado,{}, {escolhido:'qualidade',revisar:['Confira a qualidade final em tamanho integral']},[]);
-        box.hidden=true;aviso('Terceira receita aplicada. Etapa anterior guardada no histórico.');await residual();
+        box.hidden=true;if(direto){aviso('Tratamento aplicado. Original preservado.');}else{aviso('Terceira receita aplicada. Etapa anterior guardada no histórico.');await residual();}
       }catch(e){aviso(e.message,true)}finally{carga(false)}
     };box.append(b);
   }catch(e){box.textContent=e.message;aviso(e.message,true)}finally{carga(false)}
@@ -484,7 +483,7 @@ A.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-t]
   else if (a === 'usar') usar(); else if (a === 'aumentar') aumentar();
   else if (a === 'limpar') { const f = F(); if (!f) return; f.pincel.getContext('2d').clearRect(0, 0, f.w, f.h); f.desl = []; f.partes = []; f.imgCamada = null; painelScan(); desenhar(); } });
 $('[data-a=ponta]', A).oninput = e => { S.ponta = +e.target.value; desenhar(); };
-$('[data-a=qualidade_modo]',A).onchange=e=>{const f=$('[data-a=qualidade_fator]',A);f.disabled=e.target.value==='realce_detalhes';if(f.disabled)f.value='1';};
+$('[data-a=qualidade_modo]',A).onchange=e=>{const f=$('[data-a=qualidade_fator]',A);f.disabled=['realce_detalhes','cinema_float32'].includes(e.target.value);if(f.disabled)f.value='1';$('[data-a=qualidade_cinema]',A).disabled=e.target.value!=='cinema_float32';};
 $('[data-a=aum]', A).onchange = e => { S.aum = +e.target.value; };
 inp.onchange = () => { enviar([...inp.files]); inp.value = ''; };
 let _sai = null;
