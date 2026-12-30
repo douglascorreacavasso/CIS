@@ -830,7 +830,7 @@ def tratar(rota, d):
         arq = os.path.join(p, "%02d_limpa.png" % idx)
         e = _estado(p, idx)
         modo = d.get("modo", "classico")
-        direto = modo in ("realce_detalhes", "cinema_float32", "cinema_neon")
+        direto = modo in ("realce_detalhes", "cinema_float32", "cinema_neon", "geometria_evidenciada")
         origem_original = not os.path.isfile(arq)
         if origem_original and not (direto if acao == "qualidade" else (e.get("qualidade_previa") or {}).get("origem_original") is True):
             raise ValueError("execute a restauração antes da terceira receita")
