@@ -1,0 +1,59 @@
+/* CIS N10 / R2 — approximacao optica CSS original; nao e render fisico. Opt-in por elemento. */
+[data-cis-nivel="10"] [data-cis-material],
+[data-cis-nivel="10"][data-cis-material]{
+  --cis-luz-x:40%;--cis-luz-y:8%;--cis-acento:#7fe0ff;
+  --cis-face:#183b51;--cis-deep:#091925;--cis-rim:#8fc7df;
+  color:#f5fbff; background-color:#163043;
+  background-image:
+    radial-gradient(ellipse 82% 120% at var(--cis-luz-x) var(--cis-luz-y),rgba(210,245,255,.26),rgba(94,184,220,.07) 38%,transparent 75%),
+    linear-gradient(176deg,rgba(255,255,255,.19) 0%,rgba(255,255,255,.06) 8%,transparent 26%,rgba(0,0,0,.06) 57%,rgba(3,12,22,.38) 86%,rgba(157,220,245,.11) 100%),
+    linear-gradient(102deg,var(--cis-deep),var(--cis-face) 50%,var(--cis-deep));
+  border-color:var(--cis-rim);border-style:solid;border-width:1px;
+  border-radius:12px;
+  box-shadow:inset 0 1px 1px #e2faff9e,inset 1px 0 2px #d9f5ff45,inset 0 -3px 4px #00101dbb,inset -1px -1px 2px #5a9abb55,
+    0 1px 1px #000b,0 4px 0 #0a1420,0 6px 9px #0009,0 12px 25px #0004;
+  text-shadow:0 1px 2px #02080e;
+  transition:box-shadow 120ms ease,transform 120ms ease;
+}
+[data-cis-nivel="10"] [data-cis-material="metal"],
+[data-cis-nivel="10"][data-cis-material="metal"]{
+ --cis-face:#454d56;--cis-deep:#242a33;--cis-rim:#a0acba;
+ background-image:
+ radial-gradient(ellipse 90% 140% at var(--cis-luz-x) var(--cis-luz-y),#d4e3ea3d,transparent 60%),
+ repeating-linear-gradient(2deg,#ffffff09 0px,#ffffff09 1px,#00000010 1px,#00000010 2px),
+ linear-gradient(180deg,#535f6c80,#17202955 44%,#12171c90 90%,#91a1b633),linear-gradient(105deg,var(--cis-deep),var(--cis-face) 50%,var(--cis-deep));
+}
+[data-cis-nivel="10"] [data-cis-material="resin"],
+[data-cis-nivel="10"][data-cis-material="resin"]{
+ --cis-face:#14564e;--cis-deep:#082c2a;--cis-rim:#7fdbc7;--cis-acento:#7fdbc7;
+}
+@supports (color:color-mix(in srgb,red,black)){
+ [data-cis-nivel="10"] [data-cis-tint]{
+   --cis-face:color-mix(in srgb,var(--cis-tint,#38bdf8) 29%,#08202a);
+   --cis-deep:color-mix(in srgb,var(--cis-tint,#38bdf8) 9%,#071117);
+   --cis-rim:color-mix(in srgb,var(--cis-tint,#38bdf8) 55%,#c4e6f0);
+ }
+}
+@media (hover:hover){
+ [data-cis-nivel="10"] [data-cis-material]:hover:not(:disabled):not([aria-disabled="true"]){
+ box-shadow:inset 0 1px 2px #f1fcffad,inset 0 -3px 4px #00101dbb,0 4px 0 #08121c,0 6px 12px #0009,0 0 18px color-mix(in srgb,var(--cis-acento) 26%,transparent);
+ }
+}
+[data-cis-nivel="10"] [data-cis-material]:active:not(:disabled):not([aria-disabled="true"]){
+ transform:translateY(2px);box-shadow:inset 0 2px 5px #000a,inset 0 -1px 2px #bdedff44,0 1px 0 #06101c,0 2px 4px #0009;
+}
+[data-cis-nivel="10"] [data-cis-material]:focus-visible{
+ outline:3px solid #fff;outline-offset:3px;
+}
+[data-cis-nivel="10"] [data-cis-material]:is(:disabled,[aria-disabled="true"]){
+ color:#cad4df;background:#25313c;box-shadow:inset 0 1px 2px #61748566;border-color:#6b7b8c;cursor:not-allowed;opacity:1;transform:none;text-shadow:none;
+}
+@media(prefers-reduced-motion:reduce){
+ [data-cis-nivel="10"] [data-cis-material]{transition:none!important;animation:none!important;--cis-luz-x:40%!important;--cis-luz-y:8%!important}
+ [data-cis-nivel="10"] [data-cis-material]:active{transform:none!important}
+}
+@media(forced-colors:active){
+ [data-cis-nivel="10"] [data-cis-material]{forced-color-adjust:auto;background:ButtonFace;color:ButtonText;border:1px solid ButtonText;box-shadow:none;text-shadow:none}
+ [data-cis-nivel="10"] [data-cis-material]:focus-visible{outline:3px solid Highlight}
+ [data-cis-nivel="10"] [data-cis-material]:is(:disabled,[aria-disabled="true"]){color:GrayText;border-color:GrayText}
+}
