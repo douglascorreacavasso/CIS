@@ -53,7 +53,7 @@ def main():
             page.keyboard.press("Tab")
             b.focus()
             assert b.evaluate("(e)=>getComputedStyle(e).outlineStyle")=="solid"
-            assert page.locator("#cis-n10-lab button:disabled").is_disabled()
+            assert page.locator("#cis-n10-lab .n10materials button:disabled").is_disabled()
             with page.expect_download() as info: page.locator("#n10-export").click()
             file=Path(tmp)/"export.html";info.value.save_as(str(file))
             assert "CISN10" in file.read_text(encoding="utf-8")
@@ -65,6 +65,19 @@ def main():
             page.select_option("#n10-site","login_luminaria_neon")
             f10.locator("#lamp").click()
             assert f10.locator("#form").evaluate("(e)=>!e.classList.contains('hidden')")
+            with page.expect_download() as info: page.locator("#n10-export-neon").click()
+            neon_file=Path(tmp)/"neon-export.html";info.value.save_as(str(neon_file))
+            assert "cis-n10-optics.css" not in neon_file.read_text(encoding="utf-8")
+            exported_neon=new_page(browser,errors,external,viewport={"width":1000,"height":760})
+            exported_neon.goto(neon_file.as_uri())
+            assert exported_neon.locator("html").get_attribute("data-cis-nivel")=="10"
+            assert exported_neon.locator(".cupula").evaluate("(e)=>getComputedStyle(e).backgroundImage.includes('radial-gradient')")
+            exported_neon.get_by_role("button",name="Ligar ou desligar luminária").press("Enter")
+            assert exported_neon.locator("#lamp").get_attribute("aria-pressed")=="true"
+            exported_neon.get_by_role("button",name="Luz Verde").click()
+            assert exported_neon.locator("html").evaluate("(e)=>e.style.getPropertyValue('--luz')")=="#4ade80"
+            snap(exported_neon,"neon-optica-exportada")
+            exported_neon.close()
             page.locator("#n10-close").click()
             assert not page.locator("#cis-n10-lab").is_visible()
             assert page.locator("#cis-study").is_visible()
@@ -75,8 +88,20 @@ def main():
                     q=new_page(browser,errors,external,viewport={"width":1100,"height":800})
                     q.goto(FluxosSite.base+"/web/efeitos_videos/"+site+"/index.html?cis-n10="+str(level),wait_until="networkidle")
                     if site=="login_luminaria_neon":
-                        q.locator("#lamp").click()
+                        if level==10:
+                            assert q.locator("#lamp").get_attribute("aria-pressed")=="false"
+                            assert q.locator(".cone").evaluate("(e)=>getComputedStyle(e).opacity")=="0"
+                            assert "radial-gradient" in q.locator(".cupula").evaluate("(e)=>getComputedStyle(e).backgroundImage")
+                            snap(q,"neon-optica-desligada")
+                            q.get_by_role("button",name="Ligar ou desligar luminária").press("Enter")
+                            assert q.locator("#lamp").get_attribute("aria-pressed")=="true"
+                        else:
+                            assert q.locator("#lamp").get_attribute("role") is None
+                            assert "radial-gradient" not in q.locator(".cupula").evaluate("(e)=>getComputedStyle(e).backgroundImage")
+                            q.locator("#lamp").click()
                         q.wait_for_function("getComputedStyle(document.querySelector('#form')).opacity==='1'")
+                        q.wait_for_function("getComputedStyle(document.querySelector('.cone')).opacity==='1'")
+                        q.locator("#lamp").screenshot(path=str(OUT/("neon-lampada-n"+str(level)+".png")),animations="disabled")
                     button=q.locator(".btn").first
                     assert button.is_visible()
                     if level==10:
@@ -86,6 +111,12 @@ def main():
                     if site=="login_luminaria_neon":
                         q.locator('.quick-controls button[data-c="#4ade80"]').click()
                         assert q.locator("html").evaluate("(e)=>e.style.getPropertyValue('--luz')")=="#4ade80"
+                        if level==10:
+                            assert q.get_by_role("button",name="Luz Verde").get_attribute("aria-pressed")=="true"
+                            snap(q,"neon-optica-verde")
+                            q.get_by_role("button",name="Ligar ou desligar luminária").press("Space")
+                            assert q.locator("#lamp").get_attribute("aria-pressed")=="false"
+                            q.wait_for_function("getComputedStyle(document.querySelector('.cone')).opacity==='0'")
                     else:
                         q.locator("[data-virar]").first.click()
                         assert "virado" in q.locator("#cena").get_attribute("class")
@@ -93,6 +124,9 @@ def main():
                 fraction=difference(*paths)
                 assert fraction>.0005,(site,fraction)
                 results[site]={"pixel_fraction_different_20":fraction,"n1_sha":sha(paths[0]),"n10_sha":sha(paths[1])}
+            lamp_diff=difference(OUT/"neon-lampada-n1.png",OUT/"neon-lampada-n10.png")
+            assert lamp_diff>.03,lamp_diff
+            results["optics"]={"lamp_pixel_fraction_different_20":lamp_diff,"off_on":True,"keyboard":True,"change_color":True,"offline_neon_export":True}
             mobile=new_page(browser,errors,external,viewport={"width":390,"height":844},is_mobile=True,has_touch=True,reduced_motion="reduce")
             mobile.goto(FluxosSite.base+"/web/efeitos_videos/login_luminaria_neon/index.html?cis-n10=10",wait_until="networkidle")
             mobile.locator("#lamp").tap()
@@ -100,6 +134,7 @@ def main():
             assert mobile.evaluate("document.documentElement.scrollWidth<=innerWidth")
             btn=mobile.locator(".btn")
             assert btn.evaluate("(e)=>getComputedStyle(e).transitionDuration")=="0s"
+            assert mobile.locator(".cone").evaluate("(e)=>getComputedStyle(e).transitionDuration")=="0s"
             btn.scroll_into_view_if_needed()
             snap(mobile,"luminaria-n10-mobile")
             mobile.close()
