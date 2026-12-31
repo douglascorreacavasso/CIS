@@ -1,0 +1,32 @@
+name: CIS N10 - efeitos e superfícies
+on:
+  push:
+    branches: ['cloud/cis-n10-effects-20261231']
+    paths: ['web/**','testes/evidencias_n10.py','.github/workflows/cis-n10.yml']
+  pull_request:
+    paths: ['web/**','testes/evidencias_n10.py','.github/workflows/cis-n10.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy opencv-python-headless Pillow scipy playwright
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-por
+      - run: python -m playwright install --with-deps chromium
+      - run: node --check web/cis-n10.js && node --check web/cis-n10-lab.js
+      - run: python testes/evidencias_n10.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CIS-N10-evidencias
+          path: evidencias-n10/
+          if-no-files-found: warn

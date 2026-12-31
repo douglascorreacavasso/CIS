@@ -26,7 +26,7 @@ input:focus{border-color:#36c2ff;box-shadow:0 0 0 3px #36c2ff33}
 .sociais{display:flex;gap:10px}.sociais button{flex:1;padding:9px;border-radius:10px;border:1px solid #ffffff2e;background:#ffffff10;color:#fff;cursor:pointer}
 .troca{margin-top:14px;text-align:center;font-size:13px;color:#9fc3dc}.troca a{color:#49d0ff;cursor:pointer}
 .linha{display:flex;justify-content:space-between;font-size:12px;color:#9fc3dc;margin-top:10px}
-</style></head><body>
+</style><link rel="stylesheet" href="../../cis-n10.css"><style>html[data-cis-demo] .fundo{animation-play-state:paused}html[data-cis-demo] #cena{transform:none!important}</style></head><body>
 <div class="fundo"></div>
 <h1>Glassy Login<span>Form v3</span></h1>
 <div class="cena" id="cena"><div class="cartao">
@@ -56,4 +56,4 @@ addEventListener("pointermove", e => {
   const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
   cena.style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 10}deg)`;
 });
-</script></body></html>
+</script><script src="../../cis-n10.js"></script><script>(()=>{const p=new URLSearchParams(location.search),n=p.get("cis-n10");if(n!=="1"&&n!=="10")return;document.documentElement.dataset.cisDemo="1";CISN10.tag(document,".btn","glass"); CISN10.tag(document,".sociais button","metal");CISN10.setLevel(document.documentElement,Number(n));})();</script></body></html>

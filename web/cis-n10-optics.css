@@ -1,0 +1,81 @@
+/* CIS N10 · bancada óptica — modelo visual 2,5D CSS, não simulação física. */
+html[data-cis-nivel="10"] body{
+ background:linear-gradient(180deg,#0e1723 0%,#172330 60%,#0a111a 60.4%,#080d14 100%);
+}
+html[data-cis-nivel="10"] body::before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse 540px 380px at 39% 47%,color-mix(in srgb,var(--luz) 21%,transparent),color-mix(in srgb,var(--luz) 8%,transparent) 45%,transparent 78%),
+ radial-gradient(ellipse 660px 205px at 40% 72%,color-mix(in srgb,var(--luz) 13%,transparent),transparent 73%);
+ opacity:var(--on);transition:opacity .4s ease;
+}
+html[data-cis-nivel="10"] h1,html[data-cis-nivel="10"] .dica {z-index:13}
+html[data-cis-nivel="10"] .lamp{isolation:isolate}
+html[data-cis-nivel="10"] .lamp::before{
+ content:"";position:absolute;left:-98px;top:232px;width:376px;height:98px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--luz) 27%,transparent),color-mix(in srgb,var(--luz) 11%,transparent) 38%,transparent 72%);
+ filter:blur(12px);opacity:var(--on);transition:opacity .3s ease;z-index:0
+}
+html[data-cis-nivel="10"] .lamp::after{
+ content:"";position:absolute;left:16px;top:274px;width:148px;height:24px;
+ background:radial-gradient(ellipse,#000c,#0006 39%,transparent 72%);filter:blur(4px);z-index:0;pointer-events:none;
+}
+html[data-cis-nivel="10"] .cone{
+ left:-142px;top:118px;width:464px;height:360px;z-index:0;
+ clip-path:none;filter:blur(8px);
+ background:conic-gradient(from 0deg at 50% 0%,transparent 0deg 146deg,
+   color-mix(in srgb,var(--luz) 9%,transparent) 155deg,
+   color-mix(in srgb,var(--luz) 19%,transparent) 170deg,
+   color-mix(in srgb,var(--luz) 25%,transparent) 180deg,
+   color-mix(in srgb,var(--luz) 19%,transparent) 190deg,
+   color-mix(in srgb,var(--luz) 9%,transparent) 205deg,transparent 214deg 360deg);
+ mask-image:radial-gradient(ellipse 68% 98% at 50% 0%,#000 0%,#000b 27%,#0004 56%,transparent 98%);
+ -webkit-mask-image:radial-gradient(ellipse 68% 98% at 50% 0%,#000 0%,#000b 27%,#0004 56%,transparent 98%);
+}
+html[data-cis-nivel="10"] .cupula{
+ z-index:3;border-radius:60px 60px 15px 15px;
+ background:
+ radial-gradient(ellipse 62% 67% at 28% 19%,#e3f6fc8a 0%,#accede40 23%,transparent 74%),
+ repeating-linear-gradient(2deg,#ffffff06 0px,#ffffff06 1px,#00000007 1px,#00000007 2px),
+ linear-gradient(180deg,#a9c2d130 0%,transparent 30%,#02060a80 94%),
+ linear-gradient(105deg,#1e2e3a 0%,#577181 17%,#819ba9 30%,#364f60 47%,#1a2b38 72%,#0d151e 100%);
+ border:1px solid #617c8f;
+ box-shadow:inset 1px 1px 2px #c4e8f66e,inset -6px -9px 16px #050c14a8,0 3px 7px #0009;
+}
+html[data-cis-nivel="10"] .cupula::after{
+ content:"";position:absolute;left:-1px;right:-1px;height:21px;bottom:-8px;border-radius:50%;border:1px solid #7794a6;
+ background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--luz) calc(var(--on)*43%),#141b23) 0%,color-mix(in srgb,var(--luz) calc(var(--on)*21%),#0a1018) 44%,#070c13 72%);
+ box-shadow:inset 0 2px 4px #000b,0 1px 2px #000a,0 0 calc(var(--on)*10px) color-mix(in srgb,var(--luz) 50%,transparent);
+}
+html[data-cis-nivel="10"] .bulbo{
+ z-index:4;left:78px;top:111px;width:26px;height:17px;border-radius:0 0 50% 50%;
+ background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,#f8fdff calc(var(--on)*100%),#47565f) 0%,color-mix(in srgb,var(--luz) calc(var(--on)*85%),#263540) 56%,color-mix(in srgb,var(--luz) calc(var(--on)*40%),#142029) 100%);
+ box-shadow:inset 0 1px 2px #f2fcfc70,0 0 calc(var(--on)*9px) color-mix(in srgb,var(--luz) 90%,transparent),0 0 calc(var(--on)*24px) color-mix(in srgb,var(--luz) 54%,transparent),0 0 calc(var(--on)*58px) color-mix(in srgb,var(--luz) 24%,transparent);
+}
+html[data-cis-nivel="10"] .haste{
+ z-index:1;border-radius:4px;
+ background:linear-gradient(90deg,#111924 0%,#506779 23%,#b5c3cb 37%,#455c6b 50%,#18242f 78%,#0a111a);
+ box-shadow:1px 1px 2px #0007;
+}
+html[data-cis-nivel="10"] .base{
+ z-index:2;left:31px;top:262px;width:118px;height:20px;border-radius:50%;
+ background:linear-gradient(100deg,#172731,#687d89 35%,#263b48 70%,#121e29);
+ border:1px solid #293e50;box-shadow:inset 0 -4px 3px #000b,inset 0 1px 2px #c5e3ef55,0 4px 5px #000a;
+}
+html[data-cis-nivel="10"] .base::before{
+ content:"";position:absolute;inset:0 2px 6px;border-radius:50%;
+ background:radial-gradient(ellipse at 45% 10%,color-mix(in srgb,var(--luz) calc(var(--on)*34%),#718593),#364b5b 38%,#1a2a34 85%);border-bottom:1px solid #8198a155;
+}
+html[data-cis-nivel="10"] form{
+ background:radial-gradient(ellipse 130% 90% at 0% 5%,color-mix(in srgb,var(--luz) 12%,transparent) 0%, transparent 65%),linear-gradient(155deg,#20303c,#111c28 56%,#0d1720);
+ border:1px solid color-mix(in srgb,var(--luz) 41%,#526577);
+ box-shadow:inset 0 1px 2px #d1efff55,inset 0 -2px 3px #0009,0 3px 5px #0008,0 14px 36px #0007,0 0 45px color-mix(in srgb,var(--luz) 16%,transparent);
+}
+html[data-cis-nivel="10"] form label{color:#c3d3de}
+html[data-cis-nivel="10"] .lamp:focus-visible,html[data-cis-nivel="10"] .quick-controls button:focus-visible{outline:3px solid #f4f8ff;outline-offset:4px}
+html[data-cis-nivel="10"] .quick-controls button[aria-pressed="true"]{box-shadow:0 0 0 2px #151f29,0 0 0 4px #edf7ff}
+@media(prefers-reduced-motion:reduce){
+ html[data-cis-nivel="10"] body::before,html[data-cis-nivel="10"] .lamp::before,html[data-cis-nivel="10"] .cone,html[data-cis-nivel="10"] form{transition:none!important;animation:none!important}
+}
+@media(max-width:680px){html[data-cis-nivel="10"] body::before{background:radial-gradient(ellipse 380px 420px at 50% 38%,color-mix(in srgb,var(--luz) 20%,transparent),transparent 90%)}}
+@media(forced-colors:active){html[data-cis-nivel="10"] body::before,html[data-cis-nivel="10"] .cone,html[data-cis-nivel="10"] .lamp::before{display:none}html[data-cis-nivel="10"] form{box-shadow:none;border:1px solid CanvasText}}
